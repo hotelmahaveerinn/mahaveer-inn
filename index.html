@@ -241,6 +241,18 @@ table.t td{padding:10px 6px;border-bottom:1px solid #2a2a2a;vertical-align:middl
   .adm{display:block}.amain{padding:0}.amain h2{color:#000}
   .tcard{border:1px solid #999;break-inside:avoid}
 }
+
+.cban{position:relative;border-radius:16px;overflow:hidden;margin-bottom:14px;height:120px;border:1px solid var(--gold)}
+.cban img{width:100%;height:100%;object-fit:cover;display:block}
+.cban h2{position:absolute;left:0;right:0;bottom:0;margin:0!important;padding:28px 14px 10px;background:linear-gradient(transparent,rgba(0,0,0,.8));color:#fff;font-size:22px}
+.chip .ci{width:26px;height:26px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:4px}
+.medit{background:#151515;border:1px solid #2a2a2a;border-radius:12px;padding:12px;margin:6px 0 14px;display:grid;gap:10px}
+.medit label,.dcard .mrow label{font-size:13px;color:#aaa;display:flex;flex-direction:column;gap:3px}
+.dcard .fld{width:100%;height:42px;text-align:left;font-size:15px;letter-spacing:0;margin:0;background:#121212;border:1px solid #444;border-radius:10px;padding:0 10px;color:#fff}
+.dcard select.fld{padding:0 6px}
+.mimg{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.mimg img,.mimg span{width:56px;height:56px;border-radius:10px;object-fit:cover;background:#222;display:grid;place-items:center;font-size:26px}
+label.smallbtn{display:inline-flex;flex-direction:row!important;align-items:center;color:var(--dtext)!important;font-size:14px!important;cursor:pointer}
 </style>
 
 <style>
@@ -746,7 +758,48 @@ function autoClean(force){if(!sb||!SESSION)return;const last=load('rd_clean',0);
   sb.from('orders').delete().lt('created',Date.now()-15*86400000).select('id').then(r=>{if(force)toast(r.error?'⚠ '+r.error.message:'🧹 '+((r.data||[]).length)+' पुराने ऑर्डर हटाए')});sb.from('calls').delete().lt('created',Date.now()-2*86400000).then(()=>{})}
 async function loadAdminData(){if(!sb||!SESSION)return;try{const a=await sb.from('customers').select('*').order('last_visit',{ascending:false,nullsFirst:false}).limit(3000);if(a.data)CUS=a.data;const b=await sb.from('reviews').select('*').order('created',{ascending:false}).limit(300);if(b.data)REV=b.data}catch(e){}render()}
 function pushMenu(v){if(sb&&SESSION)sb.from('settings').upsert({key:'menu',value:v}).then(r=>{if(r.error)toast('⚠ '+r.error.message)})}
-function applyCustom(){for(let i=MENU.length-1;i>=0;i--)if(MENU[i].custom)MENU.splice(i,1);(MO.__custom||[]).forEach(c=>MENU.push(Object.assign({custom:1},c)))}
+function applyCustom(){for(let i=MENU.length-1;i>=0;i--)if(MENU[i].custom)MENU.splice(i,1);(MO.__custom||[]).forEach(c=>MENU.push(Object.assign({custom:1},c)));
+  /* admin edits: name / description / category / veg-type / photo for every item, name / photo for every category */
+  MENU.forEach(it=>{if(it.custom)return;
+    if(!it._o)it._o={hi:it.hi,en:it.en,cat:it.cat,v:it.v,dh:it.dh,de:it.de,img:it.img};
+    const o=MO[it.id]||{};
+    ['hi','en','cat','v'].forEach(k=>{it[k]=(o[k]!=null&&o[k]!=='')?o[k]:it._o[k]});
+    ['dh','de','img'].forEach(k=>{it[k]=(o[k]!=null)?o[k]:it._o[k]})});
+  CATS.forEach(c=>{
+    if(!c._o)c._o={hi:c.hi,en:c.en,img:c.img};
+    const o=(MO.__cats||{})[c.id]||{};
+    ['hi','en'].forEach(k=>{c[k]=(o[k]!=null&&o[k]!=='')?o[k]:c._o[k]});
+    c.img=(o.img!=null)?o.img:c._o.img})}
+let EDITID=null;
+function setItemField(id,k,v){const m=menuOv(),it=itemOf(id);
+  if(it&&it.custom){const c=(m.__custom||[]).find(x=>x.id===id);if(c)c[k]=v}
+  else{m[id]=m[id]||{};m[id][k]=v}}
+function setCatField(id,k,v){const m=menuOv();m.__cats=m.__cats||{};m.__cats[id]=m.__cats[id]||{};m.__cats[id][k]=v}
+function imgToBlob(file,max,q){return new Promise((res,rej)=>{
+  const fr=new FileReader();fr.onerror=()=>rej(new Error('फोटो पढ़ नहीं पाए'));
+  fr.onload=()=>{const im=new Image();im.onerror=()=>rej(new Error('यह फोटो खुल नहीं रही – JPG या PNG फोटो चुनें'));
+    im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),w=Math.max(1,Math.round(im.width*k)),h=Math.max(1,Math.round(im.height*k));
+      const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(im,0,0,w,h);
+      c.toBlob(b=>b?res(b):rej(new Error('फोटो छोटी नहीं हो पाई')),'image/jpeg',q)};
+    im.src=fr.result};fr.readAsDataURL(file)})}
+const blobToData=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});
+async function uploadMenuImg(kind,id,file){
+  toast('⏳ फोटो अपलोड हो रही है…');
+  try{
+    const blob=await imgToBlob(file,kind==='c'?900:600,.8);let url;
+    if(sb){const path=(kind==='c'?'cats/':'items/')+id+'.jpg';
+      const r=await sb.storage.from('menu').upload(path,blob,{upsert:true,contentType:'image/jpeg',cacheControl:'3600'});
+      if(r.error)throw new Error(r.error.message+' (फोटो वाला SQL चलाया है?)');
+      url=sb.storage.from('menu').getPublicUrl(path).data.publicUrl+'?v='+Date.now()}
+    else url=await blobToData(blob);
+    if(kind==='c')setCatField(id,'img',url);else setItemField(id,'img',url);
+    saveMenu(menuOv());toast('✓ फोटो लग गई');render()}
+  catch(e){console.error(e);toast('⚠ '+(e.message||e))}}
+function delMenuImg(kind,id){
+  if(kind==='c')setCatField(id,'img','');else setItemField(id,'img','');
+  saveMenu(menuOv());
+  if(sb)sb.storage.from('menu').remove([(kind==='c'?'cats/':'items/')+id+'.jpg']).catch(()=>{});
+  toast('✓ फोटो हट गई');render()}
 async function nextNo(){try{const r=await sb.rpc('next_order_no');if(r.data)return r.data}catch(e){}return Date.now()%100000}
 function setOrders(a){ORD=a;if(!sb)return;a.forEach(o=>{const j=JSON.stringify(o),p=SNAP[o.id];if(p===j)return;SNAP[o.id]=j;DIRTY[o.id]=Date.now();
   const q=p===undefined?sb.from('orders').insert({id:o.id,token:o.token,data:o,created:o.created}):sb.from('orders').update({data:o}).eq('id',o.id).select('id');
@@ -905,7 +958,7 @@ function cardHTML(it){
   const off=isOff(it);
   const inCart=cart.filter(c=>c.id===it.id).reduce((a,c)=>a+c.qty,0);
   const cat=catOf(it.cat);
-  const thumb=it.img?`<img src="${esc(it.img)}" alt="${esc(nm(it))}" loading="lazy">`:`<span>${cat.ic}</span>`;
+  const thumb=it.img?`<img src="${esc(it.img)}" alt="${esc(nm(it))}" loading="lazy">`:`<span>${cat.ic||'🍽️'}</span>`;
   let sel;
   if(single)sel=`<div class="single"><b>${rs(priceOf(it,'p'))}</b><small>${t(it.unit)}</small></div>`;
   else sel=`<div class="seg">${['h','f'].map(p=>`<button class="${d.pt===p?'on':''}" data-act="pt" data-id="${it.id}" data-pt="${p}">${ptLabel(p)}<b>${rs(priceOf(it,p))}</b></button>`).join('')}</div>`;
@@ -924,10 +977,10 @@ function pageMenu(){
   const secs=CATS.map(c=>{
     const items=MENU.filter(m=>m.cat===c.id&&(!vegOnly||m.v==='v'));
     if(!items.length)return'';
-    return `<section class="sec" id="cat-${c.id}"><h2>${c.ic} ${esc(lang==='hi'?c.hi:c.en)}</h2><div class="foodgrid">${items.map(cardHTML).join('')}</div></section>`;
+    return `<section class="sec" id="cat-${c.id}">${c.img?`<div class="cban"><img src="${esc(c.img)}" alt="" loading="lazy"><h2>${esc(lang==='hi'?c.hi:c.en)}</h2></div>`:`<h2>${c.ic} ${esc(lang==='hi'?c.hi:c.en)}</h2>`}<div class="foodgrid">${items.map(cardHTML).join('')}</div></section>`;
   }).join('');
   return `${topbar(t('menu'),'#/')}
-  <nav class="catnav"><div class="scroll">${CATS.map(c=>`<button class="chip" data-act="cat" data-id="${c.id}">${c.ic} ${esc(lang==='hi'?c.hi:c.en)}</button>`).join('')}</div></nav>
+  <nav class="catnav"><div class="scroll">${CATS.map(c=>`<button class="chip" data-act="cat" data-id="${c.id}">${c.img?`<img class="ci" src="${esc(c.img)}" alt="">`:c.ic} ${esc(lang==='hi'?c.hi:c.en)}</button>`).join('')}</div></nav>
   <div class="wrap"><div class="vegtoggle"><button class="sw ${vegOnly?'on':''}" data-act="veg" aria-label="${esc(t('vegonly'))}"></button><span>${t('vegonly')}</span></div>${secs}<div class="spacer"></div></div><div id="bar">${barHTML()}</div>`;
 }
 function refreshCard(id){const el=document.getElementById('card-'+id);if(el)el.outerHTML=cardHTML(itemOf(id));const b=document.getElementById('bar');if(b)b.innerHTML=barHTML()}
@@ -1110,10 +1163,20 @@ function aMenu(){
     const off=isOff(it);
     const inputs=it.p!=null?`<label>${t('price')}<input type="number" min="0" inputmode="numeric" value="${priceOf(it,'p')}" data-act="mprice" data-id="${it.id}" data-pt="p"></label>`
       :['h','f'].map(p=>`<label>${ptLabel(p)} ${t('price')}<input type="number" min="0" inputmode="numeric" value="${priceOf(it,p)}" data-act="mprice" data-id="${it.id}" data-pt="${p}"></label>`).join('');
-    return `<div class="mrow"><div class="mn"><b><span class="vd ${it.v}" style="margin-right:6px;vertical-align:-2px"></span>${esc(nm(it))}</b><small>${esc(lang==='hi'?it.en:it.hi)}</small></div>${inputs}<label>${t('avail')}${it.custom?`<button class="smallbtn" data-act="delItem" data-id="${it.id}">🗑</button>`:''}<button class="sw ${off?'':'on'}" data-act="mtoggle" data-id="${it.id}" aria-label="${esc(t('avail'))}"></button></label></div>`}).join('')).join('');
+    const ed=EDITID===it.id?`<div class="medit">
+      <label>नाम (हिन्दी)<input class="fld" value="${esc(it.hi)}" data-act="mfield" data-k="hi" data-id="${it.id}"></label>
+      <label>Name (English)<input class="fld" value="${esc(it.en)}" data-act="mfield" data-k="en" data-id="${it.id}"></label>
+      <label>विवरण (हिन्दी)<input class="fld" value="${esc(it.dh||'')}" data-act="mfield" data-k="dh" data-id="${it.id}"></label>
+      <label>Description (English)<input class="fld" value="${esc(it.de||'')}" data-act="mfield" data-k="de" data-id="${it.id}"></label>
+      <label>कैटेगरी<select class="fld" data-act="mfield" data-k="cat" data-id="${it.id}">${CATS.map(c=>`<option value="${c.id}" ${c.id===it.cat?'selected':''}>${esc(c.hi)}</option>`).join('')}</select></label>
+      <label>प्रकार<select class="fld" data-act="mfield" data-k="v" data-id="${it.id}">${[['v','शाकाहारी'],['e','अण्डा'],['n','माँसाहारी']].map(a=>`<option value="${a[0]}" ${a[0]===it.v?'selected':''}>${a[1]}</option>`).join('')}</select></label>
+      <div class="mimg">${it.img?`<img src="${esc(it.img)}" alt="">`:'<span>🍽️</span>'}<label class="smallbtn">📷 फोटो चुनें<input type="file" accept="image/*" hidden data-act="mimg" data-id="${it.id}"></label>${it.img?`<button class="smallbtn" data-act="mimgdel" data-id="${it.id}">✖ फोटो हटाएँ</button>`:''}</div>
+    </div>`:'';
+    return `<div class="mrow"><div class="mn"><b><span class="vd ${it.v}" style="margin-right:6px;vertical-align:-2px"></span>${esc(nm(it))}</b><small>${esc(lang==='hi'?it.en:it.hi)}</small></div>${inputs}<button class="smallbtn" data-act="medit" data-id="${it.id}" aria-label="edit">${EDITID===it.id?'✔':'✏️'}</button><label>${t('avail')}${it.custom?`<button class="smallbtn" data-act="delItem" data-id="${it.id}">🗑</button>`:''}<button class="sw ${off?'':'on'}" data-act="mtoggle" data-id="${it.id}" aria-label="${esc(t('avail'))}"></button></label></div>${ed}`}).join('')).join('');
   const cats=CATS.map(c=>`<option value="${c.id}">${c.ic} ${esc(c.hi)}</option>`).join('');
   const add=`<div class="dcard" style="margin-top:0"><h3>➕ नया आइटम / New item</h3><div class="mrow"><label>नाम<input id="nn" placeholder="जैसे: पनीर टिक्का"></label><label>कैटेगरी<select id="nc">${cats}</select></label><label>हाफ ₹<input id="nh" type="number" min="0" inputmode="numeric"></label><label>फुल / एक दाम ₹<input id="nf" type="number" min="0" inputmode="numeric"></label><label>प्रकार<select id="nv"><option value="v">शाकाहारी</option><option value="e">अण्डा</option><option value="n">माँसाहारी</option></select></label><button class="btn btn-primary" data-act="addItem">जोड़ें</button></div></div>`;
-  return add+`<div class="dcard">${rows}</div>`;
+  const catEd=`<div class="dcard" style="margin-top:0"><h3>🗂 कैटेगरी – नाम और फोटो</h3>${CATS.map(c=>`<div class="mrow"><div class="mimg">${c.img?`<img src="${esc(c.img)}" alt="">`:'<span>🗂</span>'}</div><label>हिन्दी नाम<input class="fld" value="${esc(c.hi)}" data-act="cfield" data-k="hi" data-id="${c.id}"></label><label>English<input class="fld" value="${esc(c.en)}" data-act="cfield" data-k="en" data-id="${c.id}"></label><label class="smallbtn">📷 फोटो<input type="file" accept="image/*" hidden data-act="cimg" data-id="${c.id}"></label>${c.img?`<button class="smallbtn" data-act="cimgdel" data-id="${c.id}">✖</button>`:''}</div>`).join('')}</div>`;
+  return catEd+`<div style="height:14px"></div>`+add+`<div class="dcard">${rows}</div>`;
 }
 function aBills(){
   const open=getOrders().filter(o=>!o.paid&&o.status!=='CANCELLED');
@@ -1322,6 +1385,19 @@ document.addEventListener('click',e=>{unlockAudio();
 document.addEventListener('change',e=>{
   const i=e.target;
   if(i.dataset&&i.dataset.act==='mprice'){const v=parseInt(i.value,10);const m=menuOv();m[i.dataset.id]=m[i.dataset.id]||{};if(isNaN(v)||v<0){delete m[i.dataset.id][i.dataset.pt]}else m[i.dataset.id][i.dataset.pt]=v;saveMenu(m);toast('✓')}
+});
+document.addEventListener('change',e=>{
+  const i=e.target,a=i.dataset&&i.dataset.act;if(!a)return;
+  if(a==='mfield'){setItemField(i.dataset.id,i.dataset.k,i.value.trim());saveMenu(menuOv());toast('✓');if(i.dataset.k==='cat'||i.dataset.k==='v')render()}
+  else if(a==='cfield'){setCatField(i.dataset.id,i.dataset.k,i.value.trim());saveMenu(menuOv());toast('✓')}
+  else if(a==='mimg'||a==='cimg'){const f=i.files&&i.files[0];if(f)uploadMenuImg(a==='cimg'?'c':'i',i.dataset.id,f);i.value=''}
+});
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b||b.tagName==='INPUT')return;
+  const a=b.dataset.act,id=b.dataset.id;
+  if(a==='medit'){EDITID=(EDITID===id)?null:id;render()}
+  else if(a==='mimgdel'){if(confirm('यह फोटो हटाएँ?'))delMenuImg('i',id)}
+  else if(a==='cimgdel'){if(confirm('यह फोटो हटाएँ?'))delMenuImg('c',id)}
 });
 document.addEventListener('input',e=>{if(e.target.id==='note')noteText=e.target.value;if(e.target.id==='cname')custName=e.target.value;if(e.target.id==='offt')OFFT=e.target.value;if(e.target.id==='cmob')custMob=e.target.value.replace(/\D/g,'').slice(0,10)});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='pw'){const b=document.querySelector('[data-act="login"]');if(b)b.click()}});
