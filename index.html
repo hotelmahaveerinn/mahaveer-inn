@@ -253,6 +253,43 @@ table.t td{padding:10px 6px;border-bottom:1px solid #2a2a2a;vertical-align:middl
 .mimg{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .mimg img,.mimg span{width:56px;height:56px;border-radius:10px;object-fit:cover;background:#222;display:grid;place-items:center;font-size:26px}
 label.smallbtn{display:inline-flex;flex-direction:row!important;align-items:center;color:var(--dtext)!important;font-size:14px!important;cursor:pointer}
+
+.dcard .mrow label.pbtn{flex:0 0 52px;width:52px;height:52px;border-radius:10px;border:1px dashed #777;display:grid;place-items:center;overflow:hidden;cursor:pointer;background:#1a1a1a;font-size:22px;color:#ddd;padding:0;gap:0}
+.pbtn img{width:100%;height:100%;object-fit:cover}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.sgrid label{font-size:13px;color:#aaa;display:flex;flex-direction:column;gap:3px}
+.kctl{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.oemask{position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:9999;display:flex;align-items:flex-end;justify-content:center}
+.oebox{background:#161616;color:#eee;width:100%;max-width:720px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px;border:1px solid #333}
+@media(min-width:760px){.oemask{align-items:center}.oebox{border-radius:18px}}
+.oehead{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-size:18px}
+.oegrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end;margin-bottom:6px}
+.oebox label{font-size:13px;color:#aaa;display:flex;flex-direction:column;gap:3px}
+.oebox .fld{width:100%;height:42px;text-align:left;font-size:15px;letter-spacing:0;margin:0;background:#121212;border:1px solid #444;border-radius:10px;padding:0 10px;color:#fff}
+.oeh{margin:14px 0 4px;color:var(--gold,#d4af37)}
+.oeline{display:grid;grid-template-columns:1fr 84px auto 72px 40px;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid #2a2a2a}
+.oeq{display:flex;align-items:center;gap:8px}
+.oeq button{width:34px;height:34px;border-radius:9px;border:1px solid #555;background:#222;color:#fff;font-size:18px}
+.oeadd{background:#101010;border:1px solid #2a2a2a;border-radius:12px;padding:10px;margin:12px 0}
+.oetot{display:grid;gap:8px;margin:12px 0}
+.oetot>div{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.oetot .big{font-size:20px;color:var(--gold,#d4af37)}
+.oebtns{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.oebtns .btn{flex:1;min-width:130px}
+
+a.btn{display:flex;align-items:center;justify-content:center;text-decoration:none}
+a.upibtn{display:block;text-align:center;text-decoration:none}
+
+.tblbar{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:8px 0;font-weight:600}
+.tblbar select{height:38px;width:auto;min-width:110px;font-size:15px;letter-spacing:0;text-align:left;padding:0 8px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--charcoal)}
+.msrch input{width:100%;height:46px;font-size:16px;letter-spacing:0;text-align:left;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--charcoal);margin:2px 0 6px}
+.cclosed{background:#FFF4E0;color:#8a5a00;border:1px solid #f0d9a8;border-radius:10px;padding:8px 12px;margin:0 0 10px;font-size:14px}
+.bdg{font-style:normal;font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px;margin-left:6px;vertical-align:middle;white-space:nowrap;background:#eee;color:#444}
+.bdg.best{background:#FDE7D8;color:#B4400F}.bdg.chef{background:#F6EBCF;color:#8a6410}.bdg.new{background:#DDF1E4;color:#1d6b3f}
+.bdg .ic{width:12px;height:12px;vertical-align:-2px}
+.zmask{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:9998;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;gap:12px}
+.zmask img{max-width:100%;max-height:72vh;border-radius:14px;object-fit:contain}
+.zcap{color:#fff;text-align:center;font-size:18px}.zcap span{color:#ccc;font-size:14px}
 </style>
 
 <style>
@@ -680,7 +717,7 @@ const S={
   soundon:'🔔 आवाज़ चालू',soundoff:'🔕 आवाज़ बंद',newAlert:'नया ऑर्डर',noKitchen:'इस स्थिति में कोई ऑर्डर नहीं',
   a_NEW:'स्वीकार करें',a_ACCEPTED:'बनाना शुरू करें',a_PREPARING:'तैयार है',a_READY:'परोसा गया',
   logout:'बाहर निकलें',
-  n_dash:'डैशबोर्ड',n_new:'नए ऑर्डर',n_all:'सभी ऑर्डर',n_menu:'मेन्यू प्रबंधन',n_bills:'टेबल बिल',n_tables:'टेबल प्रबंधन',n_staff:'👥 स्टाफ',n_cust:'👥 ग्राहक',n_rev:'⭐ रिव्यू',n_reports:'रिपोर्ट',
+  n_dash:'डैशबोर्ड',n_new:'नए ऑर्डर',n_all:'सभी ऑर्डर',n_menu:'मेन्यू प्रबंधन',n_bills:'टेबल बिल',n_tables:'टेबल प्रबंधन',n_staff:'👥 स्टाफ',n_cust:'👥 ग्राहक',n_rev:'⭐ रिव्यू',n_settings:'⚙️ सेटिंग',n_reports:'रिपोर्ट',
   todayOrders:'आज के ऑर्डर',todaySales:'आज की बिक्री',waiting:'नए (इंतज़ार में)',inKitchen:'रसोई में',recent:'हाल के ऑर्डर',
   demoAdd:'डेमो ऑर्डर जोड़ें',demoReset:'सारा डेमो डेटा हटाएँ',confirmReset:'सारा डेमो डेटा हटाना है?',
   colNo:'ऑर्डर',colTbl:'टेबल',colTime:'समय',colItems:'आइटम',colTotal:'राशि',colSt:'स्थिति',colPay:'भुगतान',
@@ -709,7 +746,7 @@ const S={
   soundon:'🔔 Sound on',soundoff:'🔕 Sound off',newAlert:'NEW ORDER',noKitchen:'No orders in this status',
   a_NEW:'Accept',a_ACCEPTED:'Start preparing',a_PREPARING:'Mark ready',a_READY:'Mark served',
   logout:'Log out',
-  n_dash:'Dashboard',n_new:'New Orders',n_all:'All Orders',n_menu:'Menu Management',n_bills:'Table Bills',n_tables:'Table Management',n_staff:'👥 Staff',n_cust:'👥 Customers',n_rev:'⭐ Reviews',n_reports:'Reports',
+  n_dash:'Dashboard',n_new:'New Orders',n_all:'All Orders',n_menu:'Menu Management',n_bills:'Table Bills',n_tables:'Table Management',n_staff:'👥 Staff',n_cust:'👥 Customers',n_rev:'⭐ Reviews',n_settings:'⚙️ Settings',n_reports:'Reports',
   todayOrders:"Today's orders",todaySales:"Today's sales",waiting:'New (waiting)',inKitchen:'In kitchen',recent:'Recent orders',
   demoAdd:'Add demo order',demoReset:'Clear all demo data',confirmReset:'Clear all demo data?',
   colNo:'Order',colTbl:'Table',colTime:'Time',colItems:'Items',colTotal:'Amount',colSt:'Status',colPay:'Payment',
@@ -745,7 +782,7 @@ if(SESSION){const c=await sb.from('calls').select('id,tbl,created,kind').eq('don
 }catch(e){console.error(e)}}
 const usagePct=()=>USAGE?Math.round(USAGE.bytes/(500*1024*1024)*100):0;
 async function loadUsage(){if(!sb||!SESSION)return;try{const r=await sb.rpc('db_usage');if(r.data){const o=usagePct();USAGE=r.data;if(usagePct()!==o)render()}}catch(e){}}
-async function loadHistory(force){if(!sb||!SESSION)return;if(!force&&Date.now()-HDT<120000)return;HDT=Date.now();try{const r=await sb.from('orders').select('data').lt('created',Date.now()-WIN).order('created',{ascending:false}).limit(3000);if(r.data){const have=new Set(ORD.map(o=>o.id));r.data.forEach(x=>{if(!have.has(x.data.id)){ORD.push(x.data);SNAP[x.data.id]=JSON.stringify(x.data)}})}}catch(e){}}
+async function loadHistory(force){if(!sb||!SESSION)return;if(!force&&Date.now()-HDT<120000)return;HDT=Date.now();try{const have=new Set(ORD.map(o=>o.id));for(let pg=0;pg<8;pg++){const r=await sb.from('orders').select('data').lt('created',Date.now()-WIN).order('created',{ascending:false}).range(pg*1000,pg*1000+999);if(!r.data||!r.data.length)break;r.data.forEach(x=>{if(!have.has(x.data.id)){have.add(x.data.id);ORD.push(x.data);SNAP[x.data.id]=JSON.stringify(x.data)}});if(r.data.length<1000)break}}catch(e){}}
 function downloadText(name,txt){const bl=new Blob(['\ufeff'+txt],{type:'text/csv'}),a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=name;document.body.appendChild(a);a.click();a.remove()}
 function usageBar(){return `<div class="callbar" style="background:#7a1c14">⚠ ${lang==='hi'?'डाटाबेस '+usagePct()+'% भरा है – अभी बैकअप डाउनलोड करके पुराना डाटा हटाएँ, वरना वेबसाइट रुक सकती है':'Database '+usagePct()+'% full – back up and delete old data now or the site may stop'}<button class="smallbtn" data-act="go" data-to="#/admin/dash">${lang==='hi'?'खोलें':'Open'}</button></div>`}
 function usageCard(){const p=usagePct(),mb=USAGE?(USAGE.bytes/1048576).toFixed(1):'–',col=p>=90?'#d32f2f':p>=70?'#e6a100':'#2e9e5b';
@@ -755,7 +792,7 @@ function usageCard(){const p=usagePct(),mb=USAGE?(USAGE.bytes/1048576).toFixed(1
   <small style="display:block;margin-top:8px">90% भरने पर लाल चेतावनी आएगी। पहले बैकअप डाउनलोड करें, फिर हटाएँ। रिव्यू और ग्राहक की जानकारी कभी नहीं हटती।</small></div>`}
 async function loadCard(){if(!sb||!MYMOB)return;CARDAT=Date.now();try{const r=await sb.rpc('my_card',{p_mobile:MYMOB});CARD=r.data||null}catch(e){}}
 function autoClean(force){if(!sb||!SESSION)return;const last=load('rd_clean',0);if(!force&&Date.now()-last<6*3600*1000)return;save('rd_clean',Date.now());
-  sb.from('orders').delete().lt('created',Date.now()-15*86400000).select('id').then(r=>{if(force)toast(r.error?'⚠ '+r.error.message:'🧹 '+((r.data||[]).length)+' पुराने ऑर्डर हटाए')});sb.from('calls').delete().lt('created',Date.now()-2*86400000).then(()=>{})}
+  sb.from('orders').delete().lt('created',Date.now()-90*86400000).select('id').then(r=>{if(force)toast(r.error?'⚠ '+r.error.message:'🧹 '+((r.data||[]).length)+' पुराने ऑर्डर हटाए')});sb.from('calls').delete().lt('created',Date.now()-2*86400000).then(()=>{})}
 async function loadAdminData(){if(!sb||!SESSION)return;try{const a=await sb.from('customers').select('*').order('last_visit',{ascending:false,nullsFirst:false}).limit(3000);if(a.data)CUS=a.data;const b=await sb.from('reviews').select('*').order('created',{ascending:false}).limit(300);if(b.data)REV=b.data}catch(e){}render()}
 function pushMenu(v){if(sb&&SESSION)sb.from('settings').upsert({key:'menu',value:v}).then(r=>{if(r.error)toast('⚠ '+r.error.message)})}
 function applyCustom(){for(let i=MENU.length-1;i>=0;i--)if(MENU[i].custom)MENU.splice(i,1);(MO.__custom||[]).forEach(c=>MENU.push(Object.assign({custom:1},c)));
@@ -764,13 +801,36 @@ function applyCustom(){for(let i=MENU.length-1;i>=0;i--)if(MENU[i].custom)MENU.s
     if(!it._o)it._o={hi:it.hi,en:it.en,cat:it.cat,v:it.v,dh:it.dh,de:it.de,img:it.img};
     const o=MO[it.id]||{};
     ['hi','en','cat','v'].forEach(k=>{it[k]=(o[k]!=null&&o[k]!=='')?o[k]:it._o[k]});
-    ['dh','de','img'].forEach(k=>{it[k]=(o[k]!=null)?o[k]:it._o[k]})});
+    ['dh','de','img','bd'].forEach(k=>{it[k]=(o[k]!=null)?o[k]:it._o[k]})});
+  for(let i=CATS.length-1;i>=0;i--)if(CATS[i].custom)CATS.splice(i,1);
+  (MO.__ccats||[]).forEach(c=>CATS.push(Object.assign({custom:1,ic:''},c)));
   CATS.forEach(c=>{
     if(!c._o)c._o={hi:c.hi,en:c.en,img:c.img};
     const o=(MO.__cats||{})[c.id]||{};
     ['hi','en'].forEach(k=>{c[k]=(o[k]!=null&&o[k]!=='')?o[k]:c._o[k]});
-    c.img=(o.img!=null)?o.img:c._o.img})}
-let EDITID=null;
+    c.img=(o.img!=null)?o.img:c._o.img;
+    ['from','to'].forEach(k=>{c[k]=(o[k]!=null&&o[k]!=='')?Number(o[k]):undefined})});
+  applyCfg()}
+function applyCfg(){
+  if(!CFG._o)CFG._o={nh:CFG.name.hi,ne:CFG.name.en,th:CFG.tag.hi,te:CFG.tag.en,oh:CFG.owner.hi,oe:CFG.owner.en,phone:CFG.phone,upi:CFG.upi,tables:CFG.tables,tax:CFG.taxPercent,cp:CFG.complaint.phone,cw:CFG.complaint.whatsapp};
+  const o=CFG._o,c=MO.__cfg||{},pick=(v,d)=>(v!=null&&String(v).trim()!=='')?v:d;
+  CFG.name.hi=pick(c.nameHi,o.nh);CFG.name.en=pick(c.nameEn,o.ne);CFG.tag.hi=pick(c.tagHi,o.th);CFG.tag.en=pick(c.tagEn,o.te);
+  CFG.owner.hi=pick(c.ownHi,o.oh);CFG.owner.en=pick(c.ownEn,o.oe);
+  CFG.phone=pick(c.phone,o.phone);CFG.upi=pick(c.upi,o.upi);
+  CFG.tables=Math.max(1,parseInt(pick(c.tables,o.tables),10)||o.tables);
+  const tx=Number(pick(c.tax,o.tax));CFG.taxPercent=isNaN(tx)?o.tax:tx;
+  CFG.complaint.phone=pick(c.cphone,o.cp);CFG.complaint.whatsapp=pick(c.cphone,o.cw);
+  CFG.gurl=String(c.gurl||'').trim();
+  S.hi.name=CFG.name.hi;S.en.name=CFG.name.en;S.hi.tag=CFG.tag.hi;S.en.tag=CFG.tag.en}
+let EDITID=null,BULK=[],MNOPHOTO=false,OE=null,SQ='',DEFI=null;
+const gUrl=()=>/^https:\/\//i.test(CFG.gurl||'')?CFG.gurl:'';
+function installBtn(){const hi=lang==='hi';
+  if(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)return'';
+  if(DEFI)return `<button class="btn btn-secondary" data-act="pwa">📲 ${hi?'ऐप की तरह इंस्टॉल करें':'Install as app'}</button>`;
+  if(/iphone|ipad|ipod/i.test(navigator.userAgent||''))return `<div style="color:#8b8577;font-size:13px;text-align:center;margin-top:6px">${hi?'iPhone: Safari में Share → "Add to Home Screen" दबाएँ':'iPhone: Safari → Share → Add to Home Screen'}</div>`;
+  return''}
+function gBtn(cls,style){const u=gUrl();return u?`<a class="${cls}" style="${style||''}" href="${esc(u)}" target="_blank" rel="noopener noreferrer">⭐ ${lang==='hi'?'Google पर रिव्यू दें':'Review us on Google'}</a>`:''}
+const digits=v=>String(v||'').replace(/\D/g,'').slice(-10);
 function setItemField(id,k,v){const m=menuOv(),it=itemOf(id);
   if(it&&it.custom){const c=(m.__custom||[]).find(x=>x.id===id);if(c)c[k]=v}
   else{m[id]=m[id]||{};m[id][k]=v}}
@@ -783,18 +843,88 @@ function imgToBlob(file,max,q){return new Promise((res,rej)=>{
       c.toBlob(b=>b?res(b):rej(new Error('फोटो छोटी नहीं हो पाई')),'image/jpeg',q)};
     im.src=fr.result};fr.readAsDataURL(file)})}
 const blobToData=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});
+async function putImg(kind,id,file){
+  const blob=await imgToBlob(file,kind==='c'?900:600,.8);
+  if(!sb)return await blobToData(blob);
+  const path=(kind==='c'?'cats/':'items/')+id+'.jpg';
+  const r=await sb.storage.from('menu').upload(path,blob,{upsert:true,contentType:'image/jpeg',cacheControl:'3600'});
+  if(r.error)throw new Error(r.error.message+' (फोटो वाला SQL चलाया है?)');
+  return sb.storage.from('menu').getPublicUrl(path).data.publicUrl+'?v='+Date.now()}
 async function uploadMenuImg(kind,id,file){
   toast('⏳ फोटो अपलोड हो रही है…');
   try{
-    const blob=await imgToBlob(file,kind==='c'?900:600,.8);let url;
-    if(sb){const path=(kind==='c'?'cats/':'items/')+id+'.jpg';
-      const r=await sb.storage.from('menu').upload(path,blob,{upsert:true,contentType:'image/jpeg',cacheControl:'3600'});
-      if(r.error)throw new Error(r.error.message+' (फोटो वाला SQL चलाया है?)');
-      url=sb.storage.from('menu').getPublicUrl(path).data.publicUrl+'?v='+Date.now()}
-    else url=await blobToData(blob);
+    const url=await putImg(kind,id,file);
     if(kind==='c')setCatField(id,'img',url);else setItemField(id,'img',url);
     saveMenu(menuOv());toast('✓ फोटो लग गई');render()}
   catch(e){console.error(e);toast('⚠ '+(e.message||e))}}
+/* ===== bulk photos ===== */
+const normw=v=>String(v||'').toLowerCase().replace(/\.[a-z0-9]+$/,'').replace(/[^a-z0-9\u0900-\u097f]+/g,' ').trim();
+function guessItem(fn){const w=normw(fn);if(!w)return'';const ws=new Set(w.split(' '));let best='',bs=0;
+  MENU.forEach(it=>{[it.en,it.hi].forEach(x=>{const n=normw(x);if(!n)return;if(n===w){bs=9;best=it.id;return}
+    const nt=n.split(' '),sc=nt.filter(y=>ws.has(y)).length/nt.length;if(sc>bs&&sc>=.75){bs=sc;best=it.id}})});return best}
+function bulkPanel(){if(!BULK.length)return'';
+  const opts=MENU.slice().sort((a,b)=>String(a.hi).localeCompare(String(b.hi),'hi'));
+  return `<div style="margin-top:12px"><small style="color:#aaa">हर फोटो के आगे आइटम चुनें (नाम मिलने पर अपने आप चुन जाता है)।</small>${BULK.map((b,i)=>`<div class="mrow"><div class="mimg"><img src="${b.url}" alt=""></div><label>किस आइटम की फोटो?<select class="fld" data-act="bsel" data-i="${i}"><option value="">— छोड़ें —</option>${opts.map(it=>`<option value="${it.id}" ${b.sel===it.id?'selected':''}>${esc(it.hi)}${it.img?' ✓':''}</option>`).join('')}</select></label><button class="smallbtn" data-act="bulkdel" data-i="${i}">✖</button></div>`).join('')}<div class="row2" style="margin-top:10px"><button class="btn btn-primary" data-act="bulkgo">⬆ चुनी हुई फोटो लगाएँ</button><button class="btn btn-secondary" data-act="bulkcancel">रद्द करें</button></div></div>`}
+async function bulkRun(){const jobs=BULK.filter(b=>b.sel);if(!jobs.length){toast('किसी फोटो के आगे आइटम नहीं चुना');return}
+  let n=0,bad=0;
+  for(const b of jobs){try{toast('⏳ '+(n+bad+1)+' / '+jobs.length);const url=await putImg('i',b.sel,b.file);setItemField(b.sel,'img',url);n++}catch(e){bad++;console.error(e);if(bad===1)toast('⚠ '+(e.message||e))}}
+  BULK.forEach(b=>URL.revokeObjectURL(b.url));BULK=[];saveMenu(menuOv());toast('✓ '+n+' फोटो लगीं'+(bad?' · '+bad+' नहीं लगीं':''));render()}
+
+/* ===== order editor (admin / counter) ===== */
+const OE_ST=['NEW','ACCEPTED','PREPARING','READY','SERVED','CANCELLED'];
+function oeTotals(o){const sub=o.items.reduce((a,i)=>a+(Number(i.price)||0)*i.qty,0),disc=Math.min(Math.max(Number(o.disc)||0,0),sub),tax=Math.round((sub-disc)*CFG.taxPercent/100);return{sub,disc,tax,total:sub-disc+tax}}
+function oeOpen(id){const o=getOrder(id);if(!o)return;const d=JSON.parse(JSON.stringify(o));d.items=d.items||[];OE={mode:'edit',id,o:d,pc:CATS[0]?CATS[0].id:'',pi:'',ppt:'f'};oeRender()}
+function oeNew(){OE={mode:'new',o:{table:0,name:'',mobile:'',note:'',items:[],disc:0,status:'NEW',paid:false,pay:'cash'},pc:CATS[0]?CATS[0].id:'',pi:'',ppt:'f'};oeRender()}
+function oeRender(){let el=document.getElementById('oeroot');if(!el){el=document.createElement('div');el.id='oeroot';document.body.appendChild(el)}
+  const old=el.querySelector('.oebox'),st=old?old.scrollTop:0;el.innerHTML=OE?oeHTML():'';const nb=el.querySelector('.oebox');if(nb)nb.scrollTop=st}
+function oeCollect(){const r=document.getElementById('oeroot');if(!r||!OE)return;
+  r.querySelectorAll('[data-act="oef"]').forEach(i=>{const k=i.dataset.k;OE.o[k]=(k==='paid')?i.value==='1':(k==='table'||k==='disc')?(i.value===''?0:Number(i.value)):i.value});
+  r.querySelectorAll('[data-act="oeprice"]').forEach(i=>{const it=OE.o.items[+i.dataset.i];if(it){const v=Number(i.value);it.price=(isNaN(v)||v<0)?0:v}});
+  r.querySelectorAll('[data-act="oepick"]').forEach(i=>{OE[i.dataset.k]=i.value})}
+function oeTotalsUpdate(){const tl=oeTotals(OE.o),w=(id,v)=>{const x=document.getElementById(id);if(x)x.textContent=v};w('oesub',rs(tl.sub));w('oetax',rs(tl.tax));w('oetotal',rs(tl.total));OE.o.items.forEach((i,n)=>w('oelt'+n,rs((Number(i.price)||0)*i.qty)))}
+function oeHTML(){const o=OE.o,tl=oeTotals(o),isNew=OE.mode==='new',cur=itemOf(OE.pi);
+  const lines=o.items.map((i,n)=>`<div class="oeline"><div><b>${esc(i.hi)}</b><small style="display:block;color:#999">${i.pt==='p'?'':ptLabel(i.pt)}</small></div><input class="fld" type="number" min="0" inputmode="numeric" value="${Number(i.price)||0}" data-act="oeprice" data-i="${n}" aria-label="price"><div class="oeq"><button data-act="oedec" data-i="${n}">−</button><span>${i.qty}</span><button data-act="oeinc" data-i="${n}">+</button></div><b id="oelt${n}">${rs((Number(i.price)||0)*i.qty)}</b><button class="smallbtn" data-act="oedel" data-i="${n}">🗑</button></div>`).join('')||'<div style="color:#888;padding:8px 0">अभी कोई आइटम नहीं</div>';
+  const catOpts=CATS.map(c=>`<option value="${c.id}" ${c.id===OE.pc?'selected':''}>${esc(c.hi)}</option>`).join('');
+  const itOpts=MENU.filter(m=>m.cat===OE.pc).map(m=>`<option value="${m.id}" ${m.id===OE.pi?'selected':''}>${esc(m.hi)}</option>`).join('');
+  const ptSel=(cur&&cur.p==null)?`<select class="fld" data-act="oepick" data-k="ppt">${['h','f'].map(x=>`<option value="${x}" ${OE.ppt===x?'selected':''}>${ptLabel(x)} ₹${priceOf(cur,x)}</option>`).join('')}</select>`:'';
+  return `<div class="oemask"><div class="oebox"><div class="oehead"><b>${isNew?'➕ नया काउंटर ऑर्डर':'✏️ ऑर्डर '+esc(OE.id)}</b><button class="smallbtn" data-act="oeclose">✖ बंद</button></div>
+  <div class="oegrid"><label>टेबल नंबर (0 = काउंटर / पार्सल)<input class="fld" type="number" min="0" inputmode="numeric" value="${Number(o.table)||0}" data-act="oef" data-k="table"></label><label>ग्राहक नाम<input class="fld" value="${esc(o.name||'')}" data-act="oef" data-k="name"></label><label>मोबाइल<input class="fld" inputmode="numeric" maxlength="10" value="${esc(o.mobile||'')}" data-act="oef" data-k="mobile"></label><label>नोट<input class="fld" value="${esc(o.note||'')}" data-act="oef" data-k="note"></label></div>
+  <h4 class="oeh">आइटम</h4>${lines}
+  <div class="oeadd"><b>➕ मेन्यू से आइटम जोड़ें</b><div class="oegrid"><select class="fld" data-act="oepick" data-k="pc">${catOpts}</select><select class="fld" data-act="oepick" data-k="pi"><option value="">— आइटम चुनें —</option>${itOpts}</select>${ptSel}<button class="btn btn-secondary" data-act="oeadditem">जोड़ें</button></div>
+  <b style="display:block;margin-top:10px">➕ अपनी लाइन (जैसे: एक्स्ट्रा चटनी)</b><div class="oegrid"><input class="fld" id="oecn" placeholder="नाम"><input class="fld" id="oecp" type="number" min="0" inputmode="numeric" placeholder="दाम ₹"><button class="btn btn-secondary" data-act="oeaddcustom">जोड़ें</button></div></div>
+  <div class="oetot"><div><span>सबटोटल</span><b id="oesub">${rs(tl.sub)}</b></div><div><span>छूट ₹</span><input class="fld" type="number" min="0" inputmode="numeric" value="${Number(o.disc)||0}" data-act="oef" data-k="disc" style="max-width:110px"></div>${CFG.taxPercent>0?`<div><span>टैक्स (${CFG.taxPercent}%)</span><b id="oetax">${rs(tl.tax)}</b></div>`:''}<div class="big"><span>कुल</span><b id="oetotal">${rs(tl.total)}</b></div></div>
+  <div class="oegrid"><label>स्टेटस (किचन)<select class="fld" data-act="oef" data-k="status">${OE_ST.map(x=>`<option value="${x}" ${o.status===x?'selected':''}>${t('st_'+x)}</option>`).join('')}</select></label><label>भुगतान (काउंटर)<select class="fld" data-act="oef" data-k="paid"><option value="0" ${!o.paid?'selected':''}>बाकी</option><option value="1" ${o.paid?'selected':''}>हो गया</option></select></label><label>तरीका<select class="fld" data-act="oef" data-k="pay"><option value="cash" ${o.pay!=='upi'?'selected':''}>नकद</option><option value="upi" ${o.pay==='upi'?'selected':''}>UPI</option></select></label></div>
+  <div class="oebtns"><button class="btn btn-primary" data-act="oesave">💾 सेव करें</button>${isNew?'':`<button class="btn btn-secondary" data-act="oebill">🖨 बिल</button><button class="btn btn-secondary" data-act="oedelete" style="color:#e57373">🗑 ऑर्डर हटाएँ</button>`}</div></div></div>`}
+function oeAddItem(){oeCollect();const it=itemOf(OE.pi);if(!it){toast('पहले आइटम चुनें');return}
+  const pt=it.p!=null?'p':(OE.ppt==='h'?'h':'f'),price=priceOf(it,pt),l=OE.o.items.find(x=>x.id===it.id&&x.pt===pt);
+  if(l)l.qty=Math.min(99,l.qty+1);else OE.o.items.push({id:it.id,hi:it.hi,en:it.en,pt,price,qty:1});
+  OE.pi='';oeRender()}
+function oeAddCustom(){oeCollect();const nmv=((document.getElementById('oecn')||{}).value||'').trim(),pr=Number((document.getElementById('oecp')||{}).value);
+  if(!nmv||isNaN(pr)||pr<0){toast('नाम और दाम डालें');return}
+  OE.o.items.push({id:'x'+rnd(),hi:nmv,en:nmv,pt:'p',price:pr,qty:1});oeRender()}
+function oeSave(){oeCollect();const o=OE.o;
+  if(!o.items.length){toast('कम से कम एक आइटम जोड़ें');return}
+  const mob=digits(o.mobile);if(String(o.mobile||'').trim()&&mob.length!==10){toast('मोबाइल 10 अंकों का डालें');return}
+  const tl=oeTotals(o),base={table:Number(o.table)||0,name:String(o.name||'').trim(),mobile:mob,note:String(o.note||'').trim(),items:o.items,sub:tl.sub,tax:tl.tax,disc:tl.disc,total:tl.total,status:o.status,pay:o.pay,updated:Date.now()};
+  if(OE.mode==='new'){nextNo().then(no=>{const n=Object.assign({id:CFG.prefix+no,token:rnd(),rewardCode:null,created:Date.now(),paid:!!o.paid},base);
+      if(n.paid&&n.mobile&&n.status!=='CANCELLED')n.stamped=true;
+      const all=getOrders();all.push(n);setOrders(all);if(n.stamped)stampOnPaid(n);OE=null;oeRender();toast('✓ ऑर्डर बन गया');render()});return}
+  const a=getOrders(),ex=a.find(x=>x.id===OE.id);if(!ex){toast('ऑर्डर नहीं मिला');return}
+  const was=!!ex.paid;Object.assign(ex,base);
+  if(o.paid&&!was){ex.paid=false;setOrders(a);setPaid([ex.id])}else{ex.paid=!!o.paid;setOrders(a)}
+  OE=null;oeRender();toast('✓ सेव हो गया');render()}
+function oeDelete(){if(!confirm('यह ऑर्डर हमेशा के लिए हटा दें? (वापस नहीं आएगा)'))return;const id=OE.id;
+  const fin=()=>{ORD=ORD.filter(x=>x.id!==id);delete SNAP[id];delete DIRTY[id];LSIG='';OE=null;oeRender();toast('✓ हटा दिया');render()};
+  if(sb)sb.from('orders').delete().eq('id',id).select('id').then(r=>{if(r.error||!(r.data&&r.data.length)){toast('⚠ '+(r.error?r.error.message:'हट नहीं पाया'));return}fin()});else fin()}
+
+/* ===== settings page ===== */
+function aSettings(){
+  const f=(k,label,val,num)=>`<label>${label}<input class="fld" ${num?'type="number" inputmode="numeric" min="0" ':''}value="${esc(val)}" data-act="cfgf" data-k="${k}"></label>`;
+  return `<div class="dcard" style="margin-top:0"><h3>🏨 होटल की जानकारी</h3><div class="sgrid">${f('nameHi','नाम (हिन्दी)',CFG.name.hi)}${f('nameEn','Name (English)',CFG.name.en)}${f('tagHi','टैगलाइन (हिन्दी)',CFG.tag.hi)}${f('tagEn','Tagline (English)',CFG.tag.en)}${f('ownHi','मालिक / पता (हिन्दी)',CFG.owner.hi)}${f('ownEn','Owner / Address (English)',CFG.owner.en)}</div></div>
+  <div class="dcard"><h3>📞 फोन और भुगतान</h3><div class="sgrid">${f('phone','होटल का फोन (10 अंक)',CFG.phone)}${f('cphone','शिकायत / WhatsApp नंबर (10 अंक)',CFG.complaint.phone)}${f('upi','UPI ID',CFG.upi)}</div></div>
+  <div class="dcard"><h3>⭐ Google रिव्यू लिंक</h3><div class="sgrid"><label>यहाँ अपना Google रिव्यू लिंक पेस्ट करें<input class="fld" value="${esc(CFG.gurl||'')}" placeholder="https://g.page/r/.../review" data-act="cfgf" data-k="gurl"></label></div>${gUrl()?`<a class="btn btn-secondary" style="margin-top:10px;max-width:260px" href="${esc(gUrl())}" target="_blank" rel="noopener noreferrer">🔗 लिंक टेस्ट करें</a>`:''}<small style="color:#aaa;display:block;margin-top:8px">लिंक कैसे मिलेगा: Google Maps में अपना होटल खोलें → "Share/Ask for reviews" या Google Business Profile → "Get more reviews" → लिंक कॉपी करें। लिंक खाली छोड़ेंगे तो ग्राहक को रिव्यू का बटन नहीं दिखेगा।</small></div>
+  <div class="dcard"><h3>🧾 टेबल और टैक्स</h3><div class="sgrid">${f('tables','कुल टेबल',CFG.tables,1)}${f('tax','GST / टैक्स %',CFG.taxPercent,1)}</div></div>
+  <small style="color:#aaa">बदलाव अपने आप सेव होते हैं। ग्राहकों को अगली बार साइट खोलने पर दिखेंगे। टेबल बढ़ाने के बाद "टेबल प्रबंधन" से नए QR निकालें।</small>`}
 function delMenuImg(kind,id){
   if(kind==='c')setCatField(id,'img','');else setItemField(id,'img','');
   saveMenu(menuOv());
@@ -814,27 +944,46 @@ function stampOnPaid(o){if(!sb||!o.mobile)return;sb.rpc('award_stamp',{p_mobile:
 const menuOv=()=>MO;
 function saveMenu(m){save('rd_menu',m);applyCustom()}
 function priceOf(it,pt){const o=menuOv()[it.id];return(o&&o[pt]!=null&&!isNaN(o[pt]))?o[pt]:it[pt]}
-function isOff(it){const o=menuOv()[it.id];return!!(o&&o.off)}
+function isOffM(it){const o=menuOv()[it.id];return!!(o&&o.off)}
+function isOff(it){return isOffM(it)||catClosed(it.cat)}
 const rnd=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
 
 /* ---------------- मदद के फंक्शन ---------------- */
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rs=n=>'₹'+Number(n).toLocaleString('en-IN');
-const pad=n=>String(n).padStart(2,'0');
+const pad=n=>Number(n)===0?'📦':String(n).padStart(2,'0');
+const tlab=n=>Number(n)===0?'📦 '+(lang==='hi'?'पार्सल':'Parcel'):t('tbl')+' '+pad(n);
 const clock=ms=>new Date(ms).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
 const ago=ms=>{const m=Math.floor((Date.now()-ms)/60000);return m<1?t('now'):m+' '+t('min')};
 const catOf=id=>CATS.find(c=>c.id===id);
 const itemOf=id=>MENU.find(m=>m.id===id);
 const ptLabel=pt=>pt==='h'?t('half'):pt==='f'?t('full'):'';
 function getTable(){
-  const n=parseInt(new URLSearchParams(location.search).get('table'),10);
+  const q=new URLSearchParams(location.search).get('table');
+  if(q==='0'||q==='parcel'){try{sessionStorage.setItem('rd_table','0')}catch(e){}return 0}
+  const n=parseInt(q,10);
   if(n>=1&&n<=CFG.tables){try{sessionStorage.setItem('rd_table',n)}catch(e){}return n}
-  try{const s=parseInt(sessionStorage.getItem('rd_table'),10);if(s>=1&&s<=CFG.tables)return s}catch(e){}
-  return 5; /* डेमो में टेबल न मिले तो 5 */
+  try{const v=parseInt(sessionStorage.getItem('rd_table'),10);if(v===0)return 0;if(v>=1&&v<=CFG.tables)return v}catch(e){}
+  return 0; /* QR के बिना खुला = पार्सल / टेकअवे */
 }
-const TABLE=getTable();
+let TABLE=getTable();
 const IC={"bell": "<path d=\"M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9\"/><path d=\"M13.73 21a2 2 0 0 1-3.46 0\"/>", "receipt": "<path d=\"M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z\"/><polyline points=\"14 2 14 8 20 8\"/><line x1=\"16\" y1=\"13\" x2=\"8\" y2=\"13\"/><line x1=\"16\" y1=\"17\" x2=\"8\" y2=\"17\"/>", "clip": "<path d=\"M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2\"/><rect x=\"8\" y=\"2\" width=\"8\" height=\"4\" rx=\"1\"/>", "ticket": "<path d=\"M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2z\"/>", "gift": "<polyline points=\"20 12 20 22 4 22 4 12\"/><rect x=\"2\" y=\"7\" width=\"20\" height=\"5\"/><line x1=\"12\" y1=\"22\" x2=\"12\" y2=\"7\"/><path d=\"M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z\"/><path d=\"M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z\"/>", "plate": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><circle cx=\"12\" cy=\"12\" r=\"5\"/>", "phone": "<rect x=\"5\" y=\"2\" width=\"14\" height=\"20\" rx=\"2\"/><line x1=\"12\" y1=\"18\" x2=\"12.01\" y2=\"18\"/>", "call": "<path d=\"M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z\"/>", "print": "<polyline points=\"6 9 6 2 18 2 18 9\"/><path d=\"M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2\"/><rect x=\"6\" y=\"14\" width=\"12\" height=\"8\"/>", "trash": "<polyline points=\"3 6 5 6 21 6\"/><path d=\"M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6\"/><path d=\"M10 11v6M14 11v6\"/><path d=\"M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2\"/>", "down": "<path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><polyline points=\"7 10 12 15 17 10\"/><line x1=\"12\" y1=\"15\" x2=\"12\" y2=\"3\"/>", "users": "<path d=\"M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/><path d=\"M23 21v-2a4 4 0 0 0-3-3.87\"/><path d=\"M16 3.13a4 4 0 0 1 0 7.75\"/>", "msg": "<path d=\"M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z\"/>", "mail": "<path d=\"M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z\"/><polyline points=\"22 6 12 13 2 6\"/>", "home": "<path d=\"M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/><polyline points=\"9 22 9 12 15 12 15 22\"/>", "vol": "<polygon points=\"11 5 6 9 2 9 2 15 6 15 11 19 11 5\"/><path d=\"M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07\"/>", "zap": "<polygon points=\"13 2 3 14 12 14 11 22 21 10 12 10 13 2\"/>", "star": "<polygon points=\"12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2\"/>", "drop": "<path d=\"M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z\"/>", "broom": "<path d=\"M12 3v7\"/><path d=\"M7 21l1.5-9h7L17 21z\"/><path d=\"M5 21h14\"/>", "db": "<ellipse cx=\"12\" cy=\"5\" rx=\"9\" ry=\"3\"/><path d=\"M21 12c0 1.66-4 3-9 3s-9-1.34-9-3\"/><path d=\"M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5\"/>", "cart": "<circle cx=\"9\" cy=\"21\" r=\"1\"/><circle cx=\"20\" cy=\"21\" r=\"1\"/><path d=\"M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6\"/>", "edit": "<path d=\"M12 20h9\"/><path d=\"M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z\"/>", "lock": "<rect x=\"3\" y=\"11\" width=\"18\" height=\"11\" rx=\"2\"/><path d=\"M7 11V7a5 5 0 0 1 10 0v4\"/>", "shield": "<path d=\"M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z\"/>", "ban": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><line x1=\"4.93\" y1=\"4.93\" x2=\"19.07\" y2=\"19.07\"/>", "alert": "<path d=\"M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z\"/><line x1=\"12\" y1=\"9\" x2=\"12\" y2=\"13\"/><line x1=\"12\" y1=\"17\" x2=\"12.01\" y2=\"17\"/>", "cash": "<rect x=\"2\" y=\"6\" width=\"20\" height=\"12\" rx=\"2\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>", "plus": "<line x1=\"12\" y1=\"5\" x2=\"12\" y2=\"19\"/><line x1=\"5\" y1=\"12\" x2=\"19\" y2=\"12\"/>"};
 const EMAP={"🛎": "bell", "🔔": "bell", "🔕": "bell", "🧾": "receipt", "📋": "clip", "🎟": "ticket", "🎁": "gift", "🍽": "plate", "🍳": "plate", "📱": "phone", "📞": "call", "🖨": "print", "🗑": "trash", "📥": "down", "👥": "users", "💬": "msg", "✉": "mail", "🏠": "home", "🔊": "vol", "⚡": "zap", "⭐": "star", "💧": "drop", "🧹": "broom", "💾": "db", "🛒": "cart", "📝": "edit", "🔒": "lock", "🛡": "shield", "🚫": "ban", "⚠": "alert", "💵": "cash", "➕": "plus"};
+Object.assign(IC,{camera:'<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>',
+ pencil:'<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+ folder:'<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>',
+ search:'<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>',
+ box:'<path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/>',
+ pin:'<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>',
+ link:'<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
+ clock:'<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+ flame:'<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
+ left:'<line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>',
+ up:'<line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/>',
+ cog:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
+ install:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>'});
+Object.assign(EMAP,{"📷":"camera","📸":"camera","✏":"pencil","🗂":"folder","🔍":"search","📦":"box","📍":"pin","🔗":"link","⏰":"clock","🔥":"flame","⬅":"left","⬆":"up","⚙":"cog","📲":"install"});
+
 const EMO=/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2300}-\u{23FF}\u{2B00}-\u{2BFF}]\uFE0F?/gu,KEEP='✓✔✖★☆';
 const icon=n=>'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+IC[n]+'</svg>';
 const deemoji=h=>String(h).replace(EMO,m=>{const k=m.replace(/\uFE0F/g,'');return KEEP.includes(k)?k:(EMAP[k]?icon(EMAP[k]):'')});
@@ -866,7 +1015,7 @@ function cartAdd(id,pt,q){const l=cart.find(c=>c.id===id&&c.pt===pt);if(l)l.qty+
 
 /* ---------------- ग्राहक: पेज ---------------- */
 const SV={waiter:['🛎️','वेटर बुलाएँ','Call waiter'],bill:['🧾','बिल लाएँ','Bring the bill'],water:['💧','पानी चाहिए','Water please'],clean:['🧹','टेबल साफ़ करें','Clean the table']};
-function svcModal(){const hi=lang==='hi';return `<div class="upimask"><div class="upibox"><div style="font-size:22px;font-weight:800;font-family:var(--serif)">${hi?'हम आपकी सेवा में हैं':'How may we serve you?'}</div><div class="upisub">${t('tbl')} ${pad(TABLE)}</div>${Object.keys(SV).map(k=>`<button class="svcbtn" data-act="svc" data-k="${k}"><span>${SV[k][0]}</span>${SV[k][hi?1:2]}</button>`).join('')}<button class="upix" data-act="svcclose">${hi?'बंद करें':'Close'}</button></div></div>`}
+function svcModal(){const hi=lang==='hi';return `<div class="upimask"><div class="upibox"><div style="font-size:22px;font-weight:800;font-family:var(--serif)">${hi?'हम आपकी सेवा में हैं':'How may we serve you?'}</div><div class="upisub">${tlab(TABLE)}</div>${Object.keys(SV).map(k=>`<button class="svcbtn" data-act="svc" data-k="${k}"><span>${SV[k][0]}</span>${SV[k][hi?1:2]}</button>`).join('')}<button class="upix" data-act="svcclose">${hi?'बंद करें':'Close'}</button></div></div>`}
 const revDone=id=>load('rd_rev',[]).includes(id);
 const revStarsOf=id=>(load('rd_revr',{})[id])||0;
 const RLAB={hi:['','बहुत खराब','ठीक नहीं','ठीक-ठाक','अच्छा','बहुत बढ़िया'],en:['','Very poor','Poor','Average','Good','Excellent']};
@@ -905,11 +1054,11 @@ function gateHTML(){const hi=lang==='hi',ph=String(CFG.phone).replace(/\D/g,'').
   <div class="gline">${hi?'आपकी सेवा हमारे लिए सम्मान की बात है':'It is our privilege to serve you'}</div>
   <button class="gbtn" data-act="welcome">${hi?'आगे बढ़ने के लिए छुएँ':'Tap to continue'}</button>
   <div class="ginfo"><span class="gowner">${esc(CFG.owner[lang])}</span><a class="gcall" href="tel:+91${ph}" onclick="event.stopPropagation()">${shown}</a></div>
-  <div class="gfoot"><span class="gtab">${t('tbl')} ${pad(TABLE)}</span>${langSw()}</div></div></div></div>`}
-function welcomePage(){const hi=lang==='hi';return `<div class="welcome"><img class="logoimg" src="${LOGO}" style="width:230px" alt=""><div class="wl1">${hi?'स्वागत है':'Welcome'}</div><h1>${brand()}</h1><div class="wl2">${esc(t('tag'))}</div><div class="row" style="margin:18px 0"><span class="tpill">${t('tbl')} ${pad(TABLE)}</span>${langSw()}</div><button class="btn btn-primary btn-lg" style="min-height:62px;max-width:320px" data-act="welcome">🍽️ ${hi?'मेनू देखें':'View menu'}</button></div>`}
-function pageThanks(id){const o=getOrder(id),hi=lang==='hi';if(!o||!isMine(o))return pageNotFound();return `<div class="welcome"><div class="okbig">✓</div><div class="wl1">${hi?'धन्यवाद! 🙏':'Thank you! 🙏'}</div><h1>${hi?'भुगतान सफल':'Payment successful'}</h1><div class="wl2">${rs(o.total)} · ${esc(o.id)} · ${t('tbl')} ${pad(o.table)}</div><p style="color:#d8c9a3;margin:14px 0">${hi?'आने के लिए शुक्रिया, '+brand()+'। फिर पधारिए!':'Thank you for dining at '+brand()+'. Visit again!'}</p><button class="btn btn-primary btn-lg" style="max-width:320px" data-act="billopen" data-id="${o.id}">🧾 ${hi?'बिल देखें':'View bill'}</button>${revDone(o.id)?revChip(o.id):`<button class="btn btn-secondary" style="max-width:320px;margin-top:10px" data-act="revopen" data-id="${o.id}">⭐ ${hi?'रिव्यू दें':'Leave a review'}</button>`}<button class="btn btn-secondary" style="max-width:320px;margin-top:10px;background:transparent;color:#f1d58a;border-color:#C6A15B" data-act="go" data-to="#/">🏠 ${hi?'होम':'Home'}</button>${complaintBox(o.id)}</div>`}
-function readyModal(){const o=getOrder(readyPop);if(!o)return'';const hi=lang==='hi';return `<div class="upimask"><div class="upibox"><div style="font-size:54px">🍽️</div><div class="upiamt" style="font-size:26px">${hi?'आपका खाना तैयार है!':'Your food is ready!'}</div><div class="upisub">${esc(o.id)} · ${t('tbl')} ${pad(o.table)}</div><button class="upibtn" style="font-size:18px;padding:14px" data-act="readyclose">${hi?'ठीक है':'OK'}</button></div></div>`}
-function callsBar(){return CALLS.map(c=>`<div class="callbar">${SV[c.kind||'waiter'][0]} ${t('tbl')} ${pad(c.tbl)} – ${SV[c.kind||'waiter'][lang==='hi'?1:2]}<button class="smallbtn" data-act="calldone" data-id="${c.id}">${lang==='hi'?'देख लिया':'Done'}</button></div>`).join('')}
+  <div class="gfoot"><span class="gtab">${tlab(TABLE)}</span>${langSw()}</div></div></div></div>`}
+function welcomePage(){const hi=lang==='hi';return `<div class="welcome"><img class="logoimg" src="${LOGO}" style="width:230px" alt=""><div class="wl1">${hi?'स्वागत है':'Welcome'}</div><h1>${brand()}</h1><div class="wl2">${esc(t('tag'))}</div><div class="row" style="margin:18px 0"><span class="tpill">${tlab(TABLE)}</span>${langSw()}</div><button class="btn btn-primary btn-lg" style="min-height:62px;max-width:320px" data-act="welcome">🍽️ ${hi?'मेनू देखें':'View menu'}</button></div>`}
+function pageThanks(id){const o=getOrder(id),hi=lang==='hi';if(!o||!isMine(o))return pageNotFound();return `<div class="welcome"><div class="okbig">✓</div><div class="wl1">${hi?'धन्यवाद! 🙏':'Thank you! 🙏'}</div><h1>${hi?'भुगतान सफल':'Payment successful'}</h1><div class="wl2">${rs(o.total)} · ${esc(o.id)} · ${tlab(o.table)}</div><p style="color:#d8c9a3;margin:14px 0">${hi?'आने के लिए शुक्रिया, '+brand()+'। फिर पधारिए!':'Thank you for dining at '+brand()+'. Visit again!'}</p><button class="btn btn-primary btn-lg" style="max-width:320px" data-act="billopen" data-id="${o.id}">🧾 ${hi?'बिल देखें':'View bill'}</button>${gBtn('btn btn-secondary','max-width:320px;margin-top:10px')}<button class="btn btn-secondary" style="max-width:320px;margin-top:10px;background:transparent;color:#f1d58a;border-color:#C6A15B" data-act="go" data-to="#/">🏠 ${hi?'होम':'Home'}</button>${complaintBox(o.id)}</div>`}
+function readyModal(){const o=getOrder(readyPop);if(!o)return'';const hi=lang==='hi';return `<div class="upimask"><div class="upibox"><div style="font-size:54px">🍽️</div><div class="upiamt" style="font-size:26px">${hi?'आपका खाना तैयार है!':'Your food is ready!'}</div><div class="upisub">${esc(o.id)} · ${tlab(o.table)}</div><button class="upibtn" style="font-size:18px;padding:14px" data-act="readyclose">${hi?'ठीक है':'OK'}</button></div></div>`}
+function callsBar(){return CALLS.map(c=>`<div class="callbar">${SV[c.kind||'waiter'][0]} ${tlab(c.tbl)} – ${SV[c.kind||'waiter'][lang==='hi'?1:2]}<button class="smallbtn" data-act="calldone" data-id="${c.id}">${lang==='hi'?'देख लिया':'Done'}</button></div>`).join('')}
 function callCheck(){const ids=CALLS.map(c=>c.id);if(CSEEN===null)CSEEN=new Set(ids);else{const f=ids.filter(i=>!CSEEN.has(i));ids.forEach(i=>CSEEN.add(i));if(f.length)RINGS=0}
   if(ids.length&&soundOn&&RINGS<20&&Date.now()-LASTRING>9000){callRing();LASTRING=Date.now();RINGS++}}
 async function wpull(){if(!sb||!WPH)return;try{const r=await sb.rpc('waiter_feed',{p:WPH});if(!r.data)return;WF=r.data;
@@ -923,14 +1072,14 @@ function pageWaiter(){const hi=lang==='hi',inp='style="width:100%;padding:13px;b
   const f=WF||{calls:[],ready:[]};
   return `<section class="hero" style="padding:16px"><h1>🛎️ ${esc(f.name||'')}</h1><div class="tag">${hi?'यह पेज खुला रखें – बुलावे पर तेज़ घंटी बजेगी':'Keep this page open – a loud ring plays on calls'}</div></section><div class="wrap">
   <button class="btn btn-secondary" data-act="wtest">🔊 ${hi?'आवाज़ चालू करें / जाँचें':'Enable / test sound'}</button>
-  <h3 style="margin:16px 0 8px">🛎️ ${hi?'बुलावे':'Calls'}</h3>${(f.calls||[]).length?f.calls.map(c=>`<div class="wcard"><b>${SV[c.kind||'waiter'][0]} ${t('tbl')} ${pad(c.tbl)}</b><span>${SV[c.kind||'waiter'][lang==='hi'?1:2]} · ${clock(c.created)}</span><button class="btn btn-primary" data-act="wdone" data-id="${c.id}">${hi?'देख लिया':'Done'}</button></div>`).join(''):`<div class="empty">${hi?'कोई बुलावा नहीं':'No calls'}</div>`}
-  <h3 style="margin:16px 0 8px">🍽️ ${hi?'तैयार खाना – टेबल पर ले जाएँ':'Ready to serve'}</h3>${(f.ready||[]).length?f.ready.map(o=>`<div class="wcard"><b>${t('tbl')} ${pad(o.table)}</b><span>${esc(o.id)}</span></div>`).join(''):`<div class="empty">${hi?'अभी कुछ नहीं':'Nothing yet'}</div>`}
+  <h3 style="margin:16px 0 8px">🛎️ ${hi?'बुलावे':'Calls'}</h3>${(f.calls||[]).length?f.calls.map(c=>`<div class="wcard"><b>${SV[c.kind||'waiter'][0]} ${tlab(c.tbl)}</b><span>${SV[c.kind||'waiter'][lang==='hi'?1:2]} · ${clock(c.created)}</span><button class="btn btn-primary" data-act="wdone" data-id="${c.id}">${hi?'देख लिया':'Done'}</button></div>`).join(''):`<div class="empty">${hi?'कोई बुलावा नहीं':'No calls'}</div>`}
+  <h3 style="margin:16px 0 8px">🍽️ ${hi?'तैयार खाना – टेबल पर ले जाएँ':'Ready to serve'}</h3>${(f.ready||[]).length?f.ready.map(o=>`<div class="wcard"><b>${tlab(o.table)}</b><span>${esc(o.id)}</span></div>`).join(''):`<div class="empty">${hi?'अभी कुछ नहीं':'Nothing yet'}</div>`}
   <button class="smallbtn" style="margin-top:16px" data-act="wout">${hi?'बाहर निकलें':'Log out'}</button></div>`}
 function aStaff(){const link=location.origin+location.pathname+'#/waiter';
   return `<div class="dcard" style="margin-top:0"><h3>➕ वेटर / काउंटर रजिस्टर करें</h3><div class="mrow"><label>नाम<input id="wn"></label><label>मोबाइल<input id="wm" type="tel" inputmode="numeric" maxlength="10"></label><label>भूमिका<select id="wr"><option value="waiter">वेटर</option><option value="counter">काउंटर</option></select></label><button class="btn btn-primary" data-act="addw">जोड़ें</button></div><small style="word-break:break-all">अलर्ट पेज (रजिस्टर्ड लोग अपने फोन में खोलें): <b>${esc(link)}</b></small></div>
-  <div class="dcard"><h3>🧹 पुराना डाटा</h3><small>15 दिन से पुराने ऑर्डर अपने-आप हट जाते हैं (रिव्यू और ग्राहक की जानकारी रहती है)।</small><br><button class="btn btn-secondary" style="margin-top:8px" data-act="cleannow">अभी साफ़ करें</button></div><div class="dcard">${WL.length?WL.map(w=>`<div class="mrow"><b>${esc(w.name||'')}</b><span>${esc(w.phone)}</span><span>${w.role==='counter'?'काउंटर':'वेटर'}</span><button class="smallbtn" data-act="delw" data-id="${esc(w.phone)}">🗑</button></div>`).join(''):'अभी कोई रजिस्टर नहीं है'}</div>`}
+  <div class="dcard"><h3>🧹 पुराना डाटा</h3><small>90 दिन से पुराने ऑर्डर अपने-आप हट जाते हैं (रिव्यू और ग्राहक की जानकारी रहती है)।</small><br><button class="btn btn-secondary" style="margin-top:8px" data-act="cleannow">अभी साफ़ करें</button></div><div class="dcard">${WL.length?WL.map(w=>`<div class="mrow"><b>${esc(w.name||'')}</b><span>${esc(w.phone)}</span><span>${w.role==='counter'?'काउंटर':'वेटर'}</span><button class="smallbtn" data-act="delw" data-id="${esc(w.phone)}">🗑</button></div>`).join(''):'अभी कोई रजिस्टर नहीं है'}</div>`}
 function langSw(){return `<div class="lang"><button class="${lang==='hi'?'on':''}" data-act="lang" data-l="hi">हिंदी</button><button class="${lang==='en'?'on':''}" data-act="lang" data-l="en">English</button></div>`}
-function topbar(title,back){return `<header class="top"><div class="wrap">${back?`<button class="iconbtn" data-act="go" data-to="${back}" aria-label="${esc(t('back'))}">←</button>`:''}<h1>${esc(title)}</h1><span class="tpill">${t('tbl')} ${pad(TABLE)}</span>${langSw()}</div></header>`}
+function topbar(title,back){return `<header class="top"><div class="wrap">${back?`<button class="iconbtn" data-act="go" data-to="${back}" aria-label="${esc(t('back'))}">←</button>`:''}<h1>${esc(title)}</h1><span class="tpill">${tlab(TABLE)}</span>${langSw()}</div></header>`}
 function bi(k){return esc(tx(k,lang))}
 
 const waIcon=()=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#25D366" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2z"/><path fill="#fff" d="M16.6 14.4c-.2-.1-1.4-.7-1.6-.8s-.4-.1-.5.1-.6.8-.8.9-.3.2-.5.1a6.6 6.6 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.7-1.6c-.2-.4-.4-.4-.5-.4h-.4a.8.8 0 0 0-.6.3 2.4 2.4 0 0 0-.8 1.8 4.2 4.2 0 0 0 .9 2.2 9.6 9.6 0 0 0 3.7 3.3c1.4.6 1.9.6 2.6.5a2.2 2.2 0 0 0 1.5-1.1 1.8 1.8 0 0 0 .1-1.1c-.1-.1-.2-.1-.4-.2z"/></svg>';
@@ -941,11 +1090,12 @@ function complaintBox(oid){const c=CFG.complaint,hi=lang==='hi',w=String(c.whats
   <a class="cmpbtn ph" href="tel:+91${p}">${icon('call')}<span>${hi?'संपर्क':'Contact'}<small>+91 ${p}</small></span></a></div></div>`}
 function pageHome(){
   return `<section class="hero"><img class="logoimg" src="${LOGO}" alt="${esc(CFG.name.en)}"><h1>${esc(t('name'))}</h1><div class="tag">${esc(t('tag'))}</div><div class="divider"></div>
-   <div class="row"><span class="tpill">${t('tbl')} ${pad(TABLE)}</span>${langSw()}</div></section>
+   <div class="row"><span class="tpill">${tlab(TABLE)}</span>${langSw()}</div></section>
    <div class="home-actions">
     <button class="btn btn-primary btn-lg" style="min-height:64px" data-act="go" data-to="#/menu">🛒 ${bi('newo')}</button>
     <button class="btn btn-secondary" data-act="go" data-to="#/orders">📋 ${bi('prev')}</button>
      <button class="btn btn-secondary" data-act="go" data-to="#/card">🎟️ ${lang==='hi'?'मेरा स्टाम्प कार्ड':'My stamp card'}</button>
+    ${installBtn()}
     <div class="steps3"><div><b>1</b>${t('s1')}</div><div><b>2</b>${t('s2')}</div><div><b>3</b>${t('s3')}</div></div>
     ${complaintBox()}
    </div>
@@ -966,22 +1116,32 @@ function cardHTML(it){
     <div class="food-act"><div class="step"><button data-act="dec" data-id="${it.id}" aria-label="−">−</button><span>${d.qty}</span><button data-act="inc" data-id="${it.id}" aria-label="+">+</button></div>
     <button class="btn btn-primary" data-act="add" data-id="${it.id}">${t('add')}</button></div>
     ${inCart?`<div class="incart">✓ ${inCart} ${t('itemsw')} · ${t('viewcart')}</div>`:''}`;
-  return `<article class="food ${off?'off':''}" id="card-${it.id}"><div class="food-top"><div class="thumb">${thumb}</div>
-   <div><div class="nm"><span class="vd ${it.v}"></span><span>${esc(nm(it))}</span></div><p class="ds">${esc(ds(it))}</p></div></div>${ctrl}</article>`;
+  return `<article class="food ${off?'off':''}" id="card-${it.id}"><div class="food-top"><div class="thumb" ${it.img?`data-act="zoom" data-id="${it.id}" style="cursor:zoom-in"`:''}>${thumb}</div>
+   <div><div class="nm"><span class="vd ${it.v}"></span><span>${esc(nm(it))}</span>${bdg(it)}</div><p class="ds">${esc(ds(it))}</p></div></div>${ctrl}</article>`;
 }
 function barHTML(){
   const n=cartCount();if(!n)return'';
   return `<div class="bar"><button class="btn btn-primary" data-act="go" data-to="#/cart"><span>🛒 ${t('viewcart')} · ${n}</span><span>${rs(lineTotals().total)}</span></button></div>`;
 }
-function pageMenu(){
-  const secs=CATS.map(c=>{
-    const items=MENU.filter(m=>m.cat===c.id&&(!vegOnly||m.v==='v'));
+const matchQ=m=>{const q=SQ.trim().toLowerCase();return !q||[m.hi,m.en,m.dh,m.de].some(x=>String(x||'').toLowerCase().includes(q))};
+const hh=n=>String(n).padStart(2,'0')+':00';
+function catClosed(id){const c=catOf(id);if(!c||c.from==null||c.to==null||isNaN(c.from)||isNaN(c.to)||c.from===c.to)return false;
+  const d=new Date(),h=d.getHours()+d.getMinutes()/60;return c.from<c.to?!(h>=c.from&&h<c.to):!(h>=c.from||h<c.to)}
+function tblBar(){const hi=lang==='hi';return `<div class="tblbar"><span>${TABLE>0?'📍 '+tlab(TABLE):'📦 '+(hi?'पार्सल / टेकअवे ऑर्डर':'Parcel / takeaway order')}</span><select id="tsel" aria-label="table"><option value="0" ${TABLE===0?'selected':''}>📦 ${hi?'पार्सल':'Parcel'}</option>${Array.from({length:CFG.tables},(_,i)=>`<option value="${i+1}" ${TABLE===i+1?'selected':''}>${t('tbl')} ${pad(i+1)}</option>`).join('')}</select></div>`}
+const BDL={best:['🔥','बेस्टसेलर','Bestseller'],chef:['⭐','शेफ़ स्पेशल',"Chef's Special"],new:['','नया','New']};
+const bdg=it=>{const b=BDL[it.bd];return b?`<em class="bdg ${it.bd}">${b[0]} ${lang==='hi'?b[1]:b[2]}</em>`:''};
+function menuSecs(){
+  const html=CATS.map(c=>{
+    const items=MENU.filter(m=>m.cat===c.id&&(!vegOnly||m.v==='v')&&matchQ(m));
     if(!items.length)return'';
-    return `<section class="sec" id="cat-${c.id}">${c.img?`<div class="cban"><img src="${esc(c.img)}" alt="" loading="lazy"><h2>${esc(lang==='hi'?c.hi:c.en)}</h2></div>`:`<h2>${c.ic} ${esc(lang==='hi'?c.hi:c.en)}</h2>`}<div class="foodgrid">${items.map(cardHTML).join('')}</div></section>`;
+    return `<section class="sec" id="cat-${c.id}">${c.img?`<div class="cban"><img src="${esc(c.img)}" alt="" loading="lazy"><h2>${esc(lang==='hi'?c.hi:c.en)}</h2></div>`:`<h2>${c.ic} ${esc(lang==='hi'?c.hi:c.en)}</h2>`}${catClosed(c.id)?`<div class="cclosed">⏰ ${lang==='hi'?'अभी बंद · '+hh(c.from)+' से '+hh(c.to)+' तक मिलेगा':'Closed now · available '+hh(c.from)+' – '+hh(c.to)}</div>`:''}<div class="foodgrid">${items.map(cardHTML).join('')}</div></section>`;
   }).join('');
+  return html||`<div class="empty" style="padding:30px 0"><p>${lang==='hi'?'कुछ नहीं मिला':'Nothing found'}</p></div>`}
+function pageMenu(){
+  const secs=menuSecs();
   return `${topbar(t('menu'),'#/')}
   <nav class="catnav"><div class="scroll">${CATS.map(c=>`<button class="chip" data-act="cat" data-id="${c.id}">${c.img?`<img class="ci" src="${esc(c.img)}" alt="">`:c.ic} ${esc(lang==='hi'?c.hi:c.en)}</button>`).join('')}</div></nav>
-  <div class="wrap"><div class="vegtoggle"><button class="sw ${vegOnly?'on':''}" data-act="veg" aria-label="${esc(t('vegonly'))}"></button><span>${t('vegonly')}</span></div>${secs}<div class="spacer"></div></div><div id="bar">${barHTML()}</div>`;
+  <div class="wrap">${tblBar()}<div class="msrch"><input id="sq" type="search" value="${esc(SQ)}" placeholder="${lang==='hi'?'🔍 खाना खोजें…':'🔍 Search food…'}"></div><div class="vegtoggle"><button class="sw ${vegOnly?'on':''}" data-act="veg" aria-label="${esc(t('vegonly'))}"></button><span>${t('vegonly')}</span></div><div id="secs">${secs}</div><div class="spacer"></div></div><div id="bar">${barHTML()}</div>`;
 }
 function refreshCard(id){const el=document.getElementById('card-'+id);if(el)el.outerHTML=cardHTML(itemOf(id));const b=document.getElementById('bar');if(b)b.innerHTML=barHTML()}
 
@@ -1029,7 +1189,7 @@ function mineOrder(id){const o=getOrder(id);return o&&isMine(o)?o:null}
 const UPI_APPS=[['PhonePe','phonepe://'],['Google Pay','tez://upi/'],['Paytm','paytmmp://'],['BHIM','upi://']];
 async function copyTxt(v){try{await navigator.clipboard.writeText(v);return true}catch(e){try{const t=document.createElement('textarea');t.value=v;t.style.cssText='position:fixed;opacity:0';document.body.appendChild(t);t.select();const ok=document.execCommand('copy');t.remove();return ok}catch(x){return false}}}
 function upiModal(o){if(!(o.pay==='upi'&&!o.paid&&o.status!=='CANCELLED'&&upiPop))return'';const hi=lang==='hi';
-  return `<div class="upimask"><div class="upibox"><img class="logoimg" src="${LOGO}" style="width:100px" alt=""><div class="upiamt">${rs(o.total)}</div><div class="upisub">${esc(o.id)} · ${t('tbl')} ${pad(o.table)}</div>
+  return `<div class="upimask"><div class="upibox"><img class="logoimg" src="${LOGO}" style="width:100px" alt=""><div class="upiamt">${rs(o.total)}</div><div class="upisub">${esc(o.id)} · ${tlab(o.table)}</div>
   <a class="upipebtn" href="https://upi.pe/?pa=${encodeURIComponent(CFG.upi)}&am=${Number(o.total).toFixed(2)}" target="_blank" rel="noopener">⚡ ${hi?'रकम भरकर भुगतान करें':'Pay with amount filled'}<small>UPIPE · ${rs(o.total)}</small></a>
   <div class="upisub" style="margin-top:12px">${hi?'यह न चले तो नीचे वाला तरीका अपनाएँ':'If this fails, use the method below'}</div>
   <button class="upicopybig" data-act="upicopy" style="margin-top:6px"><span class="cpl">📋 ${hi?'UPI ID कॉपी करें':'Copy UPI ID'}</span><span class="upiid">${CFG.upi}</span></button>
@@ -1041,7 +1201,7 @@ function upiModal(o){if(!(o.pay==='upi'&&!o.paid&&o.status!=='CANCELLED'&&upiPop
 function pageSuccess(id){
   const o=mineOrder(id);if(!o)return pageNotFound();
   return upiModal(o)+`${topbar(t('okT').slice(0,0)||t('menu'),'')}<div class="wrap"><div class="okwrap"><div class="tick">✓</div><h1>${tx('okT',lang)}</h1><p>${t('okD')}</p>
-   <div class="ocard"><div class="lab">${t('ono')}</div><div class="num">${esc(o.id)}</div><div class="tb">${t('tbl')} ${pad(o.table)}</div><div><span class="badge ${o.status}">${t('st')}: ${t('st_'+o.status)}</span></div></div>
+   <div class="ocard"><div class="lab">${t('ono')}</div><div class="num">${esc(o.id)}</div><div class="tb">${tlab(o.table)}</div><div><span class="badge ${o.status}">${t('st')}: ${t('st_'+o.status)}</span></div></div>
    <div class="stack"><button class="btn btn-primary btn-lg" data-act="go" data-to="#/track/${o.id}">${t('track')}</button><button class="btn btn-secondary btn-md" data-act="go" data-to="#/menu">${t('more')}</button></div></div></div>`;
 }
 function pageNotFound(){return `${topbar(t('trackT'),'#/')}<div class="wrap"><div class="empty"><div class="big">🔒</div><h2 style="margin:10px 0 6px">${t('notfound')}</h2><p>${t('notfoundD')}</p><div style="margin-top:22px"><button class="btn btn-primary btn-md" data-act="go" data-to="#/">${t('back')}</button></div></div></div>`}
@@ -1054,7 +1214,7 @@ function pageTrack(id){
     return `<div class="tl ${cls}"><div class="dot">${(i<cur||(s==='SERVED'&&cur===4))?'✓':(i+1)}</div><div class="tx"><b>${t('st_'+s)}</b>${i===cur?`<small>${t('sd_'+s)}</small>`:''}</div></div>`}).join('');
   const lines=o.items.map(i=>`<li><span>${i.qty} × ${esc(lang==='hi'?i.hi:i.en)}${i.pt==='p'?'':' ('+ptLabel(i.pt)+')'}</span><span>${rs(i.price*i.qty)}</span></li>`).join('');
   return `${topbar(t('trackT'),'#/orders')}<div class="wrap">
-   <div class="ocard" style="margin-top:20px"><div class="lab">${t('ono')}</div><div class="num">${esc(o.id)}</div><div class="tb">${t('tbl')} ${pad(o.table)}</div><span class="badge ${o.status}">${t('st_'+o.status)}</span></div>
+   <div class="ocard" style="margin-top:20px"><div class="lab">${t('ono')}</div><div class="num">${esc(o.id)}</div><div class="tb">${tlab(o.table)}</div><span class="badge ${o.status}">${t('st_'+o.status)}</span></div>
    <div class="panel"><div class="timeline">${steps}</div><p style="color:var(--gray);font-size:14px;margin-top:16px">${t('lastup')}: ${clock(o.updated)}</p></div>
    <div class="panel"><ul style="list-style:none">${lines.replace(/<li>/g,'<li style="display:flex;justify-content:space-between;padding:6px 0;font-size:16px">')}</ul><div class="trow big"><span>${t('total')}</span><span>${rs(o.total)}</span></div></div>
    <div class="notice priv">${t('privacy')}</div><div class="spacer"></div></div>`;
@@ -1065,10 +1225,10 @@ function pageOrders(){
   if(!my.length)return `${topbar(t('orders'),'#/')}<div class="wrap">${lookupBox()}<div class="empty"><div class="big">📋</div><h2 style="margin:10px 0 6px">${t('noOrders')}</h2><p>${t('noOrdersD')}</p><div style="margin-top:22px"><button class="btn btn-primary btn-md" data-act="go" data-to="#/menu">${t('newo')}</button></div></div>${complaintBox()}</div>`;
   const due=my.filter(o=>!o.paid&&o.status!=='CANCELLED').reduce((a,o)=>a+o.total,0);
   const cards=my.map(o=>`<div class="ord"><div class="oh"><b>${esc(o.id)}</b><span class="badge ${o.status}" style="margin:0">${t('st_'+o.status)}</span></div>
-   <div class="sm">${t('tbl')} ${pad(o.table)} · ${clock(o.created)}</div>
+   <div class="sm">${tlab(o.table)} · ${clock(o.created)}</div>
    <ul>${o.items.map(i=>`<li><span>${i.qty} × ${esc(lang==='hi'?i.hi:i.en)}${i.pt==='p'?'':' ('+ptLabel(i.pt)+')'}</span><span>${rs(i.price*i.qty)}</span></li>`).join('')}</ul>
    <div class="ft"><span>${t('total')}</span><span>${rs(o.total)}</span></div>
-   <button class="btn btn-secondary" data-act="go" data-to="#/track/${o.id}">${t('viewdet')}</button>${o.paid?`<button class="btn btn-primary" style="margin-top:8px" data-act="billopen" data-id="${o.id}">🧾 ${lang==='hi'?'बिल देखें':'View bill'}</button>`:''}${o.paid?(revDone(o.id)?revChip(o.id):`<button class="btn btn-secondary" style="margin-top:8px" data-act="revopen" data-id="${o.id}">⭐ ${lang==='hi'?'रिव्यू दें':'Review'}</button>`):''}${o.pay==='upi'&&!o.paid&&o.status!=='CANCELLED'?`<button class="btn btn-primary" style="margin-top:8px" data-act="upiopen" data-id="${o.id}">📱 ${lang==='hi'?'अभी भुगतान करें':'Pay now'}</button>`:''}</div>`).join('');
+   <button class="btn btn-secondary" data-act="go" data-to="#/track/${o.id}">${t('viewdet')}</button>${o.paid?`<button class="btn btn-primary" style="margin-top:8px" data-act="billopen" data-id="${o.id}">🧾 ${lang==='hi'?'बिल देखें':'View bill'}</button>`:''}${o.paid?gBtn('btn btn-secondary','margin-top:8px'):''}${o.status==='NEW'&&!o.paid?`<button class="btn btn-secondary" style="margin-top:8px;color:#B42318" data-act="ccancel" data-id="${o.id}">✖ ${lang==='hi'?'ऑर्डर रद्द करें':'Cancel order'}</button>`:''}${o.pay==='upi'&&!o.paid&&o.status!=='CANCELLED'?`<button class="btn btn-primary" style="margin-top:8px" data-act="upiopen" data-id="${o.id}">📱 ${lang==='hi'?'अभी भुगतान करें':'Pay now'}</button>`:''}</div>`).join('');
   return `${topbar(t('orders'),'#/')}<div class="wrap">${lookupBox()}${cards}
    <div class="panel"><div class="trow big" style="border-top:0;margin-top:0;padding-top:0"><span style="font-size:16px;font-weight:600;max-width:60%">${t('tableBill')}</span><span>${rs(due)}</span></div></div>
    <div class="stack"><button class="btn btn-primary btn-md" data-act="go" data-to="#/menu">${t('newo')}</button></div>${complaintBox()}<div class="spacer"></div></div>`;
@@ -1112,9 +1272,9 @@ function pageKitchen(){
   const cnt=s=>all.filter(o=>o.status===s).length;
   const list=all.filter(o=>o.status===ktab).sort((a,b)=>a.created-b.created);
   const tabs=STATUSES.map(s=>`<button class="tab ${ktab===s?'on':''}" data-act="ktab" data-s="${s}">${t('st_'+s)}<i>${cnt(s)}</i></button>`).join('');
-  const cards=list.length?list.map(o=>`<div class="kc ${o.status}"><div class="kh"><span class="kn">${esc(o.id)}</span><span class="kt">${t('tbl')} ${pad(o.table)}</span></div>
+  const cards=list.length?list.map(o=>`<div class="kc ${o.status}"><div class="kh"><span class="kn">${esc(o.id)}</span><span class="kt">${tlab(o.table)}</span></div>
     <div class="km">${clock(o.created)} · ${ago(o.created)}${o.name?' · '+esc(o.name):''} · ${o.pay==='upi'?'UPI':'Cash'}</div><ul>${itemsText(o)}</ul>${o.note?`<div class="kn2">📝 ${esc(o.note)}</div>`:''}
-    ${o.status!=='SERVED'?`<button class="btn ${o.status==='PREPARING'?'btn-success':'btn-primary'}" data-act="adv" data-id="${o.id}">${t('a_'+o.status)}</button>`:''}</div>`).join(''):`<div class="empty" style="grid-column:1/-1;color:#888">${t('noKitchen')}</div>`;
+    ${o.status!=='SERVED'?`<button class="btn ${o.status==='PREPARING'?'btn-success':'btn-primary'}" data-act="adv" data-id="${o.id}">${t('a_'+o.status)}</button>`:''}<div class="kctl"><button class="smallbtn" data-act="oeopen" data-id="${o.id}">✏️ एडिट</button>${STATUSES.indexOf(o.status)>0?`<button class="smallbtn" data-act="kback" data-id="${o.id}">⬅ पीछे</button>`:''}<button class="smallbtn" data-act="cancel" data-id="${o.id}" style="color:#e57373">✖ रद्द</button></div></div>`).join(''):`<div class="empty" style="grid-column:1/-1;color:#888">${t('noKitchen')}</div>`;
   return `${staffHead('🍳 '+t('kitchen'),`<button class="smallbtn ${soundOn?'on':''}" data-act="sound">${soundOn?t('soundon'):t('soundoff')}</button>`)}<div class="kwrap"><div class="tabs">${tabs}</div><div class="kgrid">${cards}</div></div>`;
 }
 function checkAlerts(){
@@ -1125,22 +1285,22 @@ function checkAlerts(){
   if(fresh.length){
     const o=getOrder(fresh[0]);
     const el=document.getElementById('alert');
-    el.innerHTML=`<div class="alertbar">🔔 ${tx('newAlert',lang)} · ${esc(o.id)} · ${t('tbl')} ${pad(o.table)}</div>`;
+    el.innerHTML=`<div class="alertbar">🔔 ${tx('newAlert',lang)} · ${esc(o.id)} · ${tlab(o.table)}</div>`;
     if(soundOn)beep();
     clearTimeout(checkAlerts.h);checkAlerts.h=setTimeout(()=>el.innerHTML='',7000);
   }
 }
-const ASEC=['dash','new','all','menu','bills','tables','reports','staff','cust','rev'];
-const ASEC_K={dash:'n_dash',new:'n_new',all:'n_all',menu:'n_menu',bills:'n_bills',tables:'n_tables',reports:'n_reports',staff:'n_staff',cust:'n_cust',rev:'n_rev'};
+const ASEC=['dash','new','all','menu','bills','tables','reports','staff','cust','settings'];
+const ASEC_K={dash:'n_dash',new:'n_new',all:'n_all',menu:'n_menu',bills:'n_bills',tables:'n_tables',reports:'n_reports',staff:'n_staff',cust:'n_cust',rev:'n_rev',settings:'n_settings'};
 let afilter='ALL',rscope='today';
 const startOfDay=()=>{const d=new Date();d.setHours(0,0,0,0);return d.getTime()};
 function pageAdmin(sec){
   if(!ASEC.includes(sec))sec='dash';
   const nav=ASEC.map(s=>`<a href="#/admin/${s}" class="${s===sec?'on':''}">${t(ASEC_K[s])}</a>`).join('')+`<a href="#/kitchen">🍳 ${t('kitchen')}</a>`;
-  const body={dash:()=>usageCard()+aDash(),new:aNew,all:aAll,menu:aMenu,bills:aBills,tables:aTables,reports:aReports,staff:aStaff,cust:aCust,rev:aRev}[sec]();
-  return `${staffHead('🛡️ '+t('admin'))}<div class="adm"><nav class="side"><div class="brandt">${esc(t('name'))}</div>${nav}</nav><main class="amain"><h2 class="noprint-h">${t(ASEC_K[sec])}</h2>${body}</main></div>`;
+  const body={dash:()=>usageCard()+aDash(),new:aNew,all:aAll,menu:aMenu,bills:aBills,tables:aTables,reports:aReports,staff:aStaff,cust:aCust,rev:aRev,settings:aSettings}[sec]();
+  return `${staffHead('🛡️ '+t('admin'))}<div class="adm"><nav class="side"><div class="brandt">${esc(t('name'))}</div>${nav}</nav><main class="amain"><h2 class="noprint-h">${t(ASEC_K[sec])}</h2>${['dash','new','all','bills'].includes(sec)?'<button class="btn btn-primary" data-act="oenew" style="margin:0 0 12px">➕ काउंटर ऑर्डर (नया)</button>':''}${body}</main></div>`;
 }
-function orderRow(o,withAct){return `<tr><td><b>${esc(o.id)}</b></td><td>${pad(o.table)}</td><td>${clock(o.created)}</td><td>${o.items.reduce((a,i)=>a+i.qty,0)}</td><td>${rs(o.total)}</td><td><span class="pill ${o.status}">${t('st_'+o.status)}</span></td><td><span class="pill ${o.paid?'paid':'unpaid'}">${o.paid?t('paid'):t('unpaid')}</span> <small>${o.pay==='upi'?'UPI':'Cash'}</small></td>${withAct?`<td style="white-space:nowrap">${o.status!=='SERVED'&&o.status!=='CANCELLED'?`<button class="smallbtn" data-act="adv" data-id="${o.id}">${t('a_'+o.status)}</button> `:''}${!o.paid&&o.status!=='CANCELLED'?`<button class="smallbtn" data-act="paid1" data-id="${o.id}">₹✓</button> `:''}${o.status!=='CANCELLED'?`<button class="smallbtn" data-act="cancel" data-id="${o.id}" style="color:#e57373">✖</button> `:''}<button class="smallbtn" data-act="bill" data-ids="${o.id}">🖨</button></td>`:''}</tr>`}
+function orderRow(o,withAct){return `<tr><td><b>${esc(o.id)}</b></td><td>${pad(o.table)}</td><td>${clock(o.created)}</td><td>${o.items.reduce((a,i)=>a+i.qty,0)}</td><td>${rs(o.total)}</td><td><span class="pill ${o.status}">${t('st_'+o.status)}</span></td><td><span class="pill ${o.paid?'paid':'unpaid'}">${o.paid?t('paid'):t('unpaid')}</span> <small>${o.pay==='upi'?'UPI':'Cash'}</small></td>${withAct?`<td style="white-space:nowrap">${o.status!=='SERVED'&&o.status!=='CANCELLED'?`<button class="smallbtn" data-act="adv" data-id="${o.id}">${t('a_'+o.status)}</button> `:''}${!o.paid&&o.status!=='CANCELLED'?`<button class="smallbtn" data-act="paid1" data-id="${o.id}">₹✓</button> `:''}${o.status!=='CANCELLED'?`<button class="smallbtn" data-act="cancel" data-id="${o.id}" style="color:#e57373">✖</button> `:''}<button class="smallbtn" data-act="oeopen" data-id="${o.id}">✏️</button> <button class="smallbtn" data-act="bill" data-ids="${o.id}">🖨</button></td>`:''}</tr>`}
 function otable(list,withAct){
   if(!list.length)return `<div class="empty" style="color:#888">${t('noData')}</div>`;
   return `<div class="tscroll"><table class="t"><thead><tr><th>${t('colNo')}</th><th>${t('colTbl')}</th><th>${t('colTime')}</th><th>${t('colItems')}</th><th>${t('colTotal')}</th><th>${t('colSt')}</th><th>${t('colPay')}</th>${withAct?'<th></th>':''}</tr></thead><tbody>${list.map(o=>orderRow(o,withAct)).join('')}</tbody></table></div>`;
@@ -1159,8 +1319,8 @@ function aAll(){
   return `<div class="tabs">${chips}</div><div class="dcard">${otable(l,true)}</div>`;
 }
 function aMenu(){
-  const rows=CATS.map(c=>`<h3 style="margin:18px 0 4px;color:var(--gold)">${c.ic} ${esc(lang==='hi'?c.hi:c.en)}</h3>`+MENU.filter(m=>m.cat===c.id).map(it=>{
-    const off=isOff(it);
+  const rows=CATS.map(c=>`<h3 style="margin:18px 0 4px;color:var(--gold)">${c.ic} ${esc(lang==='hi'?c.hi:c.en)}</h3>`+MENU.filter(m=>m.cat===c.id&&(!MNOPHOTO||!m.img)).map(it=>{
+    const off=isOffM(it);
     const inputs=it.p!=null?`<label>${t('price')}<input type="number" min="0" inputmode="numeric" value="${priceOf(it,'p')}" data-act="mprice" data-id="${it.id}" data-pt="p"></label>`
       :['h','f'].map(p=>`<label>${ptLabel(p)} ${t('price')}<input type="number" min="0" inputmode="numeric" value="${priceOf(it,p)}" data-act="mprice" data-id="${it.id}" data-pt="${p}"></label>`).join('');
     const ed=EDITID===it.id?`<div class="medit">
@@ -1170,13 +1330,18 @@ function aMenu(){
       <label>Description (English)<input class="fld" value="${esc(it.de||'')}" data-act="mfield" data-k="de" data-id="${it.id}"></label>
       <label>कैटेगरी<select class="fld" data-act="mfield" data-k="cat" data-id="${it.id}">${CATS.map(c=>`<option value="${c.id}" ${c.id===it.cat?'selected':''}>${esc(c.hi)}</option>`).join('')}</select></label>
       <label>प्रकार<select class="fld" data-act="mfield" data-k="v" data-id="${it.id}">${[['v','शाकाहारी'],['e','अण्डा'],['n','माँसाहारी']].map(a=>`<option value="${a[0]}" ${a[0]===it.v?'selected':''}>${a[1]}</option>`).join('')}</select></label>
+      <label>बैज (आइटम पर टैग)<select class="fld" data-act="mfield" data-k="bd" data-id="${it.id}">${[['','कोई नहीं'],['best','🔥 बेस्टसेलर'],['chef','⭐ शेफ़ स्पेशल'],['new','नया']].map(a=>`<option value="${a[0]}" ${(it.bd||'')===a[0]?'selected':''}>${a[1]}</option>`).join('')}</select></label>
       <div class="mimg">${it.img?`<img src="${esc(it.img)}" alt="">`:'<span>🍽️</span>'}<label class="smallbtn">📷 फोटो चुनें<input type="file" accept="image/*" hidden data-act="mimg" data-id="${it.id}"></label>${it.img?`<button class="smallbtn" data-act="mimgdel" data-id="${it.id}">✖ फोटो हटाएँ</button>`:''}</div>
     </div>`:'';
-    return `<div class="mrow"><div class="mn"><b><span class="vd ${it.v}" style="margin-right:6px;vertical-align:-2px"></span>${esc(nm(it))}</b><small>${esc(lang==='hi'?it.en:it.hi)}</small></div>${inputs}<button class="smallbtn" data-act="medit" data-id="${it.id}" aria-label="edit">${EDITID===it.id?'✔':'✏️'}</button><label>${t('avail')}${it.custom?`<button class="smallbtn" data-act="delItem" data-id="${it.id}">🗑</button>`:''}<button class="sw ${off?'':'on'}" data-act="mtoggle" data-id="${it.id}" aria-label="${esc(t('avail'))}"></button></label></div>${ed}`}).join('')).join('');
+    const ph=`<label class="pbtn" title="फोटो">${it.img?`<img src="${esc(it.img)}" alt="">`:'<span>📷</span>'}<input type="file" accept="image/*" hidden data-act="mimg" data-id="${it.id}"></label>`;
+    return `<div class="mrow">${ph}<div class="mn"><b><span class="vd ${it.v}" style="margin-right:6px;vertical-align:-2px"></span>${esc(nm(it))}</b><small>${esc(lang==='hi'?it.en:it.hi)}</small></div>${inputs}<button class="smallbtn" data-act="medit" data-id="${it.id}" aria-label="edit">${EDITID===it.id?'✔':'✏️'}</button><label>${t('avail')}${it.custom?`<button class="smallbtn" data-act="delItem" data-id="${it.id}">🗑</button>`:''}<button class="sw ${off?'':'on'}" data-act="mtoggle" data-id="${it.id}" aria-label="${esc(t('avail'))}"></button></label></div>${ed}`}).join('')).join('');
   const cats=CATS.map(c=>`<option value="${c.id}">${c.ic} ${esc(c.hi)}</option>`).join('');
-  const add=`<div class="dcard" style="margin-top:0"><h3>➕ नया आइटम / New item</h3><div class="mrow"><label>नाम<input id="nn" placeholder="जैसे: पनीर टिक्का"></label><label>कैटेगरी<select id="nc">${cats}</select></label><label>हाफ ₹<input id="nh" type="number" min="0" inputmode="numeric"></label><label>फुल / एक दाम ₹<input id="nf" type="number" min="0" inputmode="numeric"></label><label>प्रकार<select id="nv"><option value="v">शाकाहारी</option><option value="e">अण्डा</option><option value="n">माँसाहारी</option></select></label><button class="btn btn-primary" data-act="addItem">जोड़ें</button></div></div>`;
-  const catEd=`<div class="dcard" style="margin-top:0"><h3>🗂 कैटेगरी – नाम और फोटो</h3>${CATS.map(c=>`<div class="mrow"><div class="mimg">${c.img?`<img src="${esc(c.img)}" alt="">`:'<span>🗂</span>'}</div><label>हिन्दी नाम<input class="fld" value="${esc(c.hi)}" data-act="cfield" data-k="hi" data-id="${c.id}"></label><label>English<input class="fld" value="${esc(c.en)}" data-act="cfield" data-k="en" data-id="${c.id}"></label><label class="smallbtn">📷 फोटो<input type="file" accept="image/*" hidden data-act="cimg" data-id="${c.id}"></label>${c.img?`<button class="smallbtn" data-act="cimgdel" data-id="${c.id}">✖</button>`:''}</div>`).join('')}</div>`;
-  return catEd+`<div style="height:14px"></div>`+add+`<div class="dcard">${rows}</div>`;
+  const add=`<div class="dcard" style="margin-top:0"><h3>➕ नया आइटम / New item</h3><div class="mrow"><label>नाम<input id="nn" placeholder="जैसे: पनीर टिक्का"></label><label>English नाम (वैकल्पिक)<input id="nne" placeholder="Paneer Tikka"></label><label>📷 फोटो (वैकल्पिक)<input id="nimg" type="file" accept="image/*"></label><label>कैटेगरी<select id="nc">${cats}</select></label><label>हाफ ₹<input id="nh" type="number" min="0" inputmode="numeric"></label><label>फुल / एक दाम ₹<input id="nf" type="number" min="0" inputmode="numeric"></label><label>प्रकार<select id="nv"><option value="v">शाकाहारी</option><option value="e">अण्डा</option><option value="n">माँसाहारी</option></select></label><button class="btn btn-primary" data-act="addItem">जोड़ें</button></div></div>`;
+  const catEd=`<div class="dcard" style="margin-top:0"><h3>🗂 कैटेगरी – नाम और फोटो</h3>${CATS.map(c=>`<div class="mrow"><div class="mimg">${c.img?`<img src="${esc(c.img)}" alt="">`:'<span>🗂</span>'}</div><label>हिन्दी नाम<input class="fld" value="${esc(c.hi)}" data-act="cfield" data-k="hi" data-id="${c.id}"></label><label>English<input class="fld" value="${esc(c.en)}" data-act="cfield" data-k="en" data-id="${c.id}"></label><label class="smallbtn">📷 फोटो<input type="file" accept="image/*" hidden data-act="cimg" data-id="${c.id}"></label><label>कब से (घंटा)<select class="fld" data-act="cfield" data-k="from" data-id="${c.id}"><option value="">हमेशा</option>${Array.from({length:24},(_,h)=>`<option value="${h}" ${c.from===h?'selected':''}>${hh(h)}</option>`).join('')}</select></label><label>कब तक (घंटा)<select class="fld" data-act="cfield" data-k="to" data-id="${c.id}"><option value="">हमेशा</option>${Array.from({length:24},(_,h)=>`<option value="${h}" ${c.to===h?'selected':''}>${hh(h)}</option>`).join('')}</select></label>${c.img?`<button class="smallbtn" data-act="cimgdel" data-id="${c.id}">✖</button>`:''}${c.custom?`<button class="smallbtn" data-act="delCat" data-id="${c.id}">🗑</button>`:''}</div>`).join('')}</div>`;
+  const withImg=MENU.filter(m=>m.img).length;
+  const stat=`<div class="dcard" style="margin-top:0"><h3>📷 आइटम की फोटो</h3><div class="mrow"><b>${withImg} / ${MENU.length} आइटम में फोटो लगी है</b><label class="smallbtn">📸 कई फोटो एक साथ<input type="file" accept="image/*" multiple hidden data-act="mbulk"></label><button class="smallbtn ${MNOPHOTO?'on':''}" data-act="mnophoto">${MNOPHOTO?'✔ ':''}सिर्फ़ बिना फोटो वाले</button></div><small style="color:#aaa">हर आइटम की लाइन में बायीं तरफ 📷 है, उसे दबाकर फोटो लगाएँ। नया आइटम जोड़ते ही उसके आगे भी 📷 अपने आप आ जाता है।</small>${bulkPanel()}</div>`;
+  const addCatCard=`<div class="dcard"><h3>➕ नई कैटेगरी</h3><div class="mrow"><label>हिन्दी नाम<input class="fld" id="ncH"></label><label>English<input class="fld" id="ncE"></label><button class="btn btn-primary" data-act="addCat">जोड़ें</button></div></div>`;
+  return stat+`<div style="height:14px"></div>`+catEd+addCatCard+`<div style="height:14px"></div>`+add+`<div class="dcard">${rows}</div>`;
 }
 function aBills(){
   const open=getOrders().filter(o=>!o.paid&&o.status!=='CANCELLED');
@@ -1184,25 +1349,25 @@ function aBills(){
   const tabs=Object.keys(by).map(Number).sort((a,b)=>a-b);
   if(!tabs.length)return `<div class="dcard"><div class="empty" style="color:#888">${t('noBills')}</div></div>`;
   return tabs.map(n=>{const l=by[n];const tot=l.reduce((a,o)=>a+o.total,0);
-    return `<div class="dcard"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><h3 style="margin:0">${t('tbl')} ${pad(n)} <small style="color:#aaa;font-weight:400">· ${l.length} ${t('openOrders')}</small></h3><b style="font-size:24px;color:var(--gold)">${rs(tot)}</b></div>
-    <div class="tscroll" style="margin-top:8px"><table class="t"><tbody>${l.map(o=>`<tr><td><b>${esc(o.id)}</b></td><td>${clock(o.created)}</td><td>${o.items.map(i=>i.qty+'× '+esc(lang==='hi'?i.hi:i.en)).join(', ')}</td><td style="text-align:right">${rs(o.total)}</td><td><button class="smallbtn" data-act="cancel" data-id="${o.id}" style="color:#e57373">✖</button></td></tr>`).join('')}</tbody></table></div>
+    return `<div class="dcard"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><h3 style="margin:0">${tlab(n)} <small style="color:#aaa;font-weight:400">· ${l.length} ${t('openOrders')}</small></h3><b style="font-size:24px;color:var(--gold)">${rs(tot)}</b></div>
+    <div class="tscroll" style="margin-top:8px"><table class="t"><tbody>${l.map(o=>`<tr><td><b>${esc(o.id)}</b></td><td>${clock(o.created)}</td><td>${o.items.map(i=>i.qty+'× '+esc(lang==='hi'?i.hi:i.en)).join(', ')}</td><td style="text-align:right">${rs(o.total)}</td><td><button class="smallbtn" data-act="cancel" data-id="${o.id}" style="color:#e57373">✖</button> <button class="smallbtn" data-act="oeopen" data-id="${o.id}">✏️</button></td></tr>`).join('')}</tbody></table></div>
     <div class="row2"><button class="btn btn-secondary" data-act="bill" data-ids="${l.map(o=>o.id).join(',')}">🖨️ Bill</button><button class="btn btn-success" data-act="settle" data-t="${n}">${t('markPaid')}</button></div></div>`}).join('');
 }
 function tableUrl(n){return location.origin.replace('null','')+location.pathname+'?table='+n+'#/'}
 function aTables(){
-  const cards=Array.from({length:CFG.tables},(_,i)=>i+1).map(n=>`<div class="tcard"><h3>${esc(t('name'))}</h3><small>${t('tbl')} ${pad(n)}</small><div class="qr" data-qr="${esc(tableUrl(n))}"></div><div class="lk">${esc(tableUrl(n))}</div>
+  const cards=Array.from({length:CFG.tables},(_,i)=>i+1).map(n=>`<div class="tcard"><h3>${esc(t('name'))}</h3><small>${tlab(n)}</small><div class="qr" data-qr="${esc(tableUrl(n))}"></div><div class="lk">${esc(tableUrl(n))}</div>
    <div class="row2 noprint" style="margin-top:8px"><a class="btn btn-secondary" style="text-decoration:none;min-height:42px;font-size:15px;color:#121212" href="?table=${n}#/" target="_blank" rel="noopener">${t('open')}</a></div></div>`).join('');
   return `<p style="color:#bbb;margin-bottom:12px" class="noprint">${t('qrNote')}</p><div class="row2 noprint" style="margin:0 0 14px"><button class="btn btn-primary" data-act="printqr">🖨️ ${t('printQr')}</button></div><div class="tgrid">${cards}</div>`;
 }
 function aReports(){
-  let l=getOrders();l=l.filter(o=>o.status!=='CANCELLED');if(rscope==='today')l=l.filter(o=>o.created>=startOfDay());
+  let l=getOrders();l=l.filter(o=>o.status!=='CANCELLED');if(rscope==='today')l=l.filter(o=>o.created>=startOfDay());else if(rscope==='7')l=l.filter(o=>o.created>=startOfDay()-6*864e5);else if(rscope==='30')l=l.filter(o=>o.created>=startOfDay()-29*864e5);
   const sales=l.reduce((a,o)=>a+o.total,0);
   const it={},tb={};
   l.forEach(o=>{tb[o.table]=tb[o.table]||{n:0,a:0};tb[o.table].n++;tb[o.table].a+=o.total;
     o.items.forEach(i=>{const k=i.id+(i.pt==='p'?'':'|'+i.pt);it[k]=it[k]||{hi:i.hi,en:i.en,pt:i.pt,q:0,a:0};it[k].q+=i.qty;it[k].a+=i.qty*i.price})});
   const irows=Object.values(it).sort((a,b)=>b.a-a.a).map(r=>`<tr><td>${esc(lang==='hi'?r.hi:r.en)}${r.pt==='p'?'':' ('+ptLabel(r.pt)+')'}</td><td>${r.q}</td><td>${rs(r.a)}</td></tr>`).join('');
-  const trows=Object.keys(tb).map(Number).sort((a,b)=>a-b).map(k=>`<tr><td>${t('tbl')} ${pad(k)}</td><td>${tb[k].n}</td><td>${rs(tb[k].a)}</td></tr>`).join('');
-  return `<div class="tabs"><button class="tab ${rscope==='today'?'on':''}" data-act="rscope" data-s="today">${t('scopeToday')}</button><button class="tab ${rscope==='all'?'on':''}" data-act="rscope" data-s="all">${t('scopeAll')}</button></div>
+  const trows=Object.keys(tb).map(Number).sort((a,b)=>a-b).map(k=>`<tr><td>${tlab(k)}</td><td>${tb[k].n}</td><td>${rs(tb[k].a)}</td></tr>`).join('');
+  return `<div class="tabs"><button class="tab ${rscope==='today'?'on':''}" data-act="rscope" data-s="today">${t('scopeToday')}</button><button class="tab ${rscope==='7'?'on':''}" data-act="rscope" data-s="7">${lang==='hi'?'7 दिन':'7 days'}</button><button class="tab ${rscope==='30'?'on':''}" data-act="rscope" data-s="30">${lang==='hi'?'30 दिन':'30 days'}</button><button class="tab ${rscope==='all'?'on':''}" data-act="rscope" data-s="all">${t('scopeAll')}</button></div>
    <div class="stats" style="margin-top:12px"><div class="stat"><small>${t('colNo')}</small><b>${l.length}</b></div><div class="stat"><small>${t('todaySales')}</small><b>${rs(sales)}</b></div><div class="stat"><small>${t('avg')}</small><b>${l.length?rs(Math.round(sales/l.length)):'—'}</b></div></div>
    <div class="dcard"><h3>${t('byItem')}</h3>${irows?`<div class="tscroll"><table class="t"><thead><tr><th></th><th>${t('qty')}</th><th>${t('amt')}</th></tr></thead><tbody>${irows}</tbody></table></div>`:`<div class="empty" style="color:#888">${t('noData')}</div>`}</div>
    <div class="dcard"><h3>${t('byTable')}</h3>${trows?`<div class="tscroll"><table class="t"><thead><tr><th></th><th>${t('colNo')}</th><th>${t('amt')}</th></tr></thead><tbody>${trows}</tbody></table></div>`:`<div class="empty" style="color:#888">${t('noData')}</div>`}</div>`;
@@ -1210,11 +1375,11 @@ function aReports(){
 function billHTML(os){const hi=lang==='hi',rows={};os.forEach(o=>o.items.forEach(i=>{const k=i.id+i.pt;(rows[k]=rows[k]||{n:hi?i.hi:i.en,pt:i.pt,p:i.price,q:0}).q+=i.qty}));
   const sub=os.reduce((a,o)=>a+o.sub,0),tax=os.reduce((a,o)=>a+o.tax,0),disc=os.reduce((a,o)=>a+(o.disc||0),0),tot=sub-disc+tax,d=new Date(),o0=os[0],paid=os.every(o=>o.paid),pm=o0.pay==='upi'?'UPI':(hi?'नकद':'Cash');
   return `<div class="bl"><img src="${LOGO}" alt=""><h2>${brand()}</h2><div class="bm">${esc(CFG.owner[lang])} · ${CFG.phone}</div><hr>
-   <div class="bm">${t('tbl')} ${pad(o0.table)} · ${d.toLocaleDateString('en-IN')} ${clock(d)}<br>${os.map(o=>o.id).join(', ')}${o0.name?'<br>'+esc(o0.name)+(o0.mobile?' · '+o0.mobile:''):''}</div><hr>
+   <div class="bm">${tlab(o0.table)} · ${d.toLocaleDateString('en-IN')} ${clock(d)}<br>${os.map(o=>o.id).join(', ')}${o0.name?'<br>'+esc(o0.name)+(o0.mobile?' · '+o0.mobile:''):''}</div><hr>
    <table>${Object.values(rows).map(r=>`<tr><td>${esc(r.n)}${r.pt==='p'?'':' ('+ptLabel(r.pt)+')'}<br><small>${r.q} × ${rs(r.p)}</small></td><td style="text-align:right">${rs(r.p*r.q)}</td></tr>`).join('')}</table><hr>
    ${tax||disc?`<div class="br"><span>${t('sub')}</span><span>${rs(sub)}</span></div>${disc?`<div class="br"><span>${hi?'ऑफर':'Offer'}</span><span>−${rs(disc)}</span></div>`:''}${tax?`<div class="br"><span>${t('tax')}</span><span>${rs(tax)}</span></div>`:''}`:''}
    <div class="br big"><span>${t('total')}</span><span>${rs(tot)}</span></div><div class="bm"><b>${paid?(hi?'भुगतान हुआ ✓':'PAID ✓'):(hi?'भुगतान बाकी':'UNPAID')} · ${pm}</b></div><hr><div class="bm">${hi?'धन्यवाद! फिर पधारिए':'Thank you, visit again'}</div></div>`}
-function kotHTML(o){return `<div class="bl"><h2>🍳 KITCHEN ORDER</h2><div class="bm"><b style="font-size:22px">${t('tbl')} ${pad(o.table)}</b><br>${esc(o.id)} · ${clock(o.created)}${o.name?'<br>'+esc(o.name):''}<br>${o.pay==='upi'?'UPI':'Cash'}</div><hr>
+function kotHTML(o){return `<div class="bl"><h2>🍳 KITCHEN ORDER</h2><div class="bm"><b style="font-size:22px">${tlab(o.table)}</b><br>${esc(o.id)} · ${clock(o.created)}${o.name?'<br>'+esc(o.name):''}<br>${o.pay==='upi'?'UPI':'Cash'}</div><hr>
   <table>${o.items.map(i=>`<tr><td style="font-size:17px"><b>${i.qty} ×</b> ${esc(i.hi||i.en)}${i.pt==='p'?'':' ('+(i.pt==='h'?'हाफ':'फुल')+')'}</td></tr>`).join('')}</table>${o.note?`<hr><div class="bm">📝 ${esc(o.note)}</div>`:''}</div>`}
 function doPrint(html){document.getElementById('bill').innerHTML=plainEmoji(html);document.body.classList.add('pb');setTimeout(()=>{window.print();setTimeout(()=>document.body.classList.remove('pb'),500)},150)}
 function printBill(ids){const os=getOrders().filter(o=>ids.includes(o.id)&&o.status!=='CANCELLED');if(!os.length)return;doPrint(billHTML(os))}
@@ -1225,7 +1390,7 @@ function autoPrintCheck(){const cur={};ORD.forEach(o=>cur[o.id]=[o.status,!!o.pa
     if(p[0]==='NEW'&&o.status!=='NEW')qp(()=>doPrint(kotHTML(o)));
     if(o.paid&&!p[1])qp(()=>doPrint(billHTML([o])))});
   PS=cur}
-function billModal(o){return `<div class="upimask"><div class="upibox billview"><div style="color:#2e7d4f;font-weight:800;font-size:18px;margin-bottom:6px">✓ ${lang==='hi'?'भुगतान मिल गया – आपका बिल':'Payment received – your bill'}</div>${billHTML([o])}<button class="upibtn" data-act="bprint" data-id="${o.id}" style="font-size:18px;padding:14px">🖨️ ${lang==='hi'?'बिल प्रिंट / सेव करें':'Print / Save bill'}</button><button class="upix" data-act="billclose">${lang==='hi'?'बंद करें':'Close'}</button></div></div>`}
+function billModal(o){return `<div class="upimask"><div class="upibox billview"><div style="color:#2e7d4f;font-weight:800;font-size:18px;margin-bottom:6px">✓ ${lang==='hi'?'भुगतान मिल गया – आपका बिल':'Payment received – your bill'}</div>${billHTML([o])}<button class="upibtn" data-act="bprint" data-id="${o.id}" style="font-size:18px;padding:14px">🖨️ ${lang==='hi'?'बिल प्रिंट / सेव करें':'Print / Save bill'}</button>${gBtn('upibtn','font-size:18px;padding:14px;margin-top:8px')}<button class="upix" data-act="billclose">${lang==='hi'?'बंद करें':'Close'}</button></div></div>`}
 function demoOrder(){
   const pick=MENU.filter(m=>!isOff(m)).sort(()=>Math.random()-.5).slice(0,2+Math.floor(Math.random()*2));
   const items=pick.map(it=>{const pt=it.p!=null?'p':(Math.random()<.5?'h':'f');return{id:it.id,hi:it.hi,en:it.en,pt,price:priceOf(it,pt),qty:1+Math.floor(Math.random()*2)}});
@@ -1261,10 +1426,8 @@ function render(){
   }
   if(!staff&&billPop){const bo=getOrder(billPop);if(bo)html+=billModal(bo)}
   if(!staff&&readyPop)html+=readyModal();
-  if(!staff&&revFor)html+=reviewModal();
-  if(!staff&&revThanks)html+=revThanksModal();
   if(!staff&&svcOpen)html+=svcModal();
-  if(!staff&&!WEL&&r!=='waiter'&&r!=='thanks')html+='<button class="fabw" data-act="callw">🛎️<span>'+(lang==='hi'?'वेटर बुलाएँ':'Call waiter')+'</span></button>';
+  if(!staff&&!WEL&&TABLE>0&&r!=='waiter'&&r!=='thanks')html+='<button class="fabw" data-act="callw">🛎️<span>'+(lang==='hi'?'वेटर बुलाएँ':'Call waiter')+'</span></button>';
   if(staff&&isStaff()&&CALLS.length)html=callsBar()+html;
   if(staff&&isStaff()&&usagePct()>=90)html=usageBar()+html;
   document.getElementById('app').innerHTML=deemoji(html);
@@ -1315,12 +1478,6 @@ document.addEventListener('click',e=>{unlockAudio();
     case 'billclose':billPop=null;render();break;
     case 'bprint':printBill([id]);break;
     case 'autop':AUTOP=!AUTOP;save('rd_autop',AUTOP);render();break;
-    case 'revopen':revFor=id;revStars=0;REVT='';render();break;
-    case 'revstar':{const t=document.getElementById('rvt');REVT=t?t.value:'';revStars=Number(b.dataset.n);render();break}
-    case 'revclose':revFor=null;render();break;
-    case 'revthx':revThanks=null;render();break;
-    case 'revsend':{if(!revStars){toast(lang==='hi'?'पहले स्टार चुनें':'Pick a star rating');break}const o=getOrder(revFor),tv=document.getElementById('rvt');if(!o||!sb)break;
-      sb.rpc('add_review',{p_mobile:o.mobile||MYMOB,p_name:o.name||'',p_rating:revStars,p_comment:(tv?tv.value:'').slice(0,500),p_order:o.id}).then(r=>{if(r.error){toast('⚠ '+r.error.message);return}const l=load('rd_rev',[]);l.push(o.id);save('rd_rev',l);const rr=load('rd_revr',{});rr[o.id]=revStars;save('rd_revr',rr);revFor=null;revThanks=o.id;render()});break}
     case 'wqstart':if(!CUS.length){toast('अभी कोई ग्राहक नहीं');break}WQ=0;render();break;
     case 'wnext':WQ++;if(WQ>=CUS.length){WQ=-1;toast('✓ सबको भेज दिया')}render();break;
     case 'wstop':WQ=-1;render();break;
@@ -1361,8 +1518,8 @@ document.addEventListener('click',e=>{unlockAudio();
     case 'addItem':{const g=x=>document.getElementById(x).value.trim();const n=g('nn'),h=parseInt(g('nh'),10),f=parseInt(g('nf'),10);
       if(!n||isNaN(f)){toast('नाम और दाम डालें');break}
       const m=menuOv();m.__custom=(m.__custom||[]);const one=isNaN(h);
-      const it={id:'c'+Date.now().toString(36),cat:g('nc'),v:g('nv'),hi:n,en:n,dh:'',de:''};if(one){it.p=f;it.unit='each'}else{it.h=h;it.f=f}
-      m.__custom.push(it);saveMenu(m);toast('✓ जुड़ गया');render();break}
+      const it={id:'c'+Date.now().toString(36),cat:g('nc'),v:g('nv'),hi:n,en:g('nne')||n,dh:'',de:''};if(one){it.p=f;it.unit='each'}else{it.h=h;it.f=f}
+      m.__custom.push(it);saveMenu(m);toast('✓ जुड़ गया');const nf=document.getElementById('nimg'),nfile=nf&&nf.files&&nf.files[0];render();if(nfile)uploadMenuImg('i',it.id,nfile);break}
     case 'delItem':if(confirm('यह आइटम हटाएँ?')){const m=menuOv();m.__custom=(m.__custom||[]).filter(x=>x.id!==id);saveMenu(m);render()}break;
     case 'cancel':if(confirm('ऑर्डर '+id+' रद्द करें? / Cancel this order?')){setStatus(id,'CANCELLED');render()}break;
     case 'paid1':setPaid([id]);render();break;
@@ -1374,7 +1531,7 @@ document.addEventListener('click',e=>{unlockAudio();
     case 'upiopen':upiPop=true;location.hash='#/success/'+id;render();break;
     case 'adv':{const o=getOrder(id);if(o&&o.status!=='CANCELLED'){const n=STATUSES[STATUSES.indexOf(o.status)+1];if(n){setStatus(id,n);if((location.hash||'').startsWith('#/kitchen'))ktab=n==='SERVED'?ktab:n;render()}}break}
     case 'afil':afilter=b.dataset.s;render();break;
-    case 'rscope':rscope=b.dataset.s;render();break;
+    case 'rscope':rscope=b.dataset.s;render();if(rscope!=='today')loadHistory(true).then(()=>render());break;
     case 'mtoggle':{const m=menuOv();m[id]=m[id]||{};m[id].off=!m[id].off;saveMenu(m);render();break}
     case 'settle':{CTX.pay=b.dataset.pay||'cash';const n=+b.dataset.t;setPaid(getOrders().filter(o=>o.table===n&&!o.paid).map(o=>o.id));render();break}
     case 'demoadd':demoOrder();render();break;
@@ -1398,6 +1555,64 @@ document.addEventListener('click',e=>{
   if(a==='medit'){EDITID=(EDITID===id)?null:id;render()}
   else if(a==='mimgdel'){if(confirm('यह फोटो हटाएँ?'))delMenuImg('i',id)}
   else if(a==='cimgdel'){if(confirm('यह फोटो हटाएँ?'))delMenuImg('c',id)}
+});
+document.addEventListener('change',e=>{
+  const i=e.target,a=i.dataset&&i.dataset.act;if(!a)return;
+  if(a==='oepick'){oeCollect();if(i.dataset.k==='pc')OE.pi='';if(i.dataset.k==='pi'){const it=itemOf(OE.pi);if(it&&it.p==null&&OE.ppt!=='h')OE.ppt='f'}oeRender()}
+  else if(a==='mbulk'){BULK.forEach(b=>URL.revokeObjectURL(b.url));BULK=Array.from(i.files||[]).slice(0,60).map(f=>({file:f,url:URL.createObjectURL(f),sel:guessItem(f.name)}));i.value='';render()}
+  else if(a==='bsel'){const b=BULK[+i.dataset.i];if(b)b.sel=i.value}
+  else if(a==='cfgf'){const k=i.dataset.k;let v=i.value.trim();
+    if(k==='phone'||k==='cphone'){v=v.replace(/\D/g,'').slice(-10);if(v&&v.length!==10){toast('नंबर 10 अंकों का हो');return}}
+    if(k==='tables'){v=parseInt(v,10);if(!(v>=1&&v<=200)){toast('टेबल 1 से 200 के बीच हों');return}}
+    if(k==='tax'){v=Number(v);if(isNaN(v)||v<0||v>40){toast('टैक्स 0 से 40 के बीच हो');return}}
+    if(k==='gurl'&&v&&!/^https:\/\//i.test(v)){toast('लिंक https:// से शुरू होना चाहिए');return}
+    if(k==='upi'&&v&&!/^[\w.\-]+@[\w]+$/.test(v)){toast('UPI ID सही नहीं लगती (जैसे नाम@ybl)');return}
+    const m=menuOv();m.__cfg=m.__cfg||{};m.__cfg[k]=v;saveMenu(m);toast('✓ सेव हो गया');render()}
+});
+document.addEventListener('input',e=>{const x=e.target,a=x.dataset&&x.dataset.act;if(OE&&(a==='oeprice'||(a==='oef'&&x.dataset.k==='disc'))){oeCollect();oeTotalsUpdate()}});
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b||b.tagName==='INPUT'||b.tagName==='SELECT')return;
+  const a=b.dataset.act,id=b.dataset.id,n=Number(b.dataset.i);
+  switch(a){
+    case 'oeopen':oeOpen(id);break;
+    case 'oenew':oeNew();break;
+    case 'oeclose':OE=null;oeRender();break;
+    case 'oeinc':oeCollect();OE.o.items[n].qty=Math.min(99,OE.o.items[n].qty+1);oeRender();break;
+    case 'oedec':oeCollect();OE.o.items[n].qty=Math.max(1,OE.o.items[n].qty-1);oeRender();break;
+    case 'oedel':oeCollect();OE.o.items.splice(n,1);oeRender();break;
+    case 'oeadditem':oeAddItem();break;
+    case 'oeaddcustom':oeAddCustom();break;
+    case 'oesave':oeSave();break;
+    case 'oedelete':oeDelete();break;
+    case 'oebill':printBill([OE.id]);break;
+    case 'kback':{const o=getOrder(id),k=o?STATUSES.indexOf(o.status):-1;if(k>0){setStatus(id,STATUSES[k-1]);render()}break}
+    case 'mnophoto':MNOPHOTO=!MNOPHOTO;render();break;
+    case 'bulkgo':bulkRun();break;
+    case 'bulkcancel':BULK.forEach(x=>URL.revokeObjectURL(x.url));BULK=[];render();break;
+    case 'bulkdel':BULK.splice(n,1);render();break;
+    case 'addCat':{const h=((document.getElementById('ncH')||{}).value||'').trim(),en=((document.getElementById('ncE')||{}).value||'').trim()||h;
+      if(!h){toast('कैटेगरी का नाम डालें');break}
+      const m=menuOv();m.__ccats=m.__ccats||[];m.__ccats.push({id:'k'+Date.now().toString(36),hi:h,en});saveMenu(m);toast('✓ कैटेगरी जुड़ गई');render();break}
+    case 'delCat':{if(MENU.some(x=>x.cat===id)){toast('पहले इस कैटेगरी के आइटम दूसरी कैटेगरी में डालें');break}
+      if(confirm('कैटेगरी हटाएँ?')){const m=menuOv();m.__ccats=(m.__ccats||[]).filter(x=>x.id!==id);if(m.__cats)delete m.__cats[id];saveMenu(m);render()}break}
+  }
+});
+document.addEventListener('input',e=>{if(e.target.id==='sq'){SQ=e.target.value;const el=document.getElementById('secs');if(el)el.innerHTML=deemoji(menuSecs())}});
+document.addEventListener('change',e=>{if(e.target.id==='tsel'){TABLE=Number(e.target.value)||0;try{sessionStorage.setItem('rd_table',String(TABLE))}catch(x){}render()}});
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEFI=e;if(location.hash===''||location.hash==='#/')render()});
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b||b.tagName==='INPUT'||b.tagName==='SELECT')return;
+  const a=b.dataset.act,id=b.dataset.id;
+  if(a==='zoom'){const it=itemOf(id);if(!it||!it.img)return;let z=document.getElementById('zoomroot');if(!z){z=document.createElement('div');z.id='zoomroot';document.body.appendChild(z)}
+    z.innerHTML=`<div class="zmask" data-act="zoomclose"><img src="${esc(it.img)}" alt=""><div class="zcap"><b>${esc(nm(it))}</b>${ds(it)?'<br><span>'+esc(ds(it))+'</span>':''}</div></div>`}
+  else if(a==='zoomclose'){const z=document.getElementById('zoomroot');if(z)z.innerHTML=''}
+  else if(a==='pwa'){if(DEFI){DEFI.prompt();DEFI=null}}
+  else if(a==='ccancel'){const o=getOrder(id);if(!o||!confirm(lang==='hi'?'ऑर्डर रद्द करें?':'Cancel this order?'))return;
+    if(!sb){setStatus(id,'CANCELLED');render();return}
+    sb.rpc('cancel_my_order',{p_id:id,p_token:myToken(id)||o.token||''}).then(r=>{
+      if(r.error){toast('⚠ '+r.error.message);return}
+      if(r.data===true){o.status='CANCELLED';toast(lang==='hi'?'✓ ऑर्डर रद्द हो गया':'✓ Order cancelled');render()}
+      else toast(lang==='hi'?'अब रद्द नहीं हो सकता – रसोई ने ऑर्डर ले लिया है':'Too late – the kitchen already accepted it')})}
 });
 document.addEventListener('input',e=>{if(e.target.id==='note')noteText=e.target.value;if(e.target.id==='cname')custName=e.target.value;if(e.target.id==='offt')OFFT=e.target.value;if(e.target.id==='cmob')custMob=e.target.value.replace(/\D/g,'').slice(0,10)});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='pw'){const b=document.querySelector('[data-act="login"]');if(b)b.click()}});
