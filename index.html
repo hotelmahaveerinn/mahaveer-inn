@@ -290,6 +290,12 @@ a.upibtn{display:block;text-align:center;text-decoration:none}
 .zmask{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:9998;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;gap:12px}
 .zmask img{max-width:100%;max-height:72vh;border-radius:14px;object-fit:contain}
 .zcap{color:#fff;text-align:center;font-size:18px}.zcap span{color:#ccc;font-size:14px}
+
+.gsheet{position:fixed;left:0;right:0;bottom:0;z-index:9990;display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);animation:gup .35s ease}
+.gbox{position:relative;background:#fff;color:var(--charcoal);width:100%;max-width:520px;border-radius:20px 20px 0 0;padding:20px 18px 18px;text-align:center;box-shadow:0 -10px 40px rgba(0,0,0,.35);border-top:3px solid var(--gold)}
+.gx{position:absolute;right:12px;top:10px;background:none;border:0;font-size:20px;color:#888;width:auto;height:auto;min-height:0;padding:4px 8px}
+.gt{font-size:22px;font-weight:800;margin:6px 0}.gs{color:var(--gray);font-size:15px}
+@keyframes gup{from{transform:translateY(100%)}to{transform:none}}
 </style>
 
 <style>
@@ -822,13 +828,23 @@ function applyCfg(){
   CFG.complaint.phone=pick(c.cphone,o.cp);CFG.complaint.whatsapp=pick(c.cphone,o.cw);
   CFG.gurl=String(c.gurl||'').trim();
   S.hi.name=CFG.name.hi;S.en.name=CFG.name.en;S.hi.tag=CFG.tag.hi;S.en.tag=CFG.tag.en}
-let EDITID=null,BULK=[],MNOPHOTO=false,OE=null,SQ='',DEFI=null;
+let EDITID=null,BULK=[],MNOPHOTO=false,OE=null,SQ='',DEFI=null,servedPop=null;
 const gUrl=()=>/^https:\/\//i.test(CFG.gurl||'')?CFG.gurl:'';
 function installBtn(){const hi=lang==='hi';
   if(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)return'';
   if(DEFI)return `<button class="btn btn-secondary" data-act="pwa">📲 ${hi?'ऐप की तरह इंस्टॉल करें':'Install as app'}</button>`;
   if(/iphone|ipad|ipod/i.test(navigator.userAgent||''))return `<div style="color:#8b8577;font-size:13px;text-align:center;margin-top:6px">${hi?'iPhone: Safari में Share → "Add to Home Screen" दबाएँ':'iPhone: Safari → Share → Add to Home Screen'}</div>`;
   return''}
+const gShown=id=>load('rd_gsh',[]).includes(id);
+const markShown=id=>{const a=load('rd_gsh',[]);if(!a.includes(id)){a.push(id);save('rd_gsh',a.slice(-60))}};
+function checkServed(){if(servedPop||!gUrl())return;
+  const o=ORD.find(x=>isMine(x)&&x.status==='SERVED'&&!gShown(x.id)&&Date.now()-(x.updated||x.created||0)<3*3600*1000);
+  if(o){markShown(o.id);servedPop=o.id;render()}}
+function servedSheet(o){const hi=lang==='hi';
+  return `<div class="gsheet"><div class="gbox"><button class="gx" data-act="servedclose" aria-label="close">✖</button><div style="font-size:40px">🍽️</div><div class="gt">${hi?'आपका खाना परोस दिया गया!':'Your food has been served!'}</div><div class="gs">${hi?'भोजन का आनंद लें। अच्छा लगे तो Google पर रिव्यू ज़रूर दें।':'Enjoy your meal. If you liked it, please review us on Google.'}</div>${gBtn('btn btn-primary','width:100%;margin-top:12px')}<button class="btn btn-secondary" style="width:100%;margin-top:8px" data-act="billopen" data-id="${o.id}">🧾 ${hi?'बिल देखें':'View bill'}</button></div></div>`}
+function linkRows(){const base=location.origin+location.pathname,hi=true;
+  const L=[['👥 ग्राहक (टेबल 1 का QR)',base+'?table=1'],['📦 ग्राहक – पार्सल / बिना टेबल',base],['🍳 किचन (स्टाफ लॉगिन)',base+'#/kitchen'],['🧾 एडमिन / काउंटर (स्टाफ लॉगिन)',base+'#/admin'],['🛎 वेटर / काउंटर अलर्ट पेज',base+'#/waiter']];
+  return L.map(r=>`<div class="mrow"><b style="flex:1;min-width:150px">${r[0]}</b><span style="flex:2;word-break:break-all;color:#bbb;font-size:13px">${esc(r[1])}</span><button class="smallbtn" data-act="copyurl" data-u="${esc(r[1])}">कॉपी</button></div>`).join('')}
 function gBtn(cls,style){const u=gUrl();return u?`<a class="${cls}" style="${style||''}" href="${esc(u)}" target="_blank" rel="noopener noreferrer">⭐ ${lang==='hi'?'Google पर रिव्यू दें':'Review us on Google'}</a>`:''}
 const digits=v=>String(v||'').replace(/\D/g,'').slice(-10);
 function setItemField(id,k,v){const m=menuOv(),it=itemOf(id);
@@ -924,6 +940,7 @@ function aSettings(){
   <div class="dcard"><h3>📞 फोन और भुगतान</h3><div class="sgrid">${f('phone','होटल का फोन (10 अंक)',CFG.phone)}${f('cphone','शिकायत / WhatsApp नंबर (10 अंक)',CFG.complaint.phone)}${f('upi','UPI ID',CFG.upi)}</div></div>
   <div class="dcard"><h3>⭐ Google रिव्यू लिंक</h3><div class="sgrid"><label>यहाँ अपना Google रिव्यू लिंक पेस्ट करें<input class="fld" value="${esc(CFG.gurl||'')}" placeholder="https://g.page/r/.../review" data-act="cfgf" data-k="gurl"></label></div>${gUrl()?`<a class="btn btn-secondary" style="margin-top:10px;max-width:260px" href="${esc(gUrl())}" target="_blank" rel="noopener noreferrer">🔗 लिंक टेस्ट करें</a>`:''}<small style="color:#aaa;display:block;margin-top:8px">लिंक कैसे मिलेगा: Google Maps में अपना होटल खोलें → "Share/Ask for reviews" या Google Business Profile → "Get more reviews" → लिंक कॉपी करें। लिंक खाली छोड़ेंगे तो ग्राहक को रिव्यू का बटन नहीं दिखेगा।</small></div>
   <div class="dcard"><h3>🧾 टेबल और टैक्स</h3><div class="sgrid">${f('tables','कुल टेबल',CFG.tables,1)}${f('tax','GST / टैक्स %',CFG.taxPercent,1)}</div></div>
+  <div class="dcard"><h3>📎 सभी पेज के लिंक</h3>${linkRows()}<small style="color:#aaa;display:block;margin-top:8px">ग्राहक के लिए हर टेबल का अलग QR चाहिए: लिंक में ?table=1 की जगह टेबल का नंबर लिखें।</small></div>
   <small style="color:#aaa">बदलाव अपने आप सेव होते हैं। ग्राहकों को अगली बार साइट खोलने पर दिखेंगे। टेबल बढ़ाने के बाद "टेबल प्रबंधन" से नए QR निकालें।</small>`}
 function delMenuImg(kind,id){
   if(kind==='c')setCatField(id,'img','');else setItemField(id,'img','');
@@ -1217,6 +1234,7 @@ function pageTrack(id){
    <div class="ocard" style="margin-top:20px"><div class="lab">${t('ono')}</div><div class="num">${esc(o.id)}</div><div class="tb">${tlab(o.table)}</div><span class="badge ${o.status}">${t('st_'+o.status)}</span></div>
    <div class="panel"><div class="timeline">${steps}</div><p style="color:var(--gray);font-size:14px;margin-top:16px">${t('lastup')}: ${clock(o.updated)}</p></div>
    <div class="panel"><ul style="list-style:none">${lines.replace(/<li>/g,'<li style="display:flex;justify-content:space-between;padding:6px 0;font-size:16px">')}</ul><div class="trow big"><span>${t('total')}</span><span>${rs(o.total)}</span></div></div>
+   <div class="panel" style="display:grid;gap:8px"><button class="btn btn-primary" data-act="billopen" data-id="${o.id}">🧾 ${lang==='hi'?'बिल देखें / प्रिंट':'View / print bill'}</button>${(o.paid||o.status==='SERVED')?gBtn('btn btn-secondary',''):''}${o.status==='NEW'&&!o.paid?`<button class="btn btn-secondary" style="color:#B42318" data-act="ccancel" data-id="${o.id}">✖ ${lang==='hi'?'ऑर्डर रद्द करें':'Cancel order'}</button>`:''}</div>
    <div class="notice priv">${t('privacy')}</div><div class="spacer"></div></div>`;
 }
 function lookupBox(){const hi=lang==='hi';return `<div class="panel" style="margin-top:14px"><b>📱 ${hi?'मोबाइल नंबर से अपने ऑर्डर देखें':'See your orders by mobile number'}</b><input id="lm" type="tel" inputmode="numeric" maxlength="10" value="${esc(MYMOB)}" placeholder="${hi?'10 अंकों का मोबाइल नंबर':'10-digit mobile number'}" style="width:100%;padding:13px;border:1px solid var(--gold);border-radius:10px;font-size:16px;margin:8px 0"><button class="btn btn-primary btn-md" data-act="lookup">${hi?'मेरे ऑर्डर देखें':'Show my orders'}</button></div>`}
@@ -1228,7 +1246,7 @@ function pageOrders(){
    <div class="sm">${tlab(o.table)} · ${clock(o.created)}</div>
    <ul>${o.items.map(i=>`<li><span>${i.qty} × ${esc(lang==='hi'?i.hi:i.en)}${i.pt==='p'?'':' ('+ptLabel(i.pt)+')'}</span><span>${rs(i.price*i.qty)}</span></li>`).join('')}</ul>
    <div class="ft"><span>${t('total')}</span><span>${rs(o.total)}</span></div>
-   <button class="btn btn-secondary" data-act="go" data-to="#/track/${o.id}">${t('viewdet')}</button>${o.paid?`<button class="btn btn-primary" style="margin-top:8px" data-act="billopen" data-id="${o.id}">🧾 ${lang==='hi'?'बिल देखें':'View bill'}</button>`:''}${o.paid?gBtn('btn btn-secondary','margin-top:8px'):''}${o.status==='NEW'&&!o.paid?`<button class="btn btn-secondary" style="margin-top:8px;color:#B42318" data-act="ccancel" data-id="${o.id}">✖ ${lang==='hi'?'ऑर्डर रद्द करें':'Cancel order'}</button>`:''}${o.pay==='upi'&&!o.paid&&o.status!=='CANCELLED'?`<button class="btn btn-primary" style="margin-top:8px" data-act="upiopen" data-id="${o.id}">📱 ${lang==='hi'?'अभी भुगतान करें':'Pay now'}</button>`:''}</div>`).join('');
+   <button class="btn btn-secondary" data-act="go" data-to="#/track/${o.id}">${t('viewdet')}</button>${o.status!=='CANCELLED'?`<button class="btn btn-primary" style="margin-top:8px" data-act="billopen" data-id="${o.id}">🧾 ${lang==='hi'?'बिल देखें / प्रिंट':'View / print bill'}</button>`:''}${(o.paid||o.status==='SERVED')?gBtn('btn btn-secondary','margin-top:8px'):''}${o.status==='NEW'&&!o.paid?`<button class="btn btn-secondary" style="margin-top:8px;color:#B42318" data-act="ccancel" data-id="${o.id}">✖ ${lang==='hi'?'ऑर्डर रद्द करें':'Cancel order'}</button>`:''}${o.pay==='upi'&&!o.paid&&o.status!=='CANCELLED'?`<button class="btn btn-primary" style="margin-top:8px" data-act="upiopen" data-id="${o.id}">📱 ${lang==='hi'?'अभी भुगतान करें':'Pay now'}</button>`:''}</div>`).join('');
   return `${topbar(t('orders'),'#/')}<div class="wrap">${lookupBox()}${cards}
    <div class="panel"><div class="trow big" style="border-top:0;margin-top:0;padding-top:0"><span style="font-size:16px;font-weight:600;max-width:60%">${t('tableBill')}</span><span>${rs(due)}</span></div></div>
    <div class="stack"><button class="btn btn-primary btn-md" data-act="go" data-to="#/menu">${t('newo')}</button></div>${complaintBox()}<div class="spacer"></div></div>`;
@@ -1390,7 +1408,7 @@ function autoPrintCheck(){const cur={};ORD.forEach(o=>cur[o.id]=[o.status,!!o.pa
     if(p[0]==='NEW'&&o.status!=='NEW')qp(()=>doPrint(kotHTML(o)));
     if(o.paid&&!p[1])qp(()=>doPrint(billHTML([o])))});
   PS=cur}
-function billModal(o){return `<div class="upimask"><div class="upibox billview"><div style="color:#2e7d4f;font-weight:800;font-size:18px;margin-bottom:6px">✓ ${lang==='hi'?'भुगतान मिल गया – आपका बिल':'Payment received – your bill'}</div>${billHTML([o])}<button class="upibtn" data-act="bprint" data-id="${o.id}" style="font-size:18px;padding:14px">🖨️ ${lang==='hi'?'बिल प्रिंट / सेव करें':'Print / Save bill'}</button>${gBtn('upibtn','font-size:18px;padding:14px;margin-top:8px')}<button class="upix" data-act="billclose">${lang==='hi'?'बंद करें':'Close'}</button></div></div>`}
+function billModal(o){return `<div class="upimask"><div class="upibox billview"><div style="color:${o.paid?'#2e7d4f':'#B7791F'};font-weight:800;font-size:18px;margin-bottom:6px">${o.paid?'✓ '+(lang==='hi'?'भुगतान मिल गया – आपका बिल':'Payment received – your bill'):(lang==='hi'?'आपका बिल (भुगतान बाकी)':'Your bill (payment pending)')}</div>${billHTML([o])}<button class="upibtn" data-act="bprint" data-id="${o.id}" style="font-size:18px;padding:14px">🖨️ ${lang==='hi'?'बिल प्रिंट / सेव करें':'Print / Save bill'}</button>${(o.paid||o.status==='SERVED')?gBtn('upibtn','font-size:18px;padding:14px;margin-top:8px'):''}<button class="upix" data-act="billclose">${lang==='hi'?'बंद करें':'Close'}</button></div></div>`}
 function demoOrder(){
   const pick=MENU.filter(m=>!isOff(m)).sort(()=>Math.random()-.5).slice(0,2+Math.floor(Math.random()*2));
   const items=pick.map(it=>{const pt=it.p!=null?'p':(Math.random()<.5?'h':'f');return{id:it.id,hi:it.hi,en:it.en,pt,price:priceOf(it,pt),qty:1+Math.floor(Math.random()*2)}});
@@ -1426,6 +1444,7 @@ function render(){
   }
   if(!staff&&billPop){const bo=getOrder(billPop);if(bo)html+=billModal(bo)}
   if(!staff&&readyPop)html+=readyModal();
+  if(!staff&&servedPop){const so=getOrder(servedPop);if(so)html+=servedSheet(so)}
   if(!staff&&svcOpen)html+=svcModal();
   if(!staff&&!WEL&&TABLE>0&&r!=='waiter'&&r!=='thanks')html+='<button class="fabw" data-act="callw">🛎️<span>'+(lang==='hi'?'वेटर बुलाएँ':'Call waiter')+'</span></button>';
   if(staff&&isStaff()&&CALLS.length)html=callsBar()+html;
@@ -1450,8 +1469,8 @@ setInterval(async()=>{
   await pull();const sig=sigOf();if(!isStaff()){const cur={};ORD.forEach(o=>cur[o.id]=[o.status,!!o.paid]);
     if(window.PV)ORD.forEach(o=>{const p=PV[o.id];if(!p)return;
       if(o.paid&&!p[1]&&o.status!=='CANCELLED'){softPaid();toast(lang==='hi'?'✓ भुगतान सफल':'✓ Payment received');location.hash='#/thanks/'+encodeURIComponent(o.id)}
-      else if(p[0]!==o.status){if(o.status==='READY'){softReady();readyPop=o.id;render()}else{chime();toast((lang==='hi'?'🔔 ऑर्डर ':'🔔 Order ')+o.id+' · '+t('st_'+o.status))}}});
-    window.PV=cur}else{autoPrintCheck();callCheck()}
+      else if(p[0]!==o.status){if(o.status==='READY'){softReady();readyPop=o.id;render()}else if(o.status==='SERVED'&&gUrl()&&!gShown(o.id)){chime();markShown(o.id);servedPop=o.id;render()}else{chime();toast((lang==='hi'?'🔔 ऑर्डर ':'🔔 Order ')+o.id+' · '+t('st_'+o.status))}}});
+    window.PV=cur;checkServed()}else{autoPrintCheck();callCheck()}
   if(sig!==lastSig){const a=document.activeElement;if(a&&/INPUT|TEXTAREA/.test(a.tagName))return;render()}
   else if(r[0]==='kitchen'&&isStaff()){} 
 },2000);
@@ -1474,8 +1493,9 @@ document.addEventListener('click',e=>{unlockAudio();
     case 'cdec':{const i=+b.dataset.i;cart[i].qty--;if(cart[i].qty<=0)cart.splice(i,1);save('rd_cart',cart);render();break}
     case 'place':b.disabled=true;placeOrder();break;
     case 'lookup':{const v=document.getElementById('lm').value.replace(/\D/g,'').slice(-10);if(v.length!==10){toast(lang==='hi'?'10 अंकों का मोबाइल नंबर डालें':'Enter 10-digit mobile number');break}MYMOB=v;custMob=v;CARDAT=0;save('rd_mob',v);pull().then(render);break}
-    case 'billopen':billPop=id;render();break;
+    case 'billopen':billPop=id;servedPop=null;render();break;
     case 'billclose':billPop=null;render();break;
+    case 'servedclose':servedPop=null;render();break;
     case 'bprint':printBill([id]);break;
     case 'autop':AUTOP=!AUTOP;save('rd_autop',AUTOP);render();break;
     case 'wqstart':if(!CUS.length){toast('अभी कोई ग्राहक नहीं');break}WQ=0;render();break;
@@ -1607,6 +1627,7 @@ document.addEventListener('click',e=>{
     z.innerHTML=`<div class="zmask" data-act="zoomclose"><img src="${esc(it.img)}" alt=""><div class="zcap"><b>${esc(nm(it))}</b>${ds(it)?'<br><span>'+esc(ds(it))+'</span>':''}</div></div>`}
   else if(a==='zoomclose'){const z=document.getElementById('zoomroot');if(z)z.innerHTML=''}
   else if(a==='pwa'){if(DEFI){DEFI.prompt();DEFI=null}}
+  else if(a==='copyurl'){copyTxt(b.dataset.u).then(ok=>toast(ok?'✓ कॉपी हो गया':'कॉपी नहीं हुआ'))}
   else if(a==='ccancel'){const o=getOrder(id);if(!o||!confirm(lang==='hi'?'ऑर्डर रद्द करें?':'Cancel this order?'))return;
     if(!sb){setStatus(id,'CANCELLED');render();return}
     sb.rpc('cancel_my_order',{p_id:id,p_token:myToken(id)||o.token||''}).then(r=>{
