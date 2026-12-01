@@ -296,6 +296,11 @@ a.upibtn{display:block;text-align:center;text-decoration:none}
 .gx{position:absolute;right:12px;top:10px;background:none;border:0;font-size:20px;color:#888;width:auto;height:auto;min-height:0;padding:4px 8px}
 .gt{font-size:22px;font-weight:800;margin:6px 0}.gs{color:var(--gray);font-size:15px}
 @keyframes gup{from{transform:translateY(100%)}to{transform:none}}
+
+.bq{text-align:center;margin:6px 0}
+.bl .bq img,#bill .bq img,.bq canvas{border-radius:0!important;margin:4px auto!important;display:block}
+
+.offerbar{background:linear-gradient(90deg,#FFF4DC,#FDE9C4);color:#7a4d00;border:1px solid #efd49a;border-radius:12px;padding:10px 12px;margin:8px 0;font-weight:600;font-size:15px}
 </style>
 
 <style>
@@ -827,8 +832,11 @@ function applyCfg(){
   const tx=Number(pick(c.tax,o.tax));CFG.taxPercent=isNaN(tx)?o.tax:tx;
   CFG.complaint.phone=pick(c.cphone,o.cp);CFG.complaint.whatsapp=pick(c.cphone,o.cw);
   CFG.gurl=String(c.gurl||'').trim();
+  CFG.gstin=String(c.gstin||'').trim().toUpperCase();
+  CFG.offerHi=String(c.offerHi||'').trim();CFG.offerEn=String(c.offerEn||'').trim();
+  CFG.refAmt=(c.refAmt!=null&&String(c.refAmt).trim()!==''&&!isNaN(Number(c.refAmt)))?Math.max(0,Number(c.refAmt)):50;
   S.hi.name=CFG.name.hi;S.en.name=CFG.name.en;S.hi.tag=CFG.tag.hi;S.en.tag=CFG.tag.en}
-let EDITID=null,BULK=[],MNOPHOTO=false,OE=null,SQ='',DEFI=null,servedPop=null;
+let EDITID=null,BULK=[],MNOPHOTO=false,OE=null,SQ='',DEFI=null,servedPop=null,ROLE=null,STAFFL=[],STAT=0,CPN=load('rd_cpn','');
 const gUrl=()=>/^https:\/\//i.test(CFG.gurl||'')?CFG.gurl:'';
 function installBtn(){const hi=lang==='hi';
   if(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)return'';
@@ -843,8 +851,28 @@ function checkServed(){if(servedPop||!gUrl())return;
 function servedSheet(o){const hi=lang==='hi';
   return `<div class="gsheet"><div class="gbox"><button class="gx" data-act="servedclose" aria-label="close">✖</button><div style="font-size:40px">🍽️</div><div class="gt">${hi?'आपका खाना परोस दिया गया!':'Your food has been served!'}</div><div class="gs">${hi?'भोजन का आनंद लें। अच्छा लगे तो Google पर रिव्यू ज़रूर दें।':'Enjoy your meal. If you liked it, please review us on Google.'}</div>${gBtn('btn btn-primary','width:100%;margin-top:12px')}<button class="btn btn-secondary" style="width:100%;margin-top:8px" data-act="billopen" data-id="${o.id}">🧾 ${hi?'बिल देखें':'View bill'}</button></div></div>`}
 function linkRows(){const base=location.origin+location.pathname,hi=true;
-  const L=[['👥 ग्राहक (टेबल 1 का QR)',base+'?table=1'],['📦 ग्राहक – पार्सल / बिना टेबल',base],['🍳 किचन (स्टाफ लॉगिन)',base+'#/kitchen'],['🧾 एडमिन / काउंटर (स्टाफ लॉगिन)',base+'#/admin'],['🛎 वेटर / काउंटर अलर्ट पेज',base+'#/waiter']];
+  const L=[['👥 ग्राहक (टेबल 1 का QR)',base+'?table=1'],['📦 ग्राहक – पार्सल / बिना टेबल',base],['🍳 किचन (स्टाफ लॉगिन)',base+'#/kitchen'],['🧾 काउंटर (स्टाफ लॉगिन)',base+'#/counter'],['⚙️ एडमिन (स्टाफ लॉगिन)',base+'#/admin'],['🛎 वेटर / काउंटर अलर्ट पेज',base+'#/waiter']];
   return L.map(r=>`<div class="mrow"><b style="flex:1;min-width:150px">${r[0]}</b><span style="flex:2;word-break:break-all;color:#bbb;font-size:13px">${esc(r[1])}</span><button class="smallbtn" data-act="copyurl" data-u="${esc(r[1])}">कॉपी</button></div>`).join('')}
+const upiLinkFor=(total,note)=>'upi://pay?pa='+CFG.upi+'&pn='+encodeURIComponent(CFG.name.en)+'&am='+Number(total).toFixed(2)+'&cu=INR&tn='+encodeURIComponent(note||'');
+const qrBlock=(txt,size)=>`<div class="bq" data-qr="${esc(txt)}" data-sz="${size}"></div>`;
+function drawQRs(root){if(!root||!window.QRCode)return;
+  root.querySelectorAll('[data-qr]').forEach(el=>{const z=+el.dataset.sz||140;el.innerHTML='';
+    try{new QRCode(el,{text:el.dataset.qr,width:z,height:z,colorDark:'#000000',colorLight:'#ffffff'});
+      el.querySelectorAll('img,canvas').forEach(x=>{x.style.width=z+'px';x.style.height=z+'px'})}catch(e){}})}
+function couponBox(){const hi=lang==='hi',act=(MO.__coupons||[]).filter(x=>!x.off);if(!act.length&&!CPN)return'';
+  const tt=lineTotals(),cp=CPN?couponDisc(tt.sub,CPN):null;
+  let msg='';if(CPN){if(cp.err==='none')msg=hi?'यह कोड मान्य नहीं':'Invalid code';else if(cp.err==='exp')msg=hi?'यह कोड पुराना हो गया':'Code expired';else if(cp.err==='min')msg=(hi?'कम से कम ':'Minimum order ')+rs(cp.min)+(hi?' का ऑर्डर चाहिए':'');else if(tt.src==='coupon')msg='✓ '+(hi?'कूपन लग गया':'Coupon applied');else msg=hi?'आपका स्क्रैच ऑफर इससे बेहतर है – वही लगा है':'Your scratch offer is better – it is applied'}
+  return `<div class="panel"><b>🎟️ ${hi?'कूपन कोड':'Coupon code'}</b><div style="display:flex;gap:8px;margin-top:8px"><input id="cpn" value="${esc(CPN)}" placeholder="${hi?'कोड लिखें':'Enter code'}" style="flex:1;padding:12px;border:1px solid var(--gold);border-radius:10px;font-size:16px;text-transform:uppercase;letter-spacing:1px;text-align:left"><button class="btn btn-secondary" style="width:auto;padding:0 16px" data-act="cpnapply">${hi?'लगाएँ':'Apply'}</button>${CPN?`<button class="smallbtn" data-act="cpnclear">✖</button>`:''}</div>${msg?`<small style="display:block;margin-top:6px;color:${msg[0]==='✓'?'#1f8f4e':'#B42318'}">${msg}</small>`:''}${!CPN&&act.length?`<small style="display:block;margin-top:8px;color:var(--gray)">${hi?'उपलब्ध कोड':'Available'}: ${act.slice(0,4).map(x=>`<b data-act="cpnpick" data-code="${esc(x.code)}" style="cursor:pointer;text-decoration:underline">${esc(x.code)}</b>`).join(' · ')}</small>`:''}</div>`}
+function offerBar(){const hi=lang==='hi',t0=hi?CFG.offerHi:CFG.offerEn;let h='';
+  if(t0)h+=`<div class="offerbar">🎁 ${esc(t0)}</div>`;
+  if(CFG.refAmt>0&&load('rd_ref',''))h+=`<div class="offerbar">🎁 ${hi?'दोस्त के रेफ़रल से आए हैं – पहले भुगतान वाले ऑर्डर के बाद आपको ₹'+CFG.refAmt+' का वॉलेट क्रेडिट मिलेगा':'You came via a friend – get ₹'+CFG.refAmt+' wallet credit after your first paid order'}</div>`;
+  return h}
+function refShareUrl(code){return location.origin+location.pathname+'?ref='+encodeURIComponent(code)}
+function refBlockBill(o){if(!(CFG.refAmt>0)||!o||!o.refCode)return'';const hi=lang==='hi';
+  return `<hr><div class="bm"><b>${hi?'दोस्त को भेजें, दोनों कमाएँ ₹'+CFG.refAmt+'!':'Refer a friend – you both earn ₹'+CFG.refAmt+'!'}</b></div><div class="bm">${hi?'आपका कोड':'Your code'}: <b>${esc(o.refCode)}</b></div>${qrBlock(refShareUrl(o.refCode),100)}<div class="bm" style="font-size:11px">${hi?'दोस्त का पहला ऑर्डर चुकते ही क्रेडिट मिलेगा':'Credit is added after your friend’s first paid order'}</div>`}
+function refCard(){const hi=lang==='hi',c=CARD||{},code=c.ref_code;if(!(CFG.refAmt>0))return(c.credit>0?`<div class="panel"><b>🎁 ${hi?'वॉलेट क्रेडिट':'Wallet credit'}: ${rs(c.credit)}</b></div>`:'');
+  const url=code?refShareUrl(code):'',msg=hi?`मैं ${CFG.name.hi} में खाता हूँ – बहुत बढ़िया खाना! इस लिंक से ऑर्डर करें और ₹${CFG.refAmt} का क्रेडिट पाएँ: ${url}`:`I love eating at ${CFG.name.en}! Order via this link and get ₹${CFG.refAmt} credit: ${url}`;
+  return `<div class="panel" style="text-align:center"><b>🎁 ${hi?'वॉलेट क्रेडिट':'Wallet credit'}: ${rs(c.credit||0)}</b><div style="margin:12px 0 4px;font-size:17px"><b>${hi?'दोस्त को भेजें, दोनों कमाएँ ₹'+CFG.refAmt:'Refer a friend, you both earn ₹'+CFG.refAmt}</b></div>${code?`<div style="font-size:26px;font-weight:800;letter-spacing:2px;margin:6px 0">${esc(code)}</div><div style="display:grid;gap:8px;max-width:320px;margin:10px auto 0"><a class="btn btn-primary" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener noreferrer">📱 ${hi?'WhatsApp पर भेजें':'Share on WhatsApp'}</a><button class="btn btn-secondary" data-act="copyurl" data-u="${esc(url)}">📋 ${hi?'लिंक कॉपी करें':'Copy link'}</button></div><small style="display:block;margin-top:8px;color:var(--gray)">${hi?'दोस्त का पहला भुगतान वाला ऑर्डर पूरा होते ही आप दोनों के वॉलेट में क्रेडिट जुड़ जाएगा। क्रेडिट अगले ऑर्डर पर अपने-आप लगेगा।':'When your friend completes a first paid order, both wallets get credit, applied automatically on your next order.'}</small>`:`<small style="color:var(--gray)">${hi?'पहला ऑर्डर देने के बाद आपका कोड बन जाएगा':'Your code appears after your first order'}</small>`}</div>`}
 function gBtn(cls,style){const u=gUrl();return u?`<a class="${cls}" style="${style||''}" href="${esc(u)}" target="_blank" rel="noopener noreferrer">⭐ ${lang==='hi'?'Google पर रिव्यू दें':'Review us on Google'}</a>`:''}
 const digits=v=>String(v||'').replace(/\D/g,'').slice(-10);
 function setItemField(id,k,v){const m=menuOv(),it=itemOf(id);
@@ -888,7 +916,7 @@ async function bulkRun(){const jobs=BULK.filter(b=>b.sel);if(!jobs.length){toast
 
 /* ===== order editor (admin / counter) ===== */
 const OE_ST=['NEW','ACCEPTED','PREPARING','READY','SERVED','CANCELLED'];
-function oeTotals(o){const sub=o.items.reduce((a,i)=>a+(Number(i.price)||0)*i.qty,0),disc=Math.min(Math.max(Number(o.disc)||0,0),sub),tax=Math.round((sub-disc)*CFG.taxPercent/100);return{sub,disc,tax,total:sub-disc+tax}}
+function oeTotals(o){const sub=o.items.reduce((a,i)=>a+(Number(i.price)||0)*i.qty,0),disc=Math.min(Math.max(Number(o.disc)||0,0),sub),cr=Math.min(Math.max(Number(o.creditUsed)||0,0),sub-disc),tax=Math.round((sub-disc-cr)*CFG.taxPercent/100);return{sub,disc,cr,tax,total:sub-disc-cr+tax}}
 function oeOpen(id){const o=getOrder(id);if(!o)return;const d=JSON.parse(JSON.stringify(o));d.items=d.items||[];OE={mode:'edit',id,o:d,pc:CATS[0]?CATS[0].id:'',pi:'',ppt:'f'};oeRender()}
 function oeNew(){OE={mode:'new',o:{table:0,name:'',mobile:'',note:'',items:[],disc:0,status:'NEW',paid:false,pay:'cash'},pc:CATS[0]?CATS[0].id:'',pi:'',ppt:'f'};oeRender()}
 function oeRender(){let el=document.getElementById('oeroot');if(!el){el=document.createElement('div');el.id='oeroot';document.body.appendChild(el)}
@@ -908,7 +936,7 @@ function oeHTML(){const o=OE.o,tl=oeTotals(o),isNew=OE.mode==='new',cur=itemOf(O
   <h4 class="oeh">आइटम</h4>${lines}
   <div class="oeadd"><b>➕ मेन्यू से आइटम जोड़ें</b><div class="oegrid"><select class="fld" data-act="oepick" data-k="pc">${catOpts}</select><select class="fld" data-act="oepick" data-k="pi"><option value="">— आइटम चुनें —</option>${itOpts}</select>${ptSel}<button class="btn btn-secondary" data-act="oeadditem">जोड़ें</button></div>
   <b style="display:block;margin-top:10px">➕ अपनी लाइन (जैसे: एक्स्ट्रा चटनी)</b><div class="oegrid"><input class="fld" id="oecn" placeholder="नाम"><input class="fld" id="oecp" type="number" min="0" inputmode="numeric" placeholder="दाम ₹"><button class="btn btn-secondary" data-act="oeaddcustom">जोड़ें</button></div></div>
-  <div class="oetot"><div><span>सबटोटल</span><b id="oesub">${rs(tl.sub)}</b></div><div><span>छूट ₹</span><input class="fld" type="number" min="0" inputmode="numeric" value="${Number(o.disc)||0}" data-act="oef" data-k="disc" style="max-width:110px"></div>${CFG.taxPercent>0?`<div><span>टैक्स (${CFG.taxPercent}%)</span><b id="oetax">${rs(tl.tax)}</b></div>`:''}<div class="big"><span>कुल</span><b id="oetotal">${rs(tl.total)}</b></div></div>
+  <div class="oetot"><div><span>सबटोटल</span><b id="oesub">${rs(tl.sub)}</b></div><div><span>छूट ₹</span><input class="fld" type="number" min="0" inputmode="numeric" value="${Number(o.disc)||0}" data-act="oef" data-k="disc" style="max-width:110px"></div>${CFG.taxPercent>0?`<div><span>टैक्स (${CFG.taxPercent}%)</span><b id="oetax">${rs(tl.tax)}</b></div>`:''}${tl.cr?`<div><span>वॉलेट क्रेडिट</span><b>−${rs(tl.cr)}</b></div>`:''}<div class="big"><span>कुल</span><b id="oetotal">${rs(tl.total)}</b></div></div>
   <div class="oegrid"><label>स्टेटस (किचन)<select class="fld" data-act="oef" data-k="status">${OE_ST.map(x=>`<option value="${x}" ${o.status===x?'selected':''}>${t('st_'+x)}</option>`).join('')}</select></label><label>भुगतान (काउंटर)<select class="fld" data-act="oef" data-k="paid"><option value="0" ${!o.paid?'selected':''}>बाकी</option><option value="1" ${o.paid?'selected':''}>हो गया</option></select></label><label>तरीका<select class="fld" data-act="oef" data-k="pay"><option value="cash" ${o.pay!=='upi'?'selected':''}>नकद</option><option value="upi" ${o.pay==='upi'?'selected':''}>UPI</option></select></label></div>
   <div class="oebtns"><button class="btn btn-primary" data-act="oesave">💾 सेव करें</button>${isNew?'':`<button class="btn btn-secondary" data-act="oebill">🖨 बिल</button><button class="btn btn-secondary" data-act="oedelete" style="color:#e57373">🗑 ऑर्डर हटाएँ</button>`}</div></div></div>`}
 function oeAddItem(){oeCollect();const it=itemOf(OE.pi);if(!it){toast('पहले आइटम चुनें');return}
@@ -934,11 +962,17 @@ function oeDelete(){if(!confirm('यह ऑर्डर हमेशा के �
   if(sb)sb.from('orders').delete().eq('id',id).select('id').then(r=>{if(r.error||!(r.data&&r.data.length)){toast('⚠ '+(r.error?r.error.message:'हट नहीं पाया'));return}fin()});else fin()}
 
 /* ===== settings page ===== */
+function couponAdmin(){const L=MO.__coupons||[];
+  return `<h3 style="margin-top:14px">कूपन कोड</h3>${L.length?L.map((c,i)=>`<div class="mrow"><b>${esc(c.code)}</b><span>${c.type==='flat'?'₹'+c.val+' छूट':c.val+'% छूट'+(Number(c.cap)>0?' (अधिकतम ₹'+c.cap+')':'')}</span><span>${Number(c.min)>0?'₹'+c.min+' से ऊपर':'कोई न्यूनतम नहीं'}</span><span>${c.exp?'तक '+esc(c.exp):'हमेशा'}</span><button class="sw ${c.off?'':'on'}" data-act="cpnoff" data-i="${i}" aria-label="on/off"></button><button class="smallbtn" data-act="cpndel" data-i="${i}">🗑</button></div>`).join(''):'<div style="color:#888">अभी कोई कूपन नहीं</div>'}
+  <div class="sgrid" style="margin-top:10px"><label>कोड (जैसे MAHA10)<input class="fld" id="cpC" maxlength="15" style="text-transform:uppercase"></label><label>प्रकार<select class="fld" id="cpT"><option value="pct">% छूट</option><option value="flat">₹ सीधी छूट</option></select></label><label>कितनी छूट (% या ₹)<input class="fld" id="cpV" type="number" min="1" inputmode="numeric"></label><label>न्यूनतम ऑर्डर ₹<input class="fld" id="cpM" type="number" min="0" inputmode="numeric"></label><label>अधिकतम छूट ₹ (सिर्फ़ % के लिए)<input class="fld" id="cpX" type="number" min="0" inputmode="numeric"></label><label>आख़िरी तारीख़ (वैकल्पिक)<input class="fld" id="cpE" type="date"></label></div><button class="btn btn-primary" style="margin-top:10px" data-act="cpnadd">कूपन जोड़ें</button>`}
 function aSettings(){
   const f=(k,label,val,num)=>`<label>${label}<input class="fld" ${num?'type="number" inputmode="numeric" min="0" ':''}value="${esc(val)}" data-act="cfgf" data-k="${k}"></label>`;
   return `<div class="dcard" style="margin-top:0"><h3>🏨 होटल की जानकारी</h3><div class="sgrid">${f('nameHi','नाम (हिन्दी)',CFG.name.hi)}${f('nameEn','Name (English)',CFG.name.en)}${f('tagHi','टैगलाइन (हिन्दी)',CFG.tag.hi)}${f('tagEn','Tagline (English)',CFG.tag.en)}${f('ownHi','मालिक / पता (हिन्दी)',CFG.owner.hi)}${f('ownEn','Owner / Address (English)',CFG.owner.en)}</div></div>
   <div class="dcard"><h3>📞 फोन और भुगतान</h3><div class="sgrid">${f('phone','होटल का फोन (10 अंक)',CFG.phone)}${f('cphone','शिकायत / WhatsApp नंबर (10 अंक)',CFG.complaint.phone)}${f('upi','UPI ID',CFG.upi)}</div></div>
   <div class="dcard"><h3>⭐ Google रिव्यू लिंक</h3><div class="sgrid"><label>यहाँ अपना Google रिव्यू लिंक पेस्ट करें<input class="fld" value="${esc(CFG.gurl||'')}" placeholder="https://g.page/r/.../review" data-act="cfgf" data-k="gurl"></label></div>${gUrl()?`<a class="btn btn-secondary" style="margin-top:10px;max-width:260px" href="${esc(gUrl())}" target="_blank" rel="noopener noreferrer">🔗 लिंक टेस्ट करें</a>`:''}<small style="color:#aaa;display:block;margin-top:8px">लिंक कैसे मिलेगा: Google Maps में अपना होटल खोलें → "Share/Ask for reviews" या Google Business Profile → "Get more reviews" → लिंक कॉपी करें। लिंक खाली छोड़ेंगे तो ग्राहक को रिव्यू का बटन नहीं दिखेगा।</small></div>
+  <div class="dcard"><h3>🧾 GST बिल</h3><div class="sgrid">${f('gstin','GSTIN (15 अक्षर – खाली छोड़ें तो साधारण बिल)',CFG.gstin||'')}</div><small style="color:#aaa;display:block;margin-top:8px">GSTIN भरने पर बिल पर "TAX INVOICE", GSTIN, इनवॉइस नंबर और CGST/SGST अलग-अलग छपेंगे। टैक्स % नीचे "टेबल और टैक्स" में डालें (रेस्टोरेंट पर आम तौर पर 5%)। सही दर और नियम अपने CA से पक्का कर लें।</small></div>
+  <div class="dcard"><h3>🎟️ ऑफ़र और कूपन</h3><div class="sgrid">${f('offerHi','आज का ऑफ़र बैनर (हिन्दी)',CFG.offerHi||'')}${f('offerEn','Offer banner (English)',CFG.offerEn||'')}</div>${couponAdmin()}</div>
+  <div class="dcard"><h3>🎁 रेफ़र और कमाएँ</h3><div class="sgrid">${f('refAmt','हर रेफ़रल पर दोनों को क्रेडिट ₹ (0 = बंद)',CFG.refAmt,1)}</div><small style="color:#aaa;display:block;margin-top:8px">दोस्त का पहला भुगतान वाला ऑर्डर पूरा होते ही रेफ़र करने वाले और दोस्त, दोनों के वॉलेट में यह रकम जुड़ती है और अगले ऑर्डर पर अपने-आप लगती है। (supabase_update3.sql चली होनी चाहिए)</small></div>
   <div class="dcard"><h3>🧾 टेबल और टैक्स</h3><div class="sgrid">${f('tables','कुल टेबल',CFG.tables,1)}${f('tax','GST / टैक्स %',CFG.taxPercent,1)}</div></div>
   <div class="dcard"><h3>📎 सभी पेज के लिंक</h3>${linkRows()}<small style="color:#aaa;display:block;margin-top:8px">ग्राहक के लिए हर टेबल का अलग QR चाहिए: लिंक में ?table=1 की जगह टेबल का नंबर लिखें।</small></div>
   <small style="color:#aaa">बदलाव अपने आप सेव होते हैं। ग्राहकों को अगली बार साइट खोलने पर दिखेंगे। टेबल बढ़ाने के बाद "टेबल प्रबंधन" से नए QR निकालें।</small>`}
@@ -956,8 +990,13 @@ function setOrders(a){ORD=a;if(!sb)return;a.forEach(o=>{const j=JSON.stringify(o
 const getOrder=id=>getOrders().find(o=>o.id===id);
 function setStatus(id,st){const a=getOrders();const o=a.find(x=>x.id===id);if(o){o.status=st;o.updated=Date.now();setOrders(a)}}
 function setPaid(ids){const a=getOrders(),st=[];a.forEach(o=>{if(ids.includes(o.id)){if(!o.paid&&o.mobile&&!o.stamped&&o.status!=='CANCELLED'){o.stamped=true;st.push(o)}o.paid=true}});setOrders(a);st.forEach(stampOnPaid)}
-function stampOnPaid(o){if(!sb||!o.mobile)return;sb.rpc('award_stamp',{p_mobile:o.mobile,p_name:o.name||'',p_reward:o.rewardCode||null}).then(r=>{if(r.error){toast('⚠ '+r.error.message);return}const d=r.data||{};
-  if(o.rewardCode&&!d.reward_used)toast('⚠ ऑफर कोड '+o.rewardCode+' मान्य नहीं / पुराना है');else if(d.earned)toast('🎁 '+(o.name||'ग्राहक')+' को स्क्रैच कार्ड मिला!');else if(o.rewardCode)toast('✓ ऑफर '+o.rewardCode+' इस्तेमाल हुआ')})}
+function stampOnPaid(o){if(!sb||!o.mobile)return;
+  const base={p_mobile:o.mobile,p_name:o.name||'',p_reward:o.rewardCode||null};
+  sb.rpc('award_stamp',Object.assign({p_credit_used:o.creditUsed||0,p_ref_amt:CFG.refAmt||0},base)).then(r=>r.error?sb.rpc('award_stamp',base):r).then(r=>{if(r.error){toast('⚠ '+r.error.message);return}const d=r.data||{};
+  if(o.rewardCode&&!d.reward_used)toast('⚠ ऑफर कोड '+o.rewardCode+' मान्य नहीं / पुराना है');
+  else if(d.ref_rewarded)toast('🎁 रेफ़रल इनाम: दोनों को ₹'+d.ref_amt+' क्रेडिट मिला');
+  else if(d.earned)toast('🎁 '+(o.name||'ग्राहक')+' को स्क्रैच कार्ड मिला!');
+  else if(o.rewardCode)toast('✓ ऑफर '+o.rewardCode+' इस्तेमाल हुआ')})}
 const menuOv=()=>MO;
 function saveMenu(m){save('rd_menu',m);applyCustom()}
 function priceOf(it,pt){const o=menuOv()[it.id];return(o&&o[pt]!=null&&!isNaN(o[pt]))?o[pt]:it[pt]}
@@ -1027,7 +1066,19 @@ let vegOnly=false;
 const draft={};
 const cartCount=()=>cart.reduce((a,c)=>a+c.qty,0);
 const activeReward=()=>{const r=CARD&&CARD.reward;return(r&&MYMOB&&custMob.replace(/\D/g,'').slice(-10)===MYMOB&&Number(r.pct)>0)?r:null};
-const lineTotals=()=>{const sub=cart.reduce((a,c)=>{const it=itemOf(c.id);return a+priceOf(it,c.pt)*c.qty},0);const rw=activeReward(),disc=rw?Math.round(sub*Number(rw.pct)/100):0;const tax=Math.round((sub-disc)*CFG.taxPercent/100);return{sub,disc,tax,total:sub-disc+tax}};
+const couponOf=code=>(MO.__coupons||[]).find(x=>String(x.code).toUpperCase()===String(code||'').toUpperCase())||null;
+function couponDisc(sub,code){const c=couponOf(code);if(!c||c.off)return{disc:0,err:'none'};
+  if(c.exp&&Date.now()>new Date(c.exp+'T23:59:59').getTime())return{disc:0,err:'exp'};
+  if(sub<(Number(c.min)||0))return{disc:0,err:'min',min:Number(c.min)};
+  let d=c.type==='flat'?Number(c.val):Math.round(sub*Number(c.val)/100);
+  if(c.type!=='flat'&&Number(c.cap)>0)d=Math.min(d,Number(c.cap));
+  return{disc:Math.min(Math.max(d,0),sub),c}}
+const walletCredit=()=>(CARD&&MYMOB&&custMob.replace(/\D/g,'').slice(-10)===MYMOB)?Math.max(0,Number(CARD.credit)||0):0;
+const lineTotals=()=>{const sub=cart.reduce((a,c)=>{const it=itemOf(c.id);return a+priceOf(it,c.pt)*c.qty},0);
+  const rw=activeReward(),rd=rw?Math.round(sub*Number(rw.pct)/100):0,cp=CPN?couponDisc(sub,CPN):{disc:0};
+  let disc=0,src='',coupon=null;if(cp.disc>0&&cp.disc>=rd){disc=cp.disc;src='coupon';coupon=CPN}else if(rd>0){disc=rd;src='reward'}
+  const credit=Math.min(walletCredit(),Math.max(0,sub-disc)),tax=Math.round((sub-disc-credit)*CFG.taxPercent/100);
+  return{sub,disc,src,coupon,credit,tax,total:sub-disc-credit+tax}};
 function cartAdd(id,pt,q){const l=cart.find(c=>c.id===id&&c.pt===pt);if(l)l.qty+=q;else cart.push({id,pt,qty:q});save('rd_cart',cart)}
 
 /* ---------------- ग्राहक: पेज ---------------- */
@@ -1053,7 +1104,7 @@ function pageCard(){const hi=lang==='hi';
   const c=CARD||{stamps:0,visits:0},st=c.stamps||0,rw=c.reward;
   const dots=Array.from({length:7},(_,i)=>`<div class="stampd ${i<st?'on':''}">${i<st?'✓':i+1}</div>`).join('');
   const sc=rw?`<div class="panel" style="text-align:center"><b>🎁 ${hi?'आपका स्क्रैच कार्ड':'Your scratch card'}</b><div class="scrwrap"><div class="scrback"><div style="font-size:34px;font-weight:800">${esc(rw.pct)}% OFF</div><div>${hi?'कोड':'Code'}: <b>${esc(rw.code)}</b></div><small>${hi?'अगले ऑर्डर पर अपने-आप लागू होगा (30 दिन तक)':'Applies automatically on your next order'}</small></div>${SCR?'':'<canvas id="scr"></canvas>'}</div></div>`:'';
-  return `${topbar(hi?'🎟️ मेरा स्टाम्प कार्ड':'🎟️ My stamp card','#/')}<div class="wrap"><div class="vcard"><img class="logoimg" style="width:90px" src="${LOGO}" alt=""><h2>${brand()}</h2><div>${esc(c.name||'')} · ${MYMOB}</div><div class="stamps">${dots}</div><div><b>${st}/7</b> ${hi?'स्टाम्प':'stamps'} · ${hi?'कुल विज़िट':'Total visits'} ${c.visits||0}</div><div class="left">${rw?(hi?'🎁 आपका स्क्रैच कार्ड तैयार है':'Your scratch card is ready'):(7-st===1?(hi?'बस 1 और विज़िट – फिर ऑफर!':'Just 1 more visit for your reward!'):(hi?(7-st)+' विज़िट बाकी – फिर स्क्रैच कार्ड':(7-st)+' visits to go for your reward'))}</div><small>${hi?'हर विज़िट पर एक टिक · 7वीं विज़िट पर स्क्रैच कार्ड (10% या 20% ऑफ)':'One stamp per visit · scratch card on the 7th visit'}</small></div>${sc}${lookupBox()}</div>`}
+  return `${topbar(hi?'🎟️ मेरा स्टाम्प कार्ड':'🎟️ My stamp card','#/')}<div class="wrap"><div class="vcard"><img class="logoimg" style="width:90px" src="${LOGO}" alt=""><h2>${brand()}</h2><div>${esc(c.name||'')} · ${MYMOB}</div><div class="stamps">${dots}</div><div><b>${st}/7</b> ${hi?'स्टाम्प':'stamps'} · ${hi?'कुल विज़िट':'Total visits'} ${c.visits||0}</div><div class="left">${rw?(hi?'🎁 आपका स्क्रैच कार्ड तैयार है':'Your scratch card is ready'):(7-st===1?(hi?'बस 1 और विज़िट – फिर ऑफर!':'Just 1 more visit for your reward!'):(hi?(7-st)+' विज़िट बाकी – फिर स्क्रैच कार्ड':(7-st)+' visits to go for your reward'))}</div><small>${hi?'हर विज़िट पर एक टिक · 7वीं विज़िट पर स्क्रैच कार्ड (10% या 20% ऑफ)':'One stamp per visit · scratch card on the 7th visit'}</small></div>${sc}${refCard()}${lookupBox()}</div>`}
 function aRev(){const avg=REV.length?(REV.reduce((a,r)=>a+r.rating,0)/REV.length).toFixed(1):'–';
   return `<div class="dcard" style="margin-top:0"><h3>⭐ औसत: ${avg} / 5 &nbsp; (${REV.length} रिव्यू)</h3></div>`+(REV.length?REV.map(r=>`<div class="dcard"><div style="color:#C6A15B;font-size:20px">${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</div><b>${esc(r.name||'ग्राहक')}</b> · ${esc(r.mobile||'')} · ${new Date(r.created).toLocaleDateString('en-IN')} · ${esc(r.order_id||'')}<p style="margin:6px 0 0">${esc(r.comment||'')}</p></div>`).join(''):'<div class="dcard">अभी कोई रिव्यू नहीं</div>')}
 function aCust(){const n=CUS.length,cur=WQ>=0&&CUS[WQ]?CUS[WQ]:null,wa=m=>`https://wa.me/91${m}?text=${encodeURIComponent(OFFT)}`;
@@ -1092,7 +1143,17 @@ function pageWaiter(){const hi=lang==='hi',inp='style="width:100%;padding:13px;b
   <h3 style="margin:16px 0 8px">🛎️ ${hi?'बुलावे':'Calls'}</h3>${(f.calls||[]).length?f.calls.map(c=>`<div class="wcard"><b>${SV[c.kind||'waiter'][0]} ${tlab(c.tbl)}</b><span>${SV[c.kind||'waiter'][lang==='hi'?1:2]} · ${clock(c.created)}</span><button class="btn btn-primary" data-act="wdone" data-id="${c.id}">${hi?'देख लिया':'Done'}</button></div>`).join(''):`<div class="empty">${hi?'कोई बुलावा नहीं':'No calls'}</div>`}
   <h3 style="margin:16px 0 8px">🍽️ ${hi?'तैयार खाना – टेबल पर ले जाएँ':'Ready to serve'}</h3>${(f.ready||[]).length?f.ready.map(o=>`<div class="wcard"><b>${tlab(o.table)}</b><span>${esc(o.id)}</span></div>`).join(''):`<div class="empty">${hi?'अभी कुछ नहीं':'Nothing yet'}</div>`}
   <button class="smallbtn" style="margin-top:16px" data-act="wout">${hi?'बाहर निकलें':'Log out'}</button></div>`}
-function aStaff(){const link=location.origin+location.pathname+'#/waiter';
+const ROLEL={admin:'एडमिन',kitchen:'किचन',counter:'काउंटर'};
+async function loadStaffList(){if(!sb||!SESSION)return;const r=await sb.rpc('list_staff');if(!r.error&&Array.isArray(r.data)&&JSON.stringify(r.data)!==JSON.stringify(STAFFL)){STAFFL=r.data;render()}}
+function staffAccounts(){
+  return `<div class="dcard" style="margin-top:0"><h3>🔐 लॉगिन वाले स्टाफ़ (किचन / काउंटर / एडमिन)</h3>
+  ${STAFFL.length?STAFFL.map(x=>`<div class="mrow"><b>${esc(x.name||'')}</b><span>${esc(x.phone)}</span><span style="word-break:break-all">${esc(x.email)}</span><span class="bdg ${x.role==='admin'?'chef':x.role==='counter'?'best':'new'}">${ROLEL[x.role]||esc(x.role)}</span><button class="smallbtn" data-act="delstaff" data-id="${esc(x.phone)}">🗑</button></div>`).join(''):'<div style="color:#888">सूची लोड हो रही है… (अगर खाली रहे तो supabase_update3.sql चलाएँ)</div>'}
+  <h3 style="margin-top:16px">➕ नया लॉगिन जोड़ें</h3>
+  <div class="sgrid"><label>नाम<input class="fld" id="sn"></label><label>मोबाइल (10 अंक)<input class="fld" id="sm" inputmode="numeric" maxlength="10"></label><label>ईमेल<input class="fld" id="se" type="email"></label><label>भूमिका<select class="fld" id="sr"><option value="kitchen">किचन – सिर्फ़ किचन पेज</option><option value="counter">काउंटर – सिर्फ़ बिल / भुगतान</option><option value="admin">एडमिन – पूरा कंट्रोल</option></select></label></div>
+  <button class="btn btn-primary" style="margin-top:10px" data-act="addstaff">जोड़ें</button>
+  <small style="color:#aaa;display:block;margin-top:8px">जोड़ने के बाद उसी ईमेल से Supabase → Authentication → Users → Add user में पासवर्ड वाला अकाउंट बनाएँ (Auto Confirm User पर टिक)। फिर वह व्यक्ति अपने मोबाइल नंबर और उस पासवर्ड से लॉगिन करेगा और सिर्फ़ अपनी भूमिका का पेज देखेगा।</small></div>`}
+function aStaff(){return staffAccounts()+aStaff0()}
+function aStaff0(){const link=location.origin+location.pathname+'#/waiter';
   return `<div class="dcard" style="margin-top:0"><h3>➕ वेटर / काउंटर रजिस्टर करें</h3><div class="mrow"><label>नाम<input id="wn"></label><label>मोबाइल<input id="wm" type="tel" inputmode="numeric" maxlength="10"></label><label>भूमिका<select id="wr"><option value="waiter">वेटर</option><option value="counter">काउंटर</option></select></label><button class="btn btn-primary" data-act="addw">जोड़ें</button></div><small style="word-break:break-all">अलर्ट पेज (रजिस्टर्ड लोग अपने फोन में खोलें): <b>${esc(link)}</b></small></div>
   <div class="dcard"><h3>🧹 पुराना डाटा</h3><small>90 दिन से पुराने ऑर्डर अपने-आप हट जाते हैं (रिव्यू और ग्राहक की जानकारी रहती है)।</small><br><button class="btn btn-secondary" style="margin-top:8px" data-act="cleannow">अभी साफ़ करें</button></div><div class="dcard">${WL.length?WL.map(w=>`<div class="mrow"><b>${esc(w.name||'')}</b><span>${esc(w.phone)}</span><span>${w.role==='counter'?'काउंटर':'वेटर'}</span><button class="smallbtn" data-act="delw" data-id="${esc(w.phone)}">🗑</button></div>`).join(''):'अभी कोई रजिस्टर नहीं है'}</div>`}
 function langSw(){return `<div class="lang"><button class="${lang==='hi'?'on':''}" data-act="lang" data-l="hi">हिंदी</button><button class="${lang==='en'?'on':''}" data-act="lang" data-l="en">English</button></div>`}
@@ -1158,7 +1219,7 @@ function pageMenu(){
   const secs=menuSecs();
   return `${topbar(t('menu'),'#/')}
   <nav class="catnav"><div class="scroll">${CATS.map(c=>`<button class="chip" data-act="cat" data-id="${c.id}">${c.img?`<img class="ci" src="${esc(c.img)}" alt="">`:c.ic} ${esc(lang==='hi'?c.hi:c.en)}</button>`).join('')}</div></nav>
-  <div class="wrap">${tblBar()}<div class="msrch"><input id="sq" type="search" value="${esc(SQ)}" placeholder="${lang==='hi'?'🔍 खाना खोजें…':'🔍 Search food…'}"></div><div class="vegtoggle"><button class="sw ${vegOnly?'on':''}" data-act="veg" aria-label="${esc(t('vegonly'))}"></button><span>${t('vegonly')}</span></div><div id="secs">${secs}</div><div class="spacer"></div></div><div id="bar">${barHTML()}</div>`;
+  <div class="wrap">${offerBar()}${tblBar()}<div class="msrch"><input id="sq" type="search" value="${esc(SQ)}" placeholder="${lang==='hi'?'🔍 खाना खोजें…':'🔍 Search food…'}"></div><div class="vegtoggle"><button class="sw ${vegOnly?'on':''}" data-act="veg" aria-label="${esc(t('vegonly'))}"></button><span>${t('vegonly')}</span></div><div id="secs">${secs}</div><div class="spacer"></div></div><div id="bar">${barHTML()}</div>`;
 }
 function refreshCard(id){const el=document.getElementById('card-'+id);if(el)el.outerHTML=cardHTML(itemOf(id));const b=document.getElementById('bar');if(b)b.innerHTML=barHTML()}
 
@@ -1170,9 +1231,10 @@ function pageCart(){
     <div class="step"><button data-act="cdec" data-i="${i}">−</button><span>${c.qty}</span><button data-act="cinc" data-i="${i}">+</button></div><div class="lt">${rs(p*c.qty)}</div></div>`}).join('');
   return `${topbar(t('cart'),'#/menu')}<div class="wrap">
    <div class="panel">${lines}</div>
-   <div class="panel"><div class="trow"><span>${t('sub')}</span><span>${rs(tt.sub)}</span></div>${tt.disc?`<div class="trow" style="color:#1f8f4e"><span>🎁 ${lang==='hi'?'ऑफर':'Offer'} (${activeReward().pct}%)</span><span>−${rs(tt.disc)}</span></div>`:''}
+   <div class="panel"><div class="trow"><span>${t('sub')}</span><span>${rs(tt.sub)}</span></div>${tt.disc?`<div class="trow" style="color:#1f8f4e"><span>🎁 ${tt.src==='coupon'?(lang==='hi'?'कूपन ':'Coupon ')+esc(tt.coupon):(lang==='hi'?'ऑफर':'Offer')+' ('+activeReward().pct+'%)'}</span><span>−${rs(tt.disc)}</span></div>`:''}${tt.credit?`<div class="trow" style="color:#1f8f4e"><span>🎁 ${lang==='hi'?'वॉलेट क्रेडिट':'Wallet credit'}</span><span>−${rs(tt.credit)}</span></div>`:''}
     ${CFG.taxPercent>0?`<div class="trow"><span>${t('tax')} (${CFG.taxPercent}%)</span><span>${rs(tt.tax)}</span></div>`:''}
     <div class="trow big"><span>${t('total')}</span><span>${rs(tt.total)}</span></div></div>
+   ${couponBox()}
    <label class="lb" for="note">${t('note')}</label><div class="nchips">${(lang==='hi'?['कम तीखा','ज़्यादा तीखा','बिना प्याज़-लहसुन','कम नमक','जल्दी चाहिए']:['Less spicy','Extra spicy','No onion-garlic','Less salt','In a hurry']).map(v=>`<button data-act="nchip" data-v="${v}">${v}</button>`).join('')}</div><textarea id="note" class="note" placeholder="${esc(t('noteph'))}">${esc(noteText)}</textarea>
    <div class="panel"><b>${lang==='hi'?'आपकी जानकारी':'Your details'}</b>
      <input id="cname" value="${esc(custName)}" placeholder="${lang==='hi'?'आपका नाम':'Your name'}" autocomplete="name" style="width:100%;padding:13px;border:1px solid var(--gold);border-radius:10px;font-size:16px;margin:8px 0">
@@ -1190,12 +1252,13 @@ async function placeOrder(){
   const gone=cart.filter(c=>isOff(itemOf(c.id)));
   if(gone.length){cart=cart.filter(c=>!isOff(itemOf(c.id)));save('rd_cart',cart);toast(t('itemgone'));render();return}
   const items=cart.map(c=>{const it=itemOf(c.id);return{id:c.id,hi:it.hi,en:it.en,pt:c.pt,price:priceOf(it,c.pt),qty:c.qty}});
-  const tl0=lineTotals(),sub=tl0.sub,tax=tl0.tax,disc=tl0.disc,rwd=disc?activeReward():null;
+  const tl0=lineTotals(),sub=tl0.sub,tax=tl0.tax,disc=tl0.disc,rwd=(tl0.src==='reward')?activeReward():null;
+  let rc={};if(sb){try{const rr=await sb.rpc('register_customer2',{p_mobile:mob,p_name:custName.trim(),p_ref:load('rd_ref','')||''});if(!rr.error&&rr.data)rc=rr.data;else sb.rpc('register_customer',{p_mobile:mob,p_name:custName.trim()})}catch(e){}}
   const no=await nextNo();
-  const o={id:CFG.prefix+no,token:rnd(),table:TABLE,name:custName.trim(),mobile:mob,items,note:noteText.trim(),sub,tax,disc,rewardCode:rwd?rwd.code:null,total:tl0.total,status:'NEW',pay:payMode,created:Date.now(),updated:Date.now(),paid:false};
+  const o={id:CFG.prefix+no,token:rnd(),table:TABLE,name:custName.trim(),mobile:mob,items,note:noteText.trim(),sub,tax,disc,creditUsed:tl0.credit||0,coupon:tl0.coupon||null,refCode:rc.ref_code||null,rewardCode:rwd?rwd.code:null,total:tl0.total,status:'NEW',pay:payMode,created:Date.now(),updated:Date.now(),paid:false};
   if(payMode==='upi')upiPop=true;payMode=null;
   const all=getOrders();all.push(o);setOrders(all);
-  const my=load('rd_my',[]);my.push({id:o.id,token:o.token,d:Date.now()});if(sb)sb.rpc('register_customer',{p_mobile:mob,p_name:custName.trim()});save('rd_my',my);
+  const my=load('rd_my',[]);my.push({id:o.id,token:o.token,d:Date.now()});save('rd_my',my);save('rd_ref','');CPN='';save('rd_cpn','');if(sb)loadCard();
   cart=[];save('rd_cart',cart);noteText='';
   location.hash='#/success/'+o.id;
 }
@@ -1254,6 +1317,7 @@ function pageOrders(){
 
 /* ---------------- स्टाफ ---------------- */
 const isStaff=()=>!!SESSION;
+async function loadRole(){if(!sb||!SESSION){ROLE=null;return}try{const r=await sb.rpc('my_role');ROLE=(r.error||!r.data)?'admin':r.data}catch(e){ROLE='admin'}}
 function gate(){const hi=lang==='hi';
   return `<div class="gate"><img class="logoimg" src="${LOGO}" alt="${esc(CFG.name.en)}" style="margin-bottom:10px"><h1>${esc(t('name'))}</h1><p>${hi?'स्टाफ लॉगिन – मोबाइल नंबर और पासवर्ड':'Staff login – mobile number & password'}</p>
    <input id="ph" type="tel" inputmode="numeric" maxlength="10" autocomplete="username" placeholder="${hi?'10 अंकों का मोबाइल नंबर':'10-digit mobile number'}" style="margin-bottom:10px">
@@ -1280,10 +1344,18 @@ async function doLogin(){const e=document.getElementById('pinerr'),hi=lang==='hi
   e.textContent='...';
   const r=await sb.auth.signInWithPassword({email:(await sb.rpc('staff_email',{p:ph})).data||'x@invalid.local',password:pw});
   if(r.error){e.textContent=hi?'नंबर या पासवर्ड गलत है':'Wrong number or password';return}
-  SESSION=r.data.session;LSIG='';await pull(true);render()}
+  SESSION=r.data.session;await loadRole();LSIG='';await pull(true);render()}
 let soundOn=true;let seen=null;
 function staffHead(title,extra){return `<div class="shead"><h1>${esc(title)}</h1>${extra||''}<button class="smallbtn ${AUTOP?'on':''}" data-act="autop">🖨 Auto-print ${AUTOP?'ON':'OFF'}</button>${langSw()}<button class="smallbtn" data-act="logout">${t('logout')}</button></div><div class="demo">${t('demo')}</div>`}
 function itemsText(o){return o.items.map(i=>`<li><b>${i.qty}×</b><span>${esc(lang==='hi'?i.hi:i.en)}${i.pt==='p'?'':' ('+ptLabel(i.pt)+')'}</span></li>`).join('')}
+function pageCounter(){const hi=lang==='hi',all=getOrders(),td=all.filter(o=>o.status!=='CANCELLED'&&o.created>=startOfDay());
+  const paid=td.filter(o=>o.paid).sort((a,b)=>b.created-a.created),sum=f=>paid.filter(f).reduce((a,o)=>a+o.total,0);
+  const cash=sum(o=>o.pay!=='upi'),upi=sum(o=>o.pay==='upi'),due=td.filter(o=>!o.paid).reduce((a,o)=>a+o.total,0);
+  return staffHead(hi?'🧾 काउंटर':'🧾 Counter')+`<div class="wrap" style="padding:12px"><button class="btn btn-primary" data-act="oenew" style="margin-bottom:12px">➕ ${hi?'काउंटर ऑर्डर (नया)':'New counter order'}</button>
+  <div class="dcard" style="margin-top:0"><h3>${hi?'आज का हिसाब':'Today'}</h3><div class="sgrid"><div><small style="color:#aaa">💵 ${hi?'नकद':'Cash'}</small><div style="font-size:22px;font-weight:800">${rs(cash)}</div></div><div><small style="color:#aaa">📱 UPI</small><div style="font-size:22px;font-weight:800">${rs(upi)}</div></div><div><small style="color:#aaa">${hi?'बाकी':'Pending'}</small><div style="font-size:22px;font-weight:800;color:#e0a040">${rs(due)}</div></div><div><small style="color:#aaa">${hi?'कुल जमा':'Collected'}</small><div style="font-size:22px;font-weight:800;color:var(--gold)">${rs(cash+upi)}</div></div></div></div>
+  <h3 style="margin:16px 0 6px;color:var(--gold)">${hi?'भुगतान बाकी':'Pending payment'}</h3>${aBills()}
+  <h3 style="margin:16px 0 6px;color:var(--gold)">${hi?'आज के चुकाए बिल':'Paid today'}</h3>
+  <div class="dcard" style="margin-top:0">${paid.length?paid.map(o=>`<div class="mrow"><b>${esc(o.id)}</b><span>${tlab(o.table)}</span><span>${o.pay==='upi'?'UPI':(hi?'नकद':'Cash')}</span><b>${rs(o.total)}</b><span><button class="smallbtn" data-act="bill" data-ids="${o.id}">🖨</button> <button class="smallbtn" data-act="oeopen" data-id="${o.id}">✏️</button></span></div>`).join(''):`<div style="color:#888">${hi?'अभी कोई बिल नहीं':'No paid bills yet'}</div>`}</div></div>`}
 let ktab='NEW';
 function pageKitchen(){
   const all=getOrders();
@@ -1369,7 +1441,7 @@ function aBills(){
   return tabs.map(n=>{const l=by[n];const tot=l.reduce((a,o)=>a+o.total,0);
     return `<div class="dcard"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><h3 style="margin:0">${tlab(n)} <small style="color:#aaa;font-weight:400">· ${l.length} ${t('openOrders')}</small></h3><b style="font-size:24px;color:var(--gold)">${rs(tot)}</b></div>
     <div class="tscroll" style="margin-top:8px"><table class="t"><tbody>${l.map(o=>`<tr><td><b>${esc(o.id)}</b></td><td>${clock(o.created)}</td><td>${o.items.map(i=>i.qty+'× '+esc(lang==='hi'?i.hi:i.en)).join(', ')}</td><td style="text-align:right">${rs(o.total)}</td><td><button class="smallbtn" data-act="cancel" data-id="${o.id}" style="color:#e57373">✖</button> <button class="smallbtn" data-act="oeopen" data-id="${o.id}">✏️</button></td></tr>`).join('')}</tbody></table></div>
-    <div class="row2"><button class="btn btn-secondary" data-act="bill" data-ids="${l.map(o=>o.id).join(',')}">🖨️ Bill</button><button class="btn btn-success" data-act="settle" data-t="${n}">${t('markPaid')}</button></div></div>`}).join('');
+    <div class="row2" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-secondary" style="flex:1" data-act="bill" data-ids="${l.map(o=>o.id).join(',')}">🖨️ Bill</button><button class="btn btn-success" data-act="settle" data-t="${n}" data-pay="cash">💵 ${lang==='hi'?'नकद मिला':'Cash received'}</button><button class="btn btn-success" data-act="settle" data-t="${n}" data-pay="upi">📱 UPI ${lang==='hi'?'मिला':'received'}</button></div></div>`}).join('');
 }
 function tableUrl(n){return location.origin.replace('null','')+location.pathname+'?table='+n+'#/'}
 function aTables(){
@@ -1391,15 +1463,15 @@ function aReports(){
    <div class="dcard"><h3>${t('byTable')}</h3>${trows?`<div class="tscroll"><table class="t"><thead><tr><th></th><th>${t('colNo')}</th><th>${t('amt')}</th></tr></thead><tbody>${trows}</tbody></table></div>`:`<div class="empty" style="color:#888">${t('noData')}</div>`}</div>`;
 }
 function billHTML(os){const hi=lang==='hi',rows={};os.forEach(o=>o.items.forEach(i=>{const k=i.id+i.pt;(rows[k]=rows[k]||{n:hi?i.hi:i.en,pt:i.pt,p:i.price,q:0}).q+=i.qty}));
-  const sub=os.reduce((a,o)=>a+o.sub,0),tax=os.reduce((a,o)=>a+o.tax,0),disc=os.reduce((a,o)=>a+(o.disc||0),0),tot=sub-disc+tax,d=new Date(),o0=os[0],paid=os.every(o=>o.paid),pm=o0.pay==='upi'?'UPI':(hi?'नकद':'Cash');
-  return `<div class="bl"><img src="${LOGO}" alt=""><h2>${brand()}</h2><div class="bm">${esc(CFG.owner[lang])} · ${CFG.phone}</div><hr>
+  const sub=os.reduce((a,o)=>a+o.sub,0),tax=os.reduce((a,o)=>a+o.tax,0),disc=os.reduce((a,o)=>a+(o.disc||0),0),cr=os.reduce((a,o)=>a+(o.creditUsed||0),0),tot=sub-disc-cr+tax,gst=!!CFG.gstin,d=new Date(),o0=os[0],paid=os.every(o=>o.paid),pm=o0.pay==='upi'?'UPI':(hi?'नकद':'Cash');
+  return `<div class="bl"><img src="${LOGO}" alt=""><h2>${brand()}</h2><div class="bm">${esc(CFG.owner[lang])} · ${CFG.phone}</div>${gst?`<div class="bm"><b>TAX INVOICE</b><br>GSTIN: ${esc(CFG.gstin)}<br>SAC 996331 · Invoice: ${esc(os[0].id)}</div>`:''}<hr>
    <div class="bm">${tlab(o0.table)} · ${d.toLocaleDateString('en-IN')} ${clock(d)}<br>${os.map(o=>o.id).join(', ')}${o0.name?'<br>'+esc(o0.name)+(o0.mobile?' · '+o0.mobile:''):''}</div><hr>
    <table>${Object.values(rows).map(r=>`<tr><td>${esc(r.n)}${r.pt==='p'?'':' ('+ptLabel(r.pt)+')'}<br><small>${r.q} × ${rs(r.p)}</small></td><td style="text-align:right">${rs(r.p*r.q)}</td></tr>`).join('')}</table><hr>
-   ${tax||disc?`<div class="br"><span>${t('sub')}</span><span>${rs(sub)}</span></div>${disc?`<div class="br"><span>${hi?'ऑफर':'Offer'}</span><span>−${rs(disc)}</span></div>`:''}${tax?`<div class="br"><span>${t('tax')}</span><span>${rs(tax)}</span></div>`:''}`:''}
-   <div class="br big"><span>${t('total')}</span><span>${rs(tot)}</span></div><div class="bm"><b>${paid?(hi?'भुगतान हुआ ✓':'PAID ✓'):(hi?'भुगतान बाकी':'UNPAID')} · ${pm}</b></div><hr><div class="bm">${hi?'धन्यवाद! फिर पधारिए':'Thank you, visit again'}</div></div>`}
+   ${tax||disc||cr?`<div class="br"><span>${t('sub')}</span><span>${rs(sub)}</span></div>${disc?`<div class="br"><span>${hi?'ऑफर / कूपन':'Offer / coupon'}</span><span>−${rs(disc)}</span></div>`:''}${cr?`<div class="br"><span>${hi?'वॉलेट क्रेडिट':'Wallet credit'}</span><span>−${rs(cr)}</span></div>`:''}${tax?(gst?`<div class="br"><span>${hi?'कर योग्य राशि':'Taxable value'}</span><span>${rs(sub-disc-cr)}</span></div><div class="br"><span>CGST (${CFG.taxPercent/2}%)</span><span>${rs(Math.round(tax/2))}</span></div><div class="br"><span>SGST (${CFG.taxPercent/2}%)</span><span>${rs(tax-Math.round(tax/2))}</span></div>`:`<div class="br"><span>${t('tax')}</span><span>${rs(tax)}</span></div>`):''}`:''}
+   <div class="br big"><span>${t('total')}</span><span>${rs(tot)}</span></div><div class="bm"><b>${paid?(hi?'भुगतान हुआ ✓':'PAID ✓'):(hi?'भुगतान बाकी':'UNPAID')} · ${pm}</b></div>${!paid&&CFG.upi&&tot>0?`<hr><div class="bm"><b>${hi?'स्कैन करके भुगतान करें':'Scan to pay'}</b></div>${qrBlock(upiLinkFor(tot,os.map(o=>o.id).join(' ').slice(0,40)),130)}<div class="bm">UPI: <b>${esc(CFG.upi)}</b></div>`:''}${gUrl()?`<hr><div class="bm"><b>${hi?'Google पर रिव्यू दें':'Review us on Google'}</b></div>${qrBlock(gUrl(),100)}`:''}${refBlockBill(os[0])}<hr><div class="bm">${hi?'धन्यवाद! फिर पधारिए':'Thank you, visit again'}</div></div>`}
 function kotHTML(o){return `<div class="bl"><h2>🍳 KITCHEN ORDER</h2><div class="bm"><b style="font-size:22px">${tlab(o.table)}</b><br>${esc(o.id)} · ${clock(o.created)}${o.name?'<br>'+esc(o.name):''}<br>${o.pay==='upi'?'UPI':'Cash'}</div><hr>
   <table>${o.items.map(i=>`<tr><td style="font-size:17px"><b>${i.qty} ×</b> ${esc(i.hi||i.en)}${i.pt==='p'?'':' ('+(i.pt==='h'?'हाफ':'फुल')+')'}</td></tr>`).join('')}</table>${o.note?`<hr><div class="bm">📝 ${esc(o.note)}</div>`:''}</div>`}
-function doPrint(html){document.getElementById('bill').innerHTML=plainEmoji(html);document.body.classList.add('pb');setTimeout(()=>{window.print();setTimeout(()=>document.body.classList.remove('pb'),500)},150)}
+function doPrint(html){const bb=document.getElementById('bill');bb.innerHTML=plainEmoji(html);drawQRs(bb);document.body.classList.add('pb');setTimeout(()=>{window.print();setTimeout(()=>document.body.classList.remove('pb'),500)},bb.querySelector('[data-qr]')?450:150)}
 function printBill(ids){const os=getOrders().filter(o=>ids.includes(o.id)&&o.status!=='CANCELLED');if(!os.length)return;doPrint(billHTML(os))}
 function qp(f){PQ.push(f);if(!PB)runQ()}
 function runQ(){const f=PQ.shift();if(!f){PB=false;return}PB=true;f();setTimeout(runQ,3000)}
@@ -1408,7 +1480,7 @@ function autoPrintCheck(){const cur={};ORD.forEach(o=>cur[o.id]=[o.status,!!o.pa
     if(p[0]==='NEW'&&o.status!=='NEW')qp(()=>doPrint(kotHTML(o)));
     if(o.paid&&!p[1])qp(()=>doPrint(billHTML([o])))});
   PS=cur}
-function billModal(o){return `<div class="upimask"><div class="upibox billview"><div style="color:${o.paid?'#2e7d4f':'#B7791F'};font-weight:800;font-size:18px;margin-bottom:6px">${o.paid?'✓ '+(lang==='hi'?'भुगतान मिल गया – आपका बिल':'Payment received – your bill'):(lang==='hi'?'आपका बिल (भुगतान बाकी)':'Your bill (payment pending)')}</div>${billHTML([o])}<button class="upibtn" data-act="bprint" data-id="${o.id}" style="font-size:18px;padding:14px">🖨️ ${lang==='hi'?'बिल प्रिंट / सेव करें':'Print / Save bill'}</button>${(o.paid||o.status==='SERVED')?gBtn('upibtn','font-size:18px;padding:14px;margin-top:8px'):''}<button class="upix" data-act="billclose">${lang==='hi'?'बंद करें':'Close'}</button></div></div>`}
+function billModal(o){return `<div class="upimask"><div class="upibox billview"><div style="color:${o.paid?'#2e7d4f':'#B7791F'};font-weight:800;font-size:18px;margin-bottom:6px">${o.paid?'✓ '+(lang==='hi'?'भुगतान मिल गया – आपका बिल':'Payment received – your bill'):(lang==='hi'?'आपका बिल (भुगतान बाकी)':'Your bill (payment pending)')}</div>${billHTML([o])}${!o.paid&&CFG.upi?`<button class="upicopybig" data-act="upicopy" style="margin:10px 0"><span class="cpl">📋 ${lang==='hi'?'UPI ID कॉपी करें':'Copy UPI ID'}</span><span class="upiid">${esc(CFG.upi)}</span></button>`:''}<button class="upibtn" data-act="bprint" data-id="${o.id}" style="font-size:18px;padding:14px">🖨️ ${lang==='hi'?'बिल प्रिंट / सेव करें':'Print / Save bill'}</button>${(o.paid||o.status==='SERVED')?gBtn('upibtn','font-size:18px;padding:14px;margin-top:8px'):''}<button class="upix" data-act="billclose">${lang==='hi'?'बंद करें':'Close'}</button></div></div>`}
 function demoOrder(){
   const pick=MENU.filter(m=>!isOff(m)).sort(()=>Math.random()-.5).slice(0,2+Math.floor(Math.random()*2));
   const items=pick.map(it=>{const pt=it.p!=null?'p':(Math.random()<.5?'h':'f');return{id:it.id,hi:it.hi,en:it.en,pt,price:priceOf(it,pt),qty:1+Math.floor(Math.random()*2)}});
@@ -1421,7 +1493,8 @@ function demoOrder(){
 let lastHash=null,lastSig=null;
 function render(){
   const h=location.hash||'#/';const p=h.slice(2).split('/');const r=p[0]||'home';
-  const staff=(r==='kitchen'||r==='admin');
+  const staff=(r==='kitchen'||r==='admin'||r==='counter');
+  if(staff&&isStaff()&&ROLE&&ROLE!=='admin'){const al=ROLE==='kitchen'?'kitchen':'counter';if(r!==al){location.hash='#/'+al;return}}
   document.body.className=staff?'staff':'cust';
   document.documentElement.lang=lang==='hi'?'hi':'en';
   let html;
@@ -1439,6 +1512,7 @@ function render(){
     case 'waiter':html=pageWaiter();break;
     case 'card':html=pageCard();break;
     case 'kitchen':html=pageKitchen();break;
+    case 'counter':html=pageCounter();break;
     case 'admin':html=pageAdmin(p[1]||'dash');break;
     default:html=pageHome();
   }
@@ -1458,13 +1532,16 @@ function render(){
   if(r==='admin'&&isStaff()&&(p[1]==='cust'||p[1]==='rev')&&Date.now()-ADT>15000){ADT=Date.now();loadAdminData()}
   if(!staff&&r==='card'){if(MYMOB&&Date.now()-CARDAT>5000)loadCard().then(render);initScratch()}
   if(r==='admin'&&p[1]==='tables'&&window.QRCode){document.querySelectorAll('[data-qr]').forEach(el=>{el.innerHTML='';try{new QRCode(el,{text:el.dataset.qr,width:140,height:140,colorDark:'#121212',colorLight:'#ffffff'})}catch(e){}})}
+  if(r==='admin'&&isStaff()&&p[1]==='staff'&&Date.now()-STAT>8000){STAT=Date.now();loadStaffList()}
+  drawQRs(document.querySelector('.billview'));
   lastSig=sigOf();
 }
+try{const _rf=new URLSearchParams(location.search).get('ref');if(_rf&&/^[A-Za-z0-9]{4,12}$/.test(_rf))save('rd_ref',_rf.toUpperCase())}catch(e){}
 window.addEventListener('hashchange',render);
 setInterval(async()=>{
   TICK++;if(!isStaff()&&TICK%3!==0)return; /* कोई नया ऑर्डर/स्टेटस बदला हो तो पेज अपने आप अपडेट */
   const r=(location.hash||'#/').slice(2).split('/');
-  const live=['track','orders','kitchen','success'].includes(r[0])||(r[0]==='admin'&&['dash','new','all','bills','reports',undefined].includes(r[1]));
+  const live=['track','orders','kitchen','success','counter'].includes(r[0])||(r[0]==='admin'&&['dash','new','all','bills','reports',undefined].includes(r[1]));
   if(!live)return;
   await pull();const sig=sigOf();if(!isStaff()){const cur={};ORD.forEach(o=>cur[o.id]=[o.status,!!o.paid]);
     if(window.PV)ORD.forEach(o=>{const p=PV[o.id];if(!p)return;
@@ -1553,7 +1630,7 @@ document.addEventListener('click',e=>{unlockAudio();
     case 'afil':afilter=b.dataset.s;render();break;
     case 'rscope':rscope=b.dataset.s;render();if(rscope!=='today')loadHistory(true).then(()=>render());break;
     case 'mtoggle':{const m=menuOv();m[id]=m[id]||{};m[id].off=!m[id].off;saveMenu(m);render();break}
-    case 'settle':{CTX.pay=b.dataset.pay||'cash';const n=+b.dataset.t;setPaid(getOrders().filter(o=>o.table===n&&!o.paid).map(o=>o.id));render();break}
+    case 'settle':{CTX.pay=b.dataset.pay||'cash';const n=+b.dataset.t,ids=getOrders().filter(o=>o.table===n&&!o.paid).map(o=>o.id);getOrders().forEach(o=>{if(ids.includes(o.id))o.pay=CTX.pay});setPaid(ids);render();break}
     case 'demoadd':demoOrder();render();break;
     case 'demoreset':if(confirm(t('confirmReset'))){if(sb)sb.from('orders').delete().neq('id','').then(()=>pull().then(render));ORD=[];SNAP={};['rd_orders','rd_my','rd_next','rd_cart'].forEach(k=>{delete mem[k];try{localStorage.removeItem(k)}catch(x){}});cart=[];seen=null;render()}break;
     case 'printqr':window.print();break;
@@ -1585,6 +1662,8 @@ document.addEventListener('change',e=>{
     if(k==='phone'||k==='cphone'){v=v.replace(/\D/g,'').slice(-10);if(v&&v.length!==10){toast('नंबर 10 अंकों का हो');return}}
     if(k==='tables'){v=parseInt(v,10);if(!(v>=1&&v<=200)){toast('टेबल 1 से 200 के बीच हों');return}}
     if(k==='tax'){v=Number(v);if(isNaN(v)||v<0||v>40){toast('टैक्स 0 से 40 के बीच हो');return}}
+    if(k==='gstin'&&v){v=v.toUpperCase();if(!/^[0-9A-Z]{15}$/.test(v)){toast('GSTIN 15 अक्षर / अंकों का होता है');return}}
+    if(k==='refAmt'){v=Number(v);if(isNaN(v)||v<0||v>1000){toast('रकम 0 से 1000 के बीच हो');return}}
     if(k==='gurl'&&v&&!/^https:\/\//i.test(v)){toast('लिंक https:// से शुरू होना चाहिए');return}
     if(k==='upi'&&v&&!/^[\w.\-]+@[\w]+$/.test(v)){toast('UPI ID सही नहीं लगती (जैसे नाम@ybl)');return}
     const m=menuOv();m.__cfg=m.__cfg||{};m.__cfg[k]=v;saveMenu(m);toast('✓ सेव हो गया');render()}
@@ -1635,12 +1714,28 @@ document.addEventListener('click',e=>{
       if(r.data===true){o.status='CANCELLED';toast(lang==='hi'?'✓ ऑर्डर रद्द हो गया':'✓ Order cancelled');render()}
       else toast(lang==='hi'?'अब रद्द नहीं हो सकता – रसोई ने ऑर्डर ले लिया है':'Too late – the kitchen already accepted it')})}
 });
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b||b.tagName==='INPUT'||b.tagName==='SELECT')return;
+  const a=b.dataset.act,n=Number(b.dataset.i);
+  if(a==='cpnapply'||a==='cpnpick'){const v=((a==='cpnpick'?b.dataset.code:(document.getElementById('cpn')||{}).value)||'').trim().toUpperCase();if(!v){toast(lang==='hi'?'कोड लिखें':'Enter a code');return}CPN=v;save('rd_cpn',CPN);render()}
+  else if(a==='cpnclear'){CPN='';save('rd_cpn','');render()}
+  else if(a==='cpnadd'){const g=id=>((document.getElementById(id)||{}).value||'').trim(),code=g('cpC').toUpperCase(),type=g('cpT')==='flat'?'flat':'pct',val=Number(g('cpV'));
+    if(!/^[A-Z0-9]{3,15}$/.test(code)){toast('कोड 3 से 15 अक्षर / अंकों का हो (बिना स्पेस)');return}
+    if(!(val>0)||(type==='pct'&&val>100)){toast('छूट सही डालें (% हो तो 100 से कम)');return}
+    const m=menuOv();m.__coupons=m.__coupons||[];if(m.__coupons.some(x=>String(x.code).toUpperCase()===code)){toast('यह कोड पहले से है');return}
+    m.__coupons.push({code,type,val,min:Number(g('cpM'))||0,cap:Number(g('cpX'))||0,exp:g('cpE'),off:false});saveMenu(m);toast('✓ कूपन जुड़ गया');render()}
+  else if(a==='cpnoff'){const m=menuOv();if(m.__coupons&&m.__coupons[n]){m.__coupons[n].off=!m.__coupons[n].off;saveMenu(m);render()}}
+  else if(a==='cpndel'){if(!confirm('कूपन हटाएँ?'))return;const m=menuOv();if(m.__coupons){m.__coupons.splice(n,1);saveMenu(m);render()}}
+  else if(a==='addstaff'){const g=id=>((document.getElementById(id)||{}).value||'').trim();
+    sb.rpc('add_staff',{p_phone:g('sm'),p_email:g('se'),p_name:g('sn'),p_role:g('sr')}).then(r=>{if(r.error){toast('⚠ '+r.error.message);return}toast('✓ जुड़ गया – अब Supabase में इसी ईमेल से यूज़र बनाएँ');STAT=0;STAFFL=[];loadStaffList()})}
+  else if(a==='delstaff'){if(!confirm('इस लॉगिन को हटाएँ?'))return;sb.rpc('remove_staff',{p_phone:b.dataset.id}).then(r=>{if(r.error){toast('⚠ '+r.error.message);return}toast('✓ हटा दिया');STAFFL=[];loadStaffList()})}
+});
 document.addEventListener('input',e=>{if(e.target.id==='note')noteText=e.target.value;if(e.target.id==='cname')custName=e.target.value;if(e.target.id==='offt')OFFT=e.target.value;if(e.target.id==='cmob')custMob=e.target.value.replace(/\D/g,'').slice(0,10)});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='pw'){const b=document.querySelector('[data-act="login"]');if(b)b.click()}});
 document.addEventListener('touchend',()=>{unlockAudio()},{once:true,passive:true});
 setInterval(()=>{if(WPH&&(location.hash||'').startsWith('#/waiter'))wpull()},3000);
-if(sb)sb.auth.onAuthStateChange((ev,se)=>{if(ev==='SIGNED_OUT')SESSION=null;else if(se)SESSION=se;if(ev==='PASSWORD_RECOVERY'){RECOVERY=true;location.hash='#/admin/dash'}render()});
-if(sb)sb.auth.getSession().then(r=>{SESSION=r.data.session;return pull()}).then(render);
+if(sb)sb.auth.onAuthStateChange((ev,se)=>{if(ev==='SIGNED_OUT'){SESSION=null;ROLE=null}else if(se)SESSION=se;if(ev==='PASSWORD_RECOVERY'){RECOVERY=true;location.hash='#/admin/dash'}render()});
+if(sb)sb.auth.getSession().then(async r=>{SESSION=r.data.session;await loadRole();return pull()}).then(render);
 /* Welcome sound: plays the moment the welcome screen opens (3 sec).
    Browsers only allow audio after a real tap/click/key, so we (1) try automatically on load/focus/open,
    and (2) keep listening for the first REAL tap (not scroll/touchstart) and play right then if it was blocked. */
