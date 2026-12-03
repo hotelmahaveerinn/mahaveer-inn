@@ -337,6 +337,12 @@ a.upibtn{display:block;text-align:center;text-decoration:none}
 .daddr{color:var(--gray);font-size:14px;margin-top:6px}
 .mkr{background:none;border:0}.mkhome{font-size:30px;text-align:center;line-height:36px}
 .mkr .bikesvg{width:84px;height:45px;filter:drop-shadow(0 3px 3px rgba(0,0,0,.35))}
+
+button,.btn,.smallbtn,a.btn{touch-action:manipulation}
+.rerr{min-height:20px;color:#B42318;font-weight:600;text-align:center;font-size:14px}.rerr.good{color:#1f8f4e}
+.chipsn{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chipn{border:1px solid var(--line);background:#fff;color:var(--charcoal);border-radius:20px;padding:6px 12px;font-size:13px;width:auto;height:auto;min-height:0}
+.chipn.on{background:var(--gold);color:#fff;border-color:var(--gold)}
 </style>
 
 <style>
@@ -920,18 +926,55 @@ function refBlockBill(o){if(!(CFG.refAmt>0)||!o||!o.refCode)return'';const hi=la
 function refCard(){const hi=lang==='hi',c=CARD||{},code=c.ref_code;if(!(CFG.refAmt>0))return(c.credit>0?`<div class="panel"><b>🎁 ${hi?'वॉलेट क्रेडिट':'Wallet credit'}: ${rs(c.credit)}</b></div>`:'');
   const url=code?refShareUrl(code):'',msg=hi?`मैं ${CFG.name.hi} में खाता हूँ – बहुत बढ़िया खाना! इस लिंक से ऑर्डर करें और ₹${CFG.refAmt} का क्रेडिट पाएँ: ${url}`:`I love eating at ${CFG.name.en}! Order via this link and get ₹${CFG.refAmt} credit: ${url}`;
   return `<div class="panel" style="text-align:center"><b>🎁 ${hi?'वॉलेट क्रेडिट':'Wallet credit'}: ${rs(c.credit||0)}</b><div style="margin:12px 0 4px;font-size:17px"><b>${hi?'दोस्त को भेजें, दोनों कमाएँ ₹'+CFG.refAmt:'Refer a friend, you both earn ₹'+CFG.refAmt}</b></div>${code?`<div style="font-size:26px;font-weight:800;letter-spacing:2px;margin:6px 0">${esc(code)}</div><div style="display:grid;gap:8px;max-width:320px;margin:10px auto 0"><a class="btn btn-primary" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener noreferrer">📱 ${hi?'WhatsApp पर भेजें':'Share on WhatsApp'}</a><button class="btn btn-secondary" data-act="copyurl" data-u="${esc(url)}">📋 ${hi?'लिंक कॉपी करें':'Copy link'}</button></div><small style="display:block;margin-top:8px;color:var(--gray)">${hi?'दोस्त का पहला भुगतान वाला ऑर्डर पूरा होते ही आप दोनों के वॉलेट में क्रेडिट जुड़ जाएगा। क्रेडिट अगले ऑर्डर पर अपने-आप लगेगा।':'When your friend completes a first paid order, both wallets get credit, applied automatically on your next order.'}</small>`:`<small style="color:var(--gray)">${hi?'पहला ऑर्डर देने के बाद आपका कोड बन जाएगा':'Your code appears after your first order'}</small>`}</div>`}
+let landText=load('rd_land',''),nearText=load('rd_near',''),NEARCH=[],GEO={busy:false,msg:''},ROTP={},RERR={},RBUSY={};
+const fullAddr=()=>[String(landText||'').trim(),String(addrText||'').trim(),String(nearText||'').trim()?(lang==='hi'?'('+String(nearText).trim()+' के पास)':'(near '+String(nearText).trim()+')'):''].filter(Boolean).join(', ');
+async function fetchJSON(url,ms){const c=typeof AbortController!=='undefined'?new AbortController():null,tm=setTimeout(()=>{try{c&&c.abort()}catch(e){}},ms||7000);
+  try{const r=await fetch(url,c?{signal:c.signal}:{});if(!r.ok)throw new Error('http '+r.status);return await r.json()}finally{clearTimeout(tm)}}
+const uniqJoin=a=>a.filter(Boolean).filter((x,i,arr)=>arr.indexOf(x)===i).join(', ');
+async function reverseGeo(lat,lng){
+  try{const j=await fetchJSON('https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&addressdetails=1&accept-language='+(lang==='hi'?'hi,en':'en')+'&lat='+lat+'&lon='+lng);
+    if(j&&j.address){const a=j.address,t=uniqJoin([a.road||a.pedestrian||a.footway||a.path,a.neighbourhood||a.suburb||a.residential||a.quarter||a.hamlet,a.village||a.town||a.city_district||a.city||a.county,a.state_district,a.postcode]);if(t.length>=6)return t}
+    if(j&&j.display_name)return String(j.display_name).split(',').slice(0,5).join(',').trim()}catch(e){}
+  try{const j=await fetchJSON('https://api.bigdatacloud.net/data/reverse-geocode-client?localityLanguage='+(lang==='hi'?'hi':'en')+'&latitude='+lat+'&longitude='+lng);
+    const t=uniqJoin([j.locality,j.city,j.principalSubdivision,j.postcode]);if(t)return t}catch(e){}
+  return''}
+async function nearbyPlaces(lat,lng){
+  try{const f='(around:350,'+lat+','+lng+')',q='[out:json][timeout:8];(node'+f+'[name][amenity~"place_of_worship|school|college|hospital|clinic|pharmacy|bank|fuel|marketplace|police|post_office|restaurant|cafe"];node'+f+'[name][shop];node'+f+'[name][tourism];node'+f+'[name][leisure];way'+f+'[name][amenity~"place_of_worship|school|college|hospital|bank|fuel|marketplace"];);out center 30;';
+    const j=await fetchJSON('https://overpass-api.de/api/interpreter?data='+encodeURIComponent(q),9000),seen={},out=[];
+    (j.elements||[]).forEach(e=>{const tg=e.tags||{},n=String((lang==='hi'&&tg['name:hi'])||tg.name||'').trim(),la=e.lat!=null?e.lat:(e.center&&e.center.lat),ln=e.lon!=null?e.lon:(e.center&&e.center.lon);
+      if(!n||la==null||ln==null||seen[n.toLowerCase()])return;seen[n.toLowerCase()]=1;out.push({n:n.slice(0,40),d:Math.round(hav(lat,lng,la,ln)*1000)})});
+    return out.sort((x,y)=>x.d-y.d).slice(0,6)}catch(e){return[]}}
+function geoMsg(){return GEO.busy?'⏳ '+(lang==='hi'?'आपकी लोकेशन से पता खोज रहे हैं…':'Finding your address…'):GEO.msg==='ok'?'✓ '+(lang==='hi'?'पता अपने आप भर गया – ज़रूरत हो तो बदल सकते हैं':'Address filled automatically – edit if needed'):GEO.msg==='fail'?(lang==='hi'?'पता अपने आप नहीं मिला – कृपया खुद लिखें':'Could not detect the address – please type it'):''}
+function nearChips(){if(!NEARCH.length)return'';return `<small style="color:var(--gray)">${lang==='hi'?'पास की जगह चुनें (वैकल्पिक):':'Pick a nearby place (optional):'}</small><div class="chipsn">${NEARCH.map((x,i)=>`<button type="button" class="chipn ${nearText===x.n?'on':''}" data-act="pickn" data-i="${i}">${esc(x.n)} · ${x.d} m</button>`).join('')}</div>`}
+function updGeoUI(){const s1=document.getElementById('adrst');if(s1)s1.innerHTML=deemoji(geoMsg());const c=document.getElementById('nearch');if(c)c.innerHTML=deemoji(nearChips())}
+async function afterLoc(t0){GEO={busy:true,msg:''};NEARCH=[];updGeoUI();
+  let ad='',nb=[];try{[ad,nb]=await Promise.all([reverseGeo(DL.lat,DL.lng),nearbyPlaces(DL.lat,DL.lng)])}catch(e){}
+  if(!DL||DL.t!==t0)return;
+  if(ad){addrText=ad;save('rd_addr',addrText);const el=document.getElementById('addr');if(el)el.value=ad}
+  NEARCH=nb||[];GEO={busy:false,msg:ad?'ok':'fail'};updGeoUI()}
 function delPanel(){if(!isDel())return'';const hi=lang==='hi',tt=lineTotals();
   const okLoc=DL&&DL.lat!=null&&Date.now()-(DL.t||0)<30*60000,km=okLoc?distKm(DL.lat,DL.lng):null,far=km!=null&&km>CFG.delKm;
+  const inp='width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font-size:15px;margin-top:6px;background:#fff;color:var(--charcoal);font-family:inherit';
   return `<div class="panel" id="delp"><b>🛵 ${hi?'होम डिलीवरी – आपका पता':'Home delivery – your address'}</b>
-   <button class="btn ${okLoc?'btn-secondary':'btn-primary'}" style="margin-top:8px" data-act="getloc">${DLBUSY?'⏳ ':'📍 '}${okLoc?(hi?'लोकेशन दोबारा लें':'Refresh my location'):(hi?'मेरी लाइव लोकेशन लें':'Use my live location')}</button>
+   <button type="button" class="btn ${okLoc?'btn-secondary':'btn-primary'}" style="margin-top:8px" data-act="getloc">${DLBUSY?'⏳ ':'📍 '}${okLoc?(hi?'लोकेशन दोबारा लें':'Refresh my location'):(hi?'मेरी लाइव लोकेशन लें':'Use my live location')}</button>
    <div style="margin-top:8px;font-size:14px;color:${far?'#B42318':'var(--gray)'}">${okLoc?`✓ ${hi?'लोकेशन मिल गई':'Location captured'} (±${Math.round(DL.acc||0)} m)${km!=null?` · ${km.toFixed(1)} km`:''} · <a href="https://www.google.com/maps?q=${DL.lat},${DL.lng}" target="_blank" rel="noopener">${hi?'मैप में देखें':'View on map'}</a>`:(hi?'👆 राइडर आप तक सही पहुँचे, इसके लिए फ़ोन की लोकेशन चालू करके यह बटन दबाएँ':'👆 Turn on location and tap so the rider can find you')}${far?`<br><b>${hi?'माफ़ कीजिए, आप हमारे डिलीवरी क्षेत्र ('+CFG.delKm+' km) से बाहर हैं':'Sorry, you are outside our delivery area ('+CFG.delKm+' km)'}</b>`:''}</div>
-   <textarea id="addr" class="note" style="margin-top:8px" placeholder="${hi?'पूरा पता – मकान नंबर, गली, लैंडमार्क':'Full address – house no., street, landmark'}">${esc(addrText)}</textarea>
-   <small style="display:block;color:var(--gray)">${CFG.delMin>0?(hi?'न्यूनतम ऑर्डर ₹'+CFG.delMin+' · ':'Min order ₹'+CFG.delMin+' · '):''}${tt.dfee?(hi?'डिलीवरी चार्ज ₹'+tt.dfee:'Delivery charge ₹'+tt.dfee):(hi?'डिलीवरी फ्री':'Free delivery')}${CFG.delFree>0&&tt.dfee?(hi?' (₹'+CFG.delFree+' से ऊपर फ्री)':' (free above ₹'+CFG.delFree+')'):''}</small></div>`}
-function getLoc(){if(!navigator.geolocation){toast(lang==='hi'?'इस फ़ोन में लोकेशन उपलब्ध नहीं':'Location is not available');return}
-  DLBUSY=true;render();
-  navigator.geolocation.getCurrentPosition(pos=>{DLBUSY=false;DL={lat:pos.coords.latitude,lng:pos.coords.longitude,acc:pos.coords.accuracy,t:Date.now()};save('rd_dl',DL);render()},
-    err=>{DLBUSY=false;toast(err&&err.code===1?(lang==='hi'?'लोकेशन की अनुमति दें (ब्राउज़र/फ़ोन सेटिंग में Location चालू करें)':'Please allow location access'):(lang==='hi'?'लोकेशन नहीं मिली – खुले में जाकर दोबारा कोशिश करें':'Could not get location – try again outdoors'));render()},
-    {enableHighAccuracy:true,timeout:20000,maximumAge:0})}
+   <label style="display:block;margin-top:10px;font-size:13px;color:var(--gray)">${hi?'पता (लोकेशन से अपने आप भरता है – बदल सकते हैं)':'Address (auto-filled from your location – editable)'}<textarea id="addr" rows="3" style="${inp};resize:vertical" placeholder="${hi?'पूरा पता लिखें':'Type your full address'}">${esc(addrText)}</textarea></label>
+   <div id="adrst" style="font-size:13px;color:var(--gray);margin-top:4px">${geoMsg()}</div>
+   <label style="display:block;margin-top:8px;font-size:13px;color:var(--gray)">${hi?'मकान नंबर / फ़्लैट / लैंडमार्क (वैकल्पिक)':'House no. / flat / landmark (optional)'}<input id="land" value="${esc(landText)}" style="${inp}" placeholder="${hi?'जैसे: 12/A, दूसरी मंज़िल':'e.g. 12/A, 2nd floor'}"></label>
+   <label style="display:block;margin-top:8px;font-size:13px;color:var(--gray)">${hi?'नज़दीकी जगह (वैकल्पिक)':'Nearby place (optional)'}<input id="near" value="${esc(nearText)}" style="${inp}" placeholder="${hi?'जैसे: शिव मंदिर, SBI बैंक':'e.g. Shiv Mandir, SBI bank'}"></label>
+   <div id="nearch" style="margin-top:6px">${nearChips()}</div>
+   <small style="display:block;color:var(--gray);margin-top:8px">${CFG.delMin>0?(hi?'न्यूनतम ऑर्डर ₹'+CFG.delMin+' · ':'Min order ₹'+CFG.delMin+' · '):''}${tt.dfee?(hi?'डिलीवरी चार्ज ₹'+tt.dfee:'Delivery charge ₹'+tt.dfee):(hi?'डिलीवरी फ्री':'Free delivery')}${CFG.delFree>0&&tt.dfee?(hi?' (₹'+CFG.delFree+' से ऊपर फ्री)':' (free above ₹'+CFG.delFree+')'):''}</small></div>`}
+function getLoc(){
+  if(!navigator.geolocation||window.isSecureContext===false){toast(lang==='hi'?'इस ब्राउज़र में लोकेशन नहीं चलती – Chrome में खोलें':'Location is not available – open in Chrome');return}
+  if(DLBUSY)return;DLBUSY=true;let best=null,done=false,wid=null;render();
+  const tm=setTimeout(()=>fin(),12000);
+  const stop=()=>{try{navigator.geolocation.clearWatch(wid)}catch(e){}clearTimeout(tm)};
+  const fin=()=>{if(done)return;done=true;stop();DLBUSY=false;
+    if(!best){toast(lang==='hi'?'लोकेशन नहीं मिली – फ़ोन की Location चालू करके खुले में दोबारा कोशिश करें':'Could not get location – turn on Location and try outdoors');render();return}
+    DL={lat:best.latitude,lng:best.longitude,acc:best.accuracy,t:Date.now()};save('rd_dl',DL);render();afterLoc(DL.t)};
+  try{wid=navigator.geolocation.watchPosition(pos=>{if(!best||pos.coords.accuracy<best.accuracy)best={latitude:pos.coords.latitude,longitude:pos.coords.longitude,accuracy:pos.coords.accuracy};if(pos.coords.accuracy<=35)fin()},
+    err=>{if(err&&err.code===1){done=true;stop();DLBUSY=false;toast(lang==='hi'?'लोकेशन की अनुमति दें: ब्राउज़र के ताले वाले आइकन → Location → Allow':'Please allow location access in the browser');render()}else if(best)fin()},
+    {enableHighAccuracy:true,maximumAge:0,timeout:15000})}catch(e){fin()}}
 function deliveryPanel(o){const hi=lang==='hi',ds=o.dstat||'WAIT',a=o.addr||{};
   const stage=(o.status==='SERVED'||ds==='DONE')?4:ds==='OUT'?3:o.status==='READY'?2:(o.status==='PREPARING'||o.status==='ACCEPTED')?1:0;
   const L=hi?['ऑर्डर मिला','खाना बन रहा है','खाना तैयार','राइडर रास्ते में','डिलीवर हो गया']:['Order placed','Cooking','Food ready','Rider on the way','Delivered'];
@@ -953,7 +996,7 @@ function initTrackMap(o){const el=document.getElementById('dmap');if(!el)return;
     const rider=L.marker(start,{icon:mk(BIKE,84,45,42,38),zIndexOffset:1000}).addTo(map);
     let line=null;if(home){L.marker(home,{icon:mk('<div class="mkhome">🏠</div>',40,40,20,36)}).addTo(map);line=L.polyline([start,home],{color:'#c1121f',weight:4,dashArray:'8 8',opacity:.8}).addTo(map)}
     if(CFG.delLat&&CFG.delLng)L.marker([CFG.delLat,CFG.delLng],{icon:mk('<div class="mkhome">🍽</div>',40,40,20,36)}).addTo(map);
-    TM={map,rider,line,pos:start,home,anim:0};
+    TM={map,rider,line,pos:start,home,anim:0};setTimeout(()=>{try{map.invalidateSize()}catch(e){}},250);
     if(home&&RLOC&&RLOC.lat!=null)map.fitBounds([start,home],{padding:[40,40],maxZoom:17})}catch(e){console.error(e)}}
 function moveRider(to){if(!TM||!TM.rider)return;const from=TM.pos||to,t0=performance.now(),D=1500;cancelAnimationFrame(TM.anim);
   const step=now=>{const k=Math.min(1,(now-t0)/D),la=from[0]+(to[0]-from[0])*k,ln=from[1]+(to[1]-from[1])*k;TM.rider.setLatLng([la,ln]);TM.pos=[la,ln];if(TM.line&&TM.home)TM.line.setLatLngs([[la,ln],TM.home]);if(k<1)TM.anim=requestAnimationFrame(step)};
@@ -967,37 +1010,73 @@ async function trackPoll(){const h=location.hash.split('/');if(h[0]!=='#/track'|
   if(!o||o.mode!=='delivery'||o.dstat!=='OUT')return;
   const r=await sb.rpc('track_delivery',{p_id:id,p_token:myToken(id)||o.token||''});if(r.error||!r.data||r.data.dstat!=='OUT'||r.data.lat==null)return;
   RLOC=r.data;if(!document.getElementById('dmap'))return;if(!TM)initTrackMap(o);moveRider([r.data.lat,r.data.lng]);updateInfo(o)}
-setInterval(trackPoll,4000);
+setInterval(()=>{trackPoll().catch(()=>{})},4000);
 const rpcR=(fn,args)=>sb.rpc(fn,Object.assign({p_phone:RID&&RID.phone,p_pin:RID&&RID.pin},args||{}));
-function startShare(){if(RSH||!navigator.geolocation)return;RSH={last:0};
-  try{if(navigator.wakeLock)navigator.wakeLock.request('screen').then(w=>{if(RSH)RSH.wl=w;else w.release()}).catch(()=>{})}catch(e){}
-  RSH.wid=navigator.geolocation.watchPosition(p=>{const n=Date.now();if(!RSH||n-RSH.last<4000)return;RSH.last=n;if(sb&&RID)rpcR('rider_loc',{p_lat:p.coords.latitude,p_lng:p.coords.longitude,p_acc:Math.round(p.coords.accuracy||0),p_hdg:(p.coords.heading==null||isNaN(p.coords.heading))?null:p.coords.heading})},
-    e=>{RMSG='लोकेशन की अनुमति दें – वरना ग्राहक आपको ट्रैक नहीं कर पाएगा'},{enableHighAccuracy:true,maximumAge:2000,timeout:20000})}
-function stopShare(){if(!RSH)return;try{navigator.geolocation.clearWatch(RSH.wid)}catch(e){}try{if(RSH.wl)RSH.wl.release()}catch(e){}RSH=null}
-async function ridPull(){if(!sb||!RID)return;const r=await rpcR('rider_feed');if(r.error){RMSG=r.error.message;return}
-  if(r.data===null){RMSG='लॉगिन सही नहीं या एडमिन ने अभी मंज़ूरी नहीं दी';return}
-  const j=JSON.stringify(r.data);if(j!==RLAST){RLAST=j;RF=r.data;const a=document.activeElement;if(!(a&&/INPUT/.test(a.tagName)))render()}
-  if(RF&&RF.mine&&RF.mine.length)startShare();else stopShare()}
-setInterval(()=>{if(location.hash.startsWith('#/rider'))ridPull()},4000);
+const rErr=e=>{const m=(e&&e.message)||String(e||'');return /function|schema cache|does not exist|permission denied|not find|404/i.test(m)?'सिस्टम अभी पूरा तैयार नहीं है – एडमिन से कहें कि Supabase में supabase_update4.sql चलाएँ':m};
+function setRMsg(txt){RMSG=txt||'';const el=document.getElementById('rmsg');if(el)el.innerHTML=txt?`<div class="notice" style="background:#FFF4E0">${esc(txt)}</div>`:''}
+function setCardMsg(id,txt,good){RERR[id]=txt||'';const el=document.getElementById('rerr_'+id);if(el){el.textContent=txt||'';el.className='rerr'+(good?' good':'')}}
+function startShare(){if(RSH||!navigator.geolocation)return;RSH={last:0,pos:null};
+  const acq=()=>{try{if(navigator.wakeLock&&RSH)navigator.wakeLock.request('screen').then(w=>{if(RSH)RSH.wl=w;else w.release()}).catch(()=>{})}catch(e){}};acq();
+  const send=()=>{if(!RSH||!RSH.pos||!sb||!RID)return;RSH.last=Date.now();rpcR('rider_loc',{p_lat:RSH.pos.lat,p_lng:RSH.pos.lng,p_acc:RSH.pos.acc,p_hdg:RSH.pos.hdg}).then(()=>{},()=>{})};
+  RSH.wid=navigator.geolocation.watchPosition(p=>{if(!RSH)return;RSH.pos={lat:p.coords.latitude,lng:p.coords.longitude,acc:Math.round(p.coords.accuracy||0),hdg:(p.coords.heading==null||isNaN(p.coords.heading))?null:p.coords.heading};if(Date.now()-RSH.last>=4000)send()},
+    e=>{setRMsg(e&&e.code===1?'लोकेशन की अनुमति दें (फ़ोन/ब्राउज़र सेटिंग में Location चालू करें) – वरना ग्राहक आपको ट्रैक नहीं कर पाएगा':'लोकेशन नहीं मिल रही – खुले में जाएँ')},{enableHighAccuracy:true,maximumAge:2000,timeout:20000});
+  RSH.hb=setInterval(()=>{if(RSH&&RSH.pos&&Date.now()-RSH.last>=9000)send()},3000);
+  RSH.vis=()=>{if(!document.hidden){acq();send()}};document.addEventListener('visibilitychange',RSH.vis)}
+function stopShare(){if(!RSH)return;try{navigator.geolocation.clearWatch(RSH.wid)}catch(e){}try{clearInterval(RSH.hb)}catch(e){}try{document.removeEventListener('visibilitychange',RSH.vis)}catch(e){}try{if(RSH.wl)RSH.wl.release()}catch(e){}RSH=null}
+async function ridPull(){if(!sb||!RID)return;
+  let r;try{r=await rpcR('rider_feed')}catch(e){return}
+  if(r.error){setRMsg(rErr(r.error));return}
+  if(r.data===null){setRMsg('लॉगिन सही नहीं है या एडमिन ने अभी मंज़ूरी नहीं दी');return}
+  if(RMSG)setRMsg('');
+  RF=r.data;const j=JSON.stringify(r.data),a=document.activeElement;
+  if(j!==RLAST&&!(a&&/INPUT|TEXTAREA/.test(a.tagName))){RLAST=j;render()}
+  if(RF.mine&&RF.mine.length)startShare();else stopShare()}
+setInterval(()=>{if(location.hash.startsWith('#/rider'))ridPull().catch(()=>{})},4000);
+function btnState(pre,id,busy,label){const b=document.getElementById(pre+id);if(b){b.disabled=!!busy;b.textContent=busy?'⏳ …':label}}
+async function doDeliver(id){if(RBUSY[id])return;
+  const el=document.getElementById('otp_'+id),v=ND(ROTP[id]||(el&&el.value)||'').replace(/\D/g,'').slice(0,4);
+  if(v.length!==4){setCardMsg(id,'ग्राहक से 4 अंक का OTP पूछकर डालें');if(el&&el.focus)el.focus();return}
+  if(!sb||!RID){setCardMsg(id,'लॉगिन की दिक्कत – पेज दोबारा खोलें');return}
+  RBUSY[id]=true;btnState('dbtn_',id,true,'✓ डिलीवर हो गया');setCardMsg(id,'⏳ OTP जाँच रहे हैं…',true);
+  try{const r=await rpcR('rider_deliver',{p_id:id,p_otp:v});
+    if(r.error)setCardMsg(id,rErr(r.error));
+    else if(r.data==='ok'){delete ROTP[id];delete RERR[id];toast('✓ डिलीवरी पूरी – धन्यवाद!');RLAST='';await ridPull();render()}
+    else if(r.data==='otp')setCardMsg(id,'OTP ग़लत है – ग्राहक से दोबारा पूछें');
+    else if(r.data==='locked')setCardMsg(id,'5 बार ग़लत OTP – सुरक्षा के लिए 10 मिनट बंद है। सही OTP लेकर बाद में डालें या काउंटर से संपर्क करें');
+    else if(r.data==='bad')setCardMsg(id,'OTP 4 अंक का होना चाहिए');
+    else setCardMsg(id,'यह ऑर्डर अब आपकी लिस्ट में नहीं है – पेज रीफ़्रेश करें')}
+  catch(e){setCardMsg(id,'नेटवर्क की दिक्कत – दोबारा कोशिश करें')}
+  RBUSY[id]=false;btnState('dbtn_',id,false,'✓ डिलीवर हो गया')}
+async function doClaim(id){if(RBUSY[id])return;
+  if(!sb||!RID){setCardMsg(id,'लॉगिन की दिक्कत – पेज दोबारा खोलें');return}
+  RBUSY[id]=true;btnState('cbtn_',id,true,'🛵 पिकअप किया – निकल रहा हूँ');
+  try{const r=await rpcR('rider_claim',{p_id:id});
+    if(r.error)setCardMsg(id,rErr(r.error));
+    else if(r.data===true){toast('✓ निकल पड़िए – ग्राहक को आपकी लोकेशन दिख रही है');RLAST='';await ridPull();startShare();render()}
+    else{setCardMsg(id,'यह ऑर्डर अब उपलब्ध नहीं (किसी और ने ले लिया या रद्द हुआ)');RLAST='';ridPull().catch(()=>{})}}
+  catch(e){setCardMsg(id,'नेटवर्क की दिक्कत – दोबारा कोशिश करें')}
+  RBUSY[id]=false;btnState('cbtn_',id,false,'🛵 पिकअप किया – निकल रहा हूँ')}
 function pageRider(){const m=RMSG?`<div class="notice" style="background:#FFF4E0">${esc(RMSG)}</div>`:'';
+  const fld='width:100%;padding:13px;border:1px solid var(--gold);border-radius:10px;font-size:16px;margin-top:10px';
   if(!RID)return `${topbar('🛵 राइडर','#/')}<div class="wrap"><div class="panel"><div class="seg"><button class="${RTAB==='login'?'on':''}" data-act="rtab" data-v="login">लॉगिन</button><button class="${RTAB==='new'?'on':''}" data-act="rtab" data-v="new">नया राइडर</button></div>
-    ${RTAB==='new'?'<input id="rn" placeholder="आपका नाम" style="width:100%;padding:13px;border:1px solid var(--gold);border-radius:10px;font-size:16px;margin-top:10px">':''}
-    <input id="rm" type="tel" inputmode="numeric" maxlength="10" placeholder="मोबाइल नंबर (10 अंक)" style="width:100%;padding:13px;border:1px solid var(--gold);border-radius:10px;font-size:16px;margin-top:10px">
-    <input id="rp" type="password" inputmode="numeric" maxlength="6" placeholder="${RTAB==='new'?'अपना PIN बनाएँ (4-6 अंक)':'आपका PIN'}" style="width:100%;padding:13px;border:1px solid var(--gold);border-radius:10px;font-size:16px;margin-top:10px">
-    <button class="btn btn-primary btn-lg" style="margin-top:12px" data-act="${RTAB==='new'?'rreg':'rlogin'}">${RTAB==='new'?'रजिस्टर करें':'लॉगिन'}</button>
-    <small style="display:block;margin-top:8px;color:var(--gray)">${RTAB==='new'?'रजिस्टर करने के बाद एडमिन की मंज़ूरी के बाद ही ऑर्डर मिलेंगे।':'नाम-मोबाइल पहली बार रजिस्टर करना होगा, फिर इसी मोबाइल और PIN से लॉगिन करें।'}</small></div>${m}</div>`;
-  const rf=RF||{ready:[],mine:[]},card=(o,mine)=>{const a=o.addr||{},cod=o.pay!=='upi'&&!o.paid,nav=a.lat!=null?`<a class="btn btn-secondary" style="text-decoration:none;display:flex;justify-content:center" href="https://www.google.com/maps/dir/?api=1&destination=${a.lat},${a.lng}&travelmode=two-wheeler" target="_blank" rel="noopener">🗺 रास्ता (Google Maps)</a>`:'';
-    return `<div class="panel"><div style="display:flex;justify-content:space-between"><b>${esc(o.id)}</b><b>${rs(o.total)}</b></div><div style="margin:6px 0">${esc(o.name||'')} · ${esc(o.mobile||'')}</div><div style="font-size:15px">📍 ${esc(a.t||'')}${a.km!=null?' · '+a.km+' km':''}</div>${cod?`<div class="notice" style="background:#FFF4E0;margin:8px 0">💵 नकद लेना है: <b>${rs(o.total)}</b></div>`:`<div style="color:#1f8f4e;margin:6px 0">${o.paid?'✓ भुगतान हो चुका':'UPI से भुगतान'}</div>`}
+    ${RTAB==='new'?`<input id="rn" placeholder="आपका नाम" style="${fld}">`:''}
+    <input id="rm" type="tel" inputmode="numeric" maxlength="10" placeholder="मोबाइल नंबर (10 अंक)" style="${fld}">
+    <input id="rp" type="password" inputmode="numeric" maxlength="6" placeholder="${RTAB==='new'?'अपना PIN बनाएँ (4-6 अंक)':'आपका PIN'}" style="${fld}">
+    <button type="button" class="btn btn-primary btn-lg" style="margin-top:12px" data-act="${RTAB==='new'?'rreg':'rlogin'}">${RTAB==='new'?'रजिस्टर करें':'लॉगिन'}</button>
+    <small style="display:block;margin-top:8px;color:var(--gray)">${RTAB==='new'?'रजिस्टर करने के बाद एडमिन की मंज़ूरी के बाद ही ऑर्डर मिलेंगे।':'नाम-मोबाइल पहली बार रजिस्टर करना होगा, फिर इसी मोबाइल और PIN से लॉगिन करें।'}</small></div><div id="rmsg">${m}</div></div>`;
+  const rf=RF||{ready:[],mine:[]},card=(o,mine)=>{const a=o.addr||{},cod=o.pay!=='upi'&&!o.paid,eid=esc(o.id),nav=a.lat!=null?`<a class="btn btn-secondary" style="text-decoration:none;display:flex;justify-content:center" href="https://www.google.com/maps/dir/?api=1&destination=${a.lat},${a.lng}&travelmode=two-wheeler" target="_blank" rel="noopener">🗺 रास्ता (Google Maps)</a>`:'';
+    return `<div class="panel"><div style="display:flex;justify-content:space-between"><b>${eid}</b><b>${rs(o.total)}</b></div><div style="margin:6px 0">${esc(o.name||'')} · ${esc(o.mobile||'')}</div><div style="font-size:15px">📍 ${esc(a.t||'')}${a.km!=null?' · '+a.km+' km':''}</div>${cod?`<div class="notice" style="background:#FFF4E0;margin:8px 0">💵 नकद लेना है: <b>${rs(o.total)}</b></div>`:`<div style="color:#1f8f4e;margin:6px 0">${o.paid?'✓ भुगतान हो चुका':'UPI से भुगतान'}</div>`}
       <div style="display:grid;gap:8px"><a class="btn btn-secondary" style="text-decoration:none;display:flex;justify-content:center" href="tel:${esc(o.mobile||'')}">📞 ग्राहक को कॉल करें</a>${nav}
-      ${mine?`<input id="otp_${esc(o.id)}" inputmode="numeric" maxlength="4" placeholder="ग्राहक से OTP लें (4 अंक)" style="width:100%;padding:13px;border:1px solid var(--gold);border-radius:10px;font-size:18px;text-align:center"><button class="btn btn-success btn-lg" data-act="rdeliver" data-id="${esc(o.id)}">✓ डिलीवर हो गया</button>`:`<button class="btn btn-primary btn-lg" data-act="rclaim" data-id="${esc(o.id)}">🛵 पिकअप किया – निकल रहा हूँ</button>`}</div></div>`};
-  return `${topbar('🛵 राइडर','#/')}<div class="wrap"><div class="panel" style="display:flex;justify-content:space-between;align-items:center"><div><b>नमस्ते, ${esc((RF&&RF.name)||RID.name||'')}</b><small style="display:block;color:var(--gray)">${RSH?'📡 आपकी लोकेशन ग्राहक को दिख रही है':'लोकेशन तभी भेजी जाएगी जब आप पिकअप करेंगे'}</small></div><button class="smallbtn" data-act="rout">बाहर</button></div>${m}
+      ${mine?`<input id="otp_${eid}" data-act="rotp" data-id="${eid}" value="${esc(ROTP[o.id]||'')}" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" maxlength="4" placeholder="ग्राहक से OTP लें (4 अंक)" style="width:100%;padding:13px;border:1px solid var(--gold);border-radius:10px;font-size:20px;text-align:center;letter-spacing:6px"><button type="button" id="dbtn_${eid}" class="btn btn-success btn-lg" data-act="rdeliver" data-id="${eid}" onmousedown="event.preventDefault()">✓ डिलीवर हो गया</button>`:`<button type="button" id="cbtn_${eid}" class="btn btn-primary btn-lg" data-act="rclaim" data-id="${eid}" onmousedown="event.preventDefault()">🛵 पिकअप किया – निकल रहा हूँ</button>`}
+      <div class="rerr" id="rerr_${eid}">${esc(RERR[o.id]||'')}</div></div></div>`};
+  return `${topbar('🛵 राइडर','#/')}<div class="wrap"><div class="panel" style="display:flex;justify-content:space-between;align-items:center"><div><b>नमस्ते, ${esc((RF&&RF.name)||RID.name||'')}</b><small style="display:block;color:var(--gray)">${RSH?'📡 आपकी लोकेशन ग्राहक को दिख रही है':'लोकेशन तभी भेजी जाएगी जब आप पिकअप करेंगे'}</small></div><button class="smallbtn" data-act="rout">बाहर</button></div><div id="rmsg">${m}</div>
     <h3 style="margin:14px 0 6px">मेरी चालू डिलीवरी (${rf.mine.length})</h3>${rf.mine.map(o=>card(o,true)).join('')||'<div class="empty"><p>अभी कोई डिलीवरी नहीं</p></div>'}
     <h3 style="margin:14px 0 6px">पिकअप के लिए तैयार (${rf.ready.length})</h3>${rf.ready.map(o=>card(o,false)).join('')||'<div class="empty"><p>अभी कोई ऑर्डर तैयार नहीं</p></div>'}<div class="spacer"></div></div>`}
-async function loadRiders(){if(!sb||!SESSION)return;const r=await sb.from('riders').select('phone,name,pin,active,lat,lng,loc_at,order_id').order('created');
+async function loadRiders(){if(!sb||!SESSION)return;const r=await sb.from('riders').select('phone,name,active,lat,lng,loc_at,order_id').order('created');
   if(!r.error&&JSON.stringify(r.data)!==JSON.stringify(RIDL)){RIDL=r.data;render()}}
 function ridersCard(){const pend=RIDL.filter(r=>!r.active).length;
   return `<div class="dcard"><h3>🛵 राइडर${pend?' · <span style="color:#e57373">'+pend+' मंज़ूरी बाकी</span>':''}</h3>
-   ${RIDL.map(r=>`<div class="mrow"><b style="flex:1;min-width:120px">${esc(r.name)}<small style="display:block;color:#999">${esc(r.phone)} · PIN ${esc(r.pin)}</small></b><span style="color:${r.active?'#1f8f4e':'#e57373'}">${r.active?'चालू':'मंज़ूरी बाकी'}</span><small style="color:#999">${r.loc_at?'📍 '+ago(r.loc_at):''}${r.order_id?' · '+esc(r.order_id):''}</small><button class="smallbtn" data-act="ridtoggle" data-id="${esc(r.phone)}">${r.active?'बंद करें':'मंज़ूर करें'}</button><button class="smallbtn" data-act="ridpin" data-id="${esc(r.phone)}">PIN</button><button class="smallbtn" data-act="riddel" data-id="${esc(r.phone)}">🗑</button></div>`).join('')||'<div style="color:#999;padding:6px 0">अभी कोई राइडर नहीं</div>'}
+   ${RIDL.map(r=>`<div class="mrow"><b style="flex:1;min-width:120px">${esc(r.name)}<small style="display:block;color:#999">${esc(r.phone)}</small></b><span style="color:${r.active?'#1f8f4e':'#e57373'}">${r.active?'चालू':'मंज़ूरी बाकी'}</span><small style="color:#999">${r.loc_at?'📍 '+ago(r.loc_at):''}${r.order_id?' · '+esc(r.order_id):''}</small><button class="smallbtn" data-act="ridtoggle" data-id="${esc(r.phone)}">${r.active?'बंद करें':'मंज़ूर करें'}</button><button class="smallbtn" data-act="ridpin" data-id="${esc(r.phone)}">PIN</button><button class="smallbtn" data-act="riddel" data-id="${esc(r.phone)}">🗑</button></div>`).join('')||'<div style="color:#999;padding:6px 0">अभी कोई राइडर नहीं</div>'}
    <div class="mrow"><label>नाम<input class="fld" id="rdn"></label><label>मोबाइल<input class="fld" id="rdm" inputmode="numeric" maxlength="10"></label><label>PIN (4-6 अंक)<input class="fld" id="rdp" inputmode="numeric" maxlength="6"></label><button class="btn btn-primary" data-act="ridadd">राइडर जोड़ें</button></div>
    <small style="color:#aaa;display:block;margin-top:6px">राइडर खुद भी <b>/#/rider</b> पेज पर नाम-मोबाइल-PIN डालकर रजिस्टर कर सकता है; आप यहाँ "मंज़ूर करें" दबाएँगे तभी वह चालू होगा।</small></div>`}
 function gBtn(cls,style){const u=gUrl();return u?`<a class="${cls}" style="${style||''}" href="${esc(u)}" target="_blank" rel="noopener noreferrer">⭐ ${lang==='hi'?'Google पर रिव्यू दें':'Review us on Google'}</a>`:''}
@@ -1130,7 +1209,10 @@ function saveMenu(m){save('rd_menu',m);applyCustom()}
 function priceOf(it,pt){const o=menuOv()[it.id];return(o&&o[pt]!=null&&!isNaN(o[pt]))?o[pt]:it[pt]}
 function isOffM(it){const o=menuOv()[it.id];return!!(o&&o.off)}
 function isOff(it){return isOffM(it)||catClosed(it.cat)}
-const rnd=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
+const rnd=()=>{try{const a=new Uint8Array(12);crypto.getRandomValues(a);return Array.from(a,x=>x.toString(16).padStart(2,'0')).join('')}catch(e){return Math.random().toString(36).slice(2,12)+Math.random().toString(36).slice(2,12)}};
+const otp4=()=>{try{const a=new Uint32Array(1);crypto.getRandomValues(a);return String(1000+a[0]%9000)}catch(e){return String(1000+Math.floor(Math.random()*9000))}};
+const safe=pr=>Promise.resolve(pr).then(r=>r,e=>({data:null,error:{message:String((e&&e.message)||e||'network error')}}));
+const CANC={};
 
 /* ---------------- मदद के फंक्शन ---------------- */
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1382,7 +1464,25 @@ function pageCart(){
    ${delPanel()}<div class="notice" style="background:#fff"><b>${lang==='hi'?'भुगतान कैसे करेंगे?':'How will you pay?'}</b><div class="seg" style="margin-top:8px"><button class="${payMode==='cash'?'on':''}" data-act="paym" data-m="cash">💵 ${lang==='hi'?'कैश':'Cash'}</button><button class="${payMode==='upi'?'on':''}" data-act="paym" data-m="upi">📱 ${lang==='hi'?'ऑनलाइन (UPI)':'Online (UPI)'}</button></div><small style="display:block;margin-top:8px;color:var(--gray)">${payMode==='upi'?(lang==='hi'?'ऑर्डर के बाद UPI से भुगतान का बटन खुलेगा।':'A UPI pay button opens after you order.'):payMode==='cash'?(isDel()?(lang==='hi'?'डिलीवरी पर राइडर को कैश दें (Cash on Delivery)।':'Pay cash to the rider on delivery.'):(lang==='hi'?'भुगतान काउंटर पर कैश से होगा।':'Pay cash at the counter.')):'<b class="payhint">'+(lang==='hi'?'👆 पहले कैश या ऑनलाइन चुनें, फिर ऑर्डर भेजें':'👆 Choose Cash or Online first')+'</b>'}</small></div>
    <div class="stack"><button class="btn btn-primary btn-lg" data-act="place">${t('place')} · ${rs(tt.total)}</button><button class="btn btn-secondary btn-md" data-act="go" data-to="#/menu">+ ${t('menu')}</button></div><div class="spacer"></div></div>`;
 }
-async function placeOrder(){
+let PLACING=false;
+async function submitOrder(o){
+  for(let i=0;i<3;i++){
+    const r=await safe(sb.from('orders').insert({id:o.id,token:o.token,data:o,created:o.created}));
+    if(!r.error){SNAP[o.id]=JSON.stringify(o);ORD=[...getOrders(),o];return true}
+    const m=String(r.error.message||'')+' '+String(r.error.code||'');
+    if(/credit/i.test(m)){toast(lang==='hi'?'⚠ वॉलेट क्रेडिट बदल गया है – पेज रीफ़्रेश करके दोबारा कोशिश करें':'⚠ Wallet credit changed – refresh and try again');return false}
+    if(r.error.code==='23505'||/duplicate key/i.test(m)){
+      const c=await safe(sb.rpc('my_orders',{p:[{id:o.id,token:o.token}]}));
+      if(!c.error&&Array.isArray(c.data)&&c.data.length){SNAP[o.id]=JSON.stringify(o);ORD=[...getOrders(),o];return true}
+      o.id=CFG.prefix+(await nextNo());continue}
+    if(/row-level security|violates|permission denied/i.test(m)){toast(lang==='hi'?'⚠ ऑर्डर स्वीकार नहीं हुआ – पेज रीफ़्रेश करके दोबारा कोशिश करें':'⚠ Order was not accepted – refresh and try again');console.error(r.error);return false}
+    await new Promise(res=>setTimeout(res,700*(i+1)))}
+  toast(lang==='hi'?'⚠ इंटरनेट की दिक्कत – ऑर्डर नहीं गया। आपका कार्ट सुरक्षित है, "ऑर्डर करें" दोबारा दबाएँ':'⚠ Network problem – order not sent. Your cart is safe, tap Place Order again');return false}
+async function placeOrder(){if(PLACING)return;PLACING=true;
+  const pb=document.querySelector('[data-act="place"]'),old=pb?pb.textContent:'',ld=lang==='hi'?'⏳ ऑर्डर भेज रहे हैं…':'⏳ Sending…';if(pb){pb.disabled=true;pb.textContent=ld}
+  try{await placeOrder0()}catch(e){console.error(e);toast(lang==='hi'?'⚠ ऑर्डर नहीं जा पाया – इंटरनेट जाँचकर दोबारा दबाएँ (आपका कार्ट सुरक्षित है)':'⚠ Could not place the order – check your internet and try again')}
+  finally{PLACING=false;const b2=document.querySelector('[data-act="place"]');if(b2){b2.disabled=false;if(b2.textContent===ld)b2.textContent=old}}}
+async function placeOrder0(){
   if(!cart.length)return;
   if(!payMode){toast(lang==='hi'?'पहले भुगतान का तरीका चुनें – कैश या ऑनलाइन':'Choose a payment method – Cash or Online');const pb0=document.querySelector('[data-act="place"]');if(pb0)pb0.disabled=false;const hn=document.querySelector('.payhint');if(hn&&hn.scrollIntoView)hn.scrollIntoView({block:'center'});return}
   const mob=custMob.replace(/\D/g,'').slice(-10);
@@ -1392,7 +1492,7 @@ async function placeOrder(){
   if(gone.length){cart=cart.filter(c=>!isOff(itemOf(c.id)));save('rd_cart',cart);toast(t('itemgone'));render();return}
   if(isDel()){const tt0=lineTotals(),okLoc=DL&&DL.lat!=null&&Date.now()-(DL.t||0)<30*60000,km=okLoc?distKm(DL.lat,DL.lng):null;
     const rej=m=>{toast(m);const pb=document.querySelector('[data-act="place"]');if(pb)pb.disabled=false};
-    if(String(addrText).trim().length<8){const e1=document.getElementById('addr');if(e1&&e1.scrollIntoView)e1.scrollIntoView({block:'center'});return rej(lang==='hi'?'डिलीवरी का पूरा पता लिखें':'Please enter your full address')}
+    if(fullAddr().length<8){const e1=document.getElementById('addr');if(e1&&e1.scrollIntoView)e1.scrollIntoView({block:'center'});return rej(lang==='hi'?'डिलीवरी का पूरा पता लिखें':'Please enter your full address')}
     if(km!=null&&km>CFG.delKm)return rej(lang==='hi'?'आप हमारे डिलीवरी क्षेत्र से बाहर हैं':'You are outside our delivery area');
     if(CFG.delMin>0&&(tt0.sub-tt0.disc)<CFG.delMin)return rej((lang==='hi'?'डिलीवरी के लिए न्यूनतम ऑर्डर ₹':'Minimum order for delivery ₹')+CFG.delMin);
     if(!okLoc&&!confirm(lang==='hi'?'लोकेशन नहीं ली गई – राइडर को आपका घर ढूँढना मुश्किल होगा। फिर भी ऑर्डर भेजें?':'Location not captured – the rider may struggle to find you. Place the order anyway?')){const pb=document.querySelector('[data-act="place"]');if(pb)pb.disabled=false;return}}
@@ -1402,9 +1502,9 @@ async function placeOrder(){
   const no=await nextNo();
   const o={id:CFG.prefix+no,token:rnd(),table:(isDel()?-1:Math.max(0,TABLE)),name:custName.trim(),mobile:mob,items,note:noteText.trim(),sub,tax,disc,creditUsed:tl0.credit||0,coupon:tl0.coupon||null,refCode:rc.ref_code||null,rewardCode:rwd?rwd.code:null,total:tl0.total,status:'NEW',pay:payMode,created:Date.now(),updated:Date.now(),paid:false};
   if(isDel()){const okL=DL&&DL.lat!=null&&Date.now()-(DL.t||0)<30*60000,kmv=okL?distKm(DL.lat,DL.lng):null;
-    Object.assign(o,{mode:'delivery',dstat:'WAIT',otp:String(1000+Math.floor(Math.random()*9000)),dfee:tl0.dfee||0,addr:{t:String(addrText).trim(),lat:okL?DL.lat:null,lng:okL?DL.lng:null,acc:okL?Math.round(DL.acc||0):null,km:kmv!=null?+kmv.toFixed(1):null}})}
+    Object.assign(o,{mode:'delivery',dstat:'WAIT',otp:otp4(),dfee:tl0.dfee||0,addr:{t:fullAddr(),lm:String(landText||'').trim(),near:String(nearText||'').trim(),lat:okL?DL.lat:null,lng:okL?DL.lng:null,acc:okL?Math.round(DL.acc||0):null,km:kmv!=null?+kmv.toFixed(1):null}})}
+  if(sb){if(!(await submitOrder(o)))return}else{const all=getOrders();all.push(o);setOrders(all)}
   if(payMode==='upi')upiPop=true;payMode=null;
-  const all=getOrders();all.push(o);setOrders(all);
   const my=load('rd_my',[]);my.push({id:o.id,token:o.token,d:Date.now()});save('rd_my',my);save('rd_ref','');CPN='';save('rd_cpn','');if(sb)loadCard();
   cart=[];save('rd_cart',cart);noteText='';
   location.hash='#/success/'+o.id;
@@ -1684,6 +1784,7 @@ function render(){
   if(r==='admin'&&isStaff()&&p[1]==='staff'&&Date.now()-STAT>8000){STAT=Date.now();loadStaffList();loadRiders()}
   drawQRs(document.querySelector('.billview'));
   {const hh2=location.hash.split('/');if(hh2[0]==='#/track'){const to=getOrder(decodeURIComponent(hh2[1]||''));if(to&&to.mode==='delivery'&&to.dstat==='OUT'&&document.getElementById('dmap')){initTrackMap(to);if(RLOC&&RLOC.lat!=null){moveRider([RLOC.lat,RLOC.lng]);updateInfo(to)}}}}
+  if(location.hash.startsWith('#/cart')&&isDel()&&!DL&&!window.__autoLoc&&navigator.permissions&&navigator.permissions.query){window.__autoLoc=true;navigator.permissions.query({name:'geolocation'}).then(pm=>{if(pm.state==='granted')getLoc()}).catch(()=>{})}
   lastSig=sigOf();
 }
 try{const _rf=new URLSearchParams(location.search).get('ref');if(_rf&&/^[A-Za-z0-9]{4,12}$/.test(_rf))save('rd_ref',_rf.toUpperCase())}catch(e){}
@@ -1850,7 +1951,16 @@ document.addEventListener('click',e=>{
       if(confirm('कैटेगरी हटाएँ?')){const m=menuOv();m.__ccats=(m.__ccats||[]).filter(x=>x.id!==id);if(m.__cats)delete m.__cats[id];saveMenu(m);render()}break}
   }
 });
-document.addEventListener('input',e=>{if(e.target.id==='addr'){addrText=e.target.value;save('rd_addr',addrText)}});
+document.addEventListener('input',e=>{const x=e.target,i0=x.id;
+  if(i0==='addr'){addrText=x.value;save('rd_addr',addrText)}
+  else if(i0==='land'){landText=x.value;save('rd_land',landText)}
+  else if(i0==='near'){nearText=x.value;save('rd_near',nearText);const c=document.getElementById('nearch');if(c)c.innerHTML=deemoji(nearChips())}
+  else if(x.dataset&&x.dataset.act==='rotp'){const v=ND(x.value).replace(/\D/g,'').slice(0,4);if(v!==x.value)x.value=v;ROTP[x.dataset.id]=v;if(RERR[x.dataset.id])setCardMsg(x.dataset.id,'')}});
+const ND=v=>String(v==null?'':v).replace(/[\u0966-\u096F\u0660-\u0669\u06F0-\u06F9]/g,c=>{const k=c.charCodeAt(0);return String(k>=0x0966?k-0x0966:k>=0x06F0?k-0x06F0:k-0x0660)});
+document.addEventListener('input',e=>{const x=e.target;if(!x||x.tagName!=='INPUT')return;
+  const im=(x.getAttribute&&x.getAttribute('inputmode'))||x.inputMode||'',pt=(x.getAttribute&&x.getAttribute('pattern'))||'';
+  if(im==='numeric'||im==='tel'||x.type==='tel'||pt==='[0-9]*'){const v=ND(x.value);if(v!==x.value){const ps=x.selectionStart;x.value=v;try{x.setSelectionRange(ps,ps)}catch(er){}}}},true);
+document.addEventListener('keydown',e=>{const t0=e.target;if(e.key==='Enter'&&t0&&t0.dataset&&t0.dataset.act==='rotp'){e.preventDefault();doDeliver(t0.dataset.id)}});
 document.addEventListener('input',e=>{if(e.target.id==='sq'){SQ=e.target.value;const el=document.getElementById('secs');if(el)el.innerHTML=deemoji(menuSecs())}});
 document.addEventListener('change',e=>{if(e.target.id==='tsel'){TABLE=Number(e.target.value)||0;try{sessionStorage.setItem('rd_table',String(TABLE));sessionStorage.setItem('rd_mode_set','1')}catch(x){}render()}});
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEFI=e;if(location.hash===''||location.hash==='#/')render()});
@@ -1871,12 +1981,12 @@ document.addEventListener('click',e=>{
     if(ph.length!==10||!/^[0-9]{4,6}$/.test(pin)){RMSG='10 अंक का मोबाइल और 4-6 अंक का PIN डालें';render();return}
     if(!sb){RMSG='Supabase चालू नहीं है';render();return}
     if(a==='rreg'){const nmv=g('rn');if(nmv.length<2){RMSG='अपना नाम लिखें';render();return}
-      sb.rpc('rider_register',{p_phone:ph,p_name:nmv,p_pin:pin}).then(r=>{RMSG=r.error?r.error.message:({pending:'✓ रजिस्टर हो गया – एडमिन की मंज़ूरी का इंतज़ार करें, फिर लॉगिन करें',exists:'यह नंबर पहले से रजिस्टर है – लॉगिन करें',taken:'यह नंबर किसी और PIN से रजिस्टर है – एडमिन से कहें',bad:'जानकारी सही नहीं'})[r.data]||'';if(r.data==='pending'||r.data==='exists')RTAB='login';render()})}
-    else sb.rpc('rider_login',{p_phone:ph,p_pin:pin}).then(r=>{if(r.error){RMSG=r.error.message}else if(!r.data){RMSG='मोबाइल या PIN ग़लत है'}else if(!r.data.active){RMSG='आपका अकाउंट अभी मंज़ूर नहीं हुआ – एडमिन से कहें'}else{RID={phone:ph,pin,name:r.data.name};save('rd_rider',RID);RMSG='';RLAST='';ridPull()}render()})}
+      sb.rpc('rider_register',{p_phone:ph,p_name:nmv,p_pin:pin}).then(r=>{RMSG=r.error?rErr(r.error):({pending:'✓ रजिस्टर हो गया – एडमिन की मंज़ूरी का इंतज़ार करें, फिर लॉगिन करें',exists:'यह नंबर पहले से रजिस्टर है – लॉगिन करें',taken:'यह नंबर किसी और PIN से रजिस्टर है – एडमिन से कहें',bad:'जानकारी सही नहीं'})[r.data]||'';if(r.data==='pending'||r.data==='exists')RTAB='login';render()})}
+    else sb.rpc('rider_login',{p_phone:ph,p_pin:pin}).then(r=>{if(r.error){RMSG=rErr(r.error)}else if(!r.data){RMSG='मोबाइल या PIN ग़लत है'}else if(!r.data.active){RMSG='आपका अकाउंट अभी मंज़ूर नहीं हुआ – एडमिन से कहें'}else{RID={phone:ph,pin,name:r.data.name};save('rd_rider',RID);RMSG='';RLAST='';ridPull()}render()})}
   else if(a==='rout'){stopShare();RID=null;RF=null;RLAST='';try{localStorage.removeItem('rd_rider')}catch(x){}render()}
-  else if(a==='rclaim'){rpcR('rider_claim',{p_id:id}).then(r=>{if(r.error){toast('⚠ '+r.error.message);return}if(r.data===true){toast('✓ निकल पड़िए – ग्राहक को आपकी लोकेशन दिख रही है');startShare()}else toast('यह ऑर्डर अब उपलब्ध नहीं');RLAST='';ridPull()})}
-  else if(a==='rdeliver'){const v=((document.getElementById('otp_'+id)||{}).value||'').trim();if(!/^[0-9]{4}$/.test(v)){toast('ग्राहक से 4 अंक का OTP लें');return}
-    rpcR('rider_deliver',{p_id:id,p_otp:v}).then(r=>{if(r.error){toast('⚠ '+r.error.message);return}const x=r.data;if(x==='ok'){toast('✓ डिलीवरी पूरी – धन्यवाद!');RLAST='';ridPull()}else if(x==='otp')toast('OTP ग़लत है – ग्राहक से दोबारा पूछें');else toast('यह ऑर्डर आपका नहीं है')})}
+  else if(a==='rclaim'){doClaim(id)}
+  else if(a==='rdeliver'){doDeliver(id)}
+  else if(a==='pickn'){const x=NEARCH[Number(b.dataset.i)];if(x){nearText=(nearText===x.n)?'':x.n;save('rd_near',nearText);const el=document.getElementById('near');if(el)el.value=nearText;updGeoUI()}}
   else if(a==='ridadd'){const g=x=>((document.getElementById(x)||{}).value||'').trim(),ph=g('rdm').replace(/\D/g,'').slice(-10),pin=g('rdp'),nmv=g('rdn');
     if(nmv.length<2||ph.length!==10||!/^[0-9]{4,6}$/.test(pin)){toast('नाम, 10 अंक का मोबाइल और 4-6 अंक का PIN डालें');return}
     sb.from('riders').upsert({phone:ph,name:nmv,pin,active:true}).then(r=>{if(r.error){toast('⚠ '+r.error.message);return}toast('✓ राइडर जुड़ गया');RIDL=[];loadRiders()})}
@@ -1886,7 +1996,8 @@ document.addEventListener('click',e=>{
   else if(a==='copyurl'){copyTxt(b.dataset.u).then(ok=>toast(ok?'✓ कॉपी हो गया':'कॉपी नहीं हुआ'))}
   else if(a==='ccancel'){const o=getOrder(id);if(!o||!confirm(lang==='hi'?'ऑर्डर रद्द करें?':'Cancel this order?'))return;
     if(!sb){setStatus(id,'CANCELLED');render();return}
-    sb.rpc('cancel_my_order',{p_id:id,p_token:myToken(id)||o.token||''}).then(r=>{
+    if(CANC[id])return;CANC[id]=1;
+    safe(sb.rpc('cancel_my_order',{p_id:id,p_token:myToken(id)||o.token||''})).then(r=>{CANC[id]=0;
       if(r.error){toast('⚠ '+r.error.message);return}
       if(r.data===true){o.status='CANCELLED';toast(lang==='hi'?'✓ ऑर्डर रद्द हो गया':'✓ Order cancelled');render()}
       else toast(lang==='hi'?'अब रद्द नहीं हो सकता – रसोई ने ऑर्डर ले लिया है':'Too late – the kitchen already accepted it')})}
@@ -1913,6 +2024,7 @@ document.addEventListener('touchend',()=>{unlockAudio()},{once:true,passive:true
 setInterval(()=>{if(WPH&&(location.hash||'').startsWith('#/waiter'))wpull()},3000);
 if(sb)sb.auth.onAuthStateChange((ev,se)=>{if(ev==='SIGNED_OUT'){SESSION=null;ROLE=null}else if(se)SESSION=se;if(ev==='PASSWORD_RECOVERY'){RECOVERY=true;location.hash='#/admin/dash'}render()});
 if(sb)sb.auth.getSession().then(async r=>{SESSION=r.data.session;await loadRole();return pull()}).then(render);
+window.addEventListener('unhandledrejection',e=>{try{console.warn(e.reason)}catch(x){}try{e.preventDefault()}catch(x){}});
 /* Welcome sound: plays the moment the welcome screen opens (3 sec).
    Browsers only allow audio after a real tap/click/key, so we (1) try automatically on load/focus/open,
    and (2) keep listening for the first REAL tap (not scroll/touchstart) and play right then if it was blocked. */
