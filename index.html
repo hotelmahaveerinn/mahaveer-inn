@@ -304,7 +304,7 @@ a.upibtn{display:block;text-align:center;text-decoration:none}
 
 .modecard{background:linear-gradient(135deg,#fff7e6,#fff);border:1px solid var(--gold);border-radius:16px;padding:14px;margin:8px 0}
 .modecard .mrow2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
-.bikesvg{width:120px;height:64px;overflow:visible;display:block}
+.bikesvg{width:120px;height:68px;overflow:visible;display:block}
 .wheel{transform-box:fill-box;transform-origin:center;animation:wspin .55s linear infinite}
 .parked .wheel{animation:none}
 @keyframes wspin{to{transform:rotate(360deg)}}
@@ -331,12 +331,12 @@ a.upibtn{display:block;text-align:center;text-decoration:none}
 .rwait{background:#fff7e6;border-radius:12px;padding:10px;margin:10px 0;text-align:center;color:#8a5a00}
 .otpbox{background:#111;color:#fff;border-radius:14px;padding:12px;margin:10px 0;text-align:center;font-size:14px}
 .otpbox b{display:block;font-size:34px;letter-spacing:10px;color:#ffd60a;margin-top:4px}
-.dmap{height:280px;border-radius:14px;overflow:hidden;margin:10px 0 6px;border:1px solid var(--line);z-index:0}
+.dmap{height:280px;border-radius:14px;overflow:hidden;margin:10px 0 6px;border:1px solid var(--line);z-index:0;background:#e6edf2;position:relative}
 .dinfo{font-weight:600;font-size:15px;text-align:center;margin-bottom:8px}
 .nomap{display:grid;place-items:center;height:100%;color:var(--gray);background:#f3f3f3}
 .daddr{color:var(--gray);font-size:14px;margin-top:6px}
 .mkr{background:none;border:0}.mkhome{font-size:30px;text-align:center;line-height:36px}
-.mkr .bikesvg{width:84px;height:45px;filter:drop-shadow(0 3px 3px rgba(0,0,0,.35))}
+.mkr .bikesvg{width:96px;height:54px;filter:drop-shadow(0 3px 3px rgba(0,0,0,.35))}.rmk{position:relative;width:96px;height:84px}.rmk .bikesvg{position:absolute;left:0;bottom:0;transition:transform .25s}.rmk.west .bikesvg{transform:scaleX(-1)}.rpin{position:absolute;left:34px;top:0;width:28px;height:28px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}.rpulse{position:absolute;left:20px;bottom:-4px;width:56px;height:16px;border-radius:50%;background:radial-gradient(rgba(19,181,214,.6),rgba(19,181,214,0) 70%);animation:rp 1.6s ease-out infinite}@keyframes rp{0%{transform:scale(.6);opacity:1}100%{transform:scale(1.5);opacity:0}}
 
 button,.btn,.smallbtn,a.btn{touch-action:manipulation}
 .rerr{min-height:20px;color:#B42318;font-weight:600;text-align:center;font-size:14px}.rerr.good{color:#1f8f4e}
@@ -889,7 +889,8 @@ const hav=(a,b,c,d)=>{const r=x=>x*Math.PI/180,dl=r(c-a),dn=r(d-b),x=Math.sin(dl
 const distKm=(lat,lng)=>(CFG.delLat&&CFG.delLng)?hav(CFG.delLat,CFG.delLng,lat,lng):null;
 const canAdv=o=>o.status!=='SERVED'&&!(o.mode==='delivery'&&o.status==='READY');
 let DL=load('rd_dl',null),addrText=load('rd_addr',''),DLBUSY=false,TM=null,RLOC=null,RID=load('rd_rider',null),RF=null,RMSG='',RSH=null,RLAST='',RTAB='login',RIDL=[];
-const BIKE=`<svg class="bikesvg" viewBox="0 0 120 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g class="wheel"><circle cx="26" cy="48" r="11" fill="#fff" stroke="#1b1b1b" stroke-width="4"/><circle cx="26" cy="48" r="3" fill="#1b1b1b"/><path d="M26 38v20M16 48h20M19 41l14 14M33 41L19 55" stroke="#1b1b1b" stroke-width="1.5"/></g><g class="wheel"><circle cx="94" cy="48" r="11" fill="#fff" stroke="#1b1b1b" stroke-width="4"/><circle cx="94" cy="48" r="3" fill="#1b1b1b"/><path d="M94 38v20M84 48h20M87 41l14 14M101 41L87 55" stroke="#1b1b1b" stroke-width="1.5"/></g><path d="M26 48l14-20h22l12 8 20 12" fill="none" stroke="#2a2a2a" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M44 28c6-9 20-10 28-2l4 8H50z" fill="#c1121f"/><rect x="36" y="22" width="18" height="6" rx="3" fill="#111"/><path d="M72 28l8-12h8" stroke="#2a2a2a" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="90" cy="34" r="4" fill="#ffd60a"/><path d="M46 21l-4 12h14l8-9z" fill="#2563eb"/><circle cx="47" cy="12" r="7" fill="#e0a96d"/><path d="M40 12a7 7 0 0 1 14 0z" fill="#d62828"/><g><rect x="4" y="18" width="26" height="22" rx="3" fill="#f59e0b" stroke="#92400e" stroke-width="2.5"/><path d="M17 18v22M4 28h26" stroke="#92400e" stroke-width="2.5"/></g></svg>`;
+const BIKE=`<svg class="bikesvg" viewBox="0 0 160 90" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g class="wheel"><circle cx="34" cy="66" r="14" fill="#e9ecef" stroke="#1b1b1b" stroke-width="5"/><circle cx="34" cy="66" r="9" fill="none" stroke="#b9bec4" stroke-width="1.5"/><path d="M34 55v22M23 66h22M26 58l16 16M42 58l-16 16" stroke="#9aa0a6" stroke-width="1.3"/><circle cx="34" cy="66" r="3.2" fill="#3a3d42"/></g><g class="wheel"><circle cx="126" cy="66" r="14" fill="#e9ecef" stroke="#1b1b1b" stroke-width="5"/><circle cx="126" cy="66" r="9" fill="none" stroke="#b9bec4" stroke-width="1.5"/><path d="M126 55v22M115 66h22M118 58l16 16M134 58l-16 16" stroke="#9aa0a6" stroke-width="1.3"/><circle cx="126" cy="66" r="3.2" fill="#3a3d42"/></g><path d="M34 66L74 62" stroke="#2b2d31" stroke-width="4" stroke-linecap="round"/><path d="M96 66L106 68L106 73L62 73L50 69L62 66Z" fill="#b9bec4" stroke="#7d838a" stroke-width="1"/><rect x="72" y="52" width="30" height="17" rx="3" fill="#8b9097" stroke="#5d6269" stroke-width="1.2"/><path d="M77 56h20M77 60h20M77 64h20" stroke="#5d6269" stroke-width="1.2"/><path d="M118 42L126 66" stroke="#4a4d52" stroke-width="4.5" stroke-linecap="round"/><path d="M30 46L60 43L56 54L32 54Z" fill="#c8102e"/><rect x="16" y="26" width="32" height="18" rx="4" fill="#b30f28" stroke="#6f0a19" stroke-width="1.2"/><rect x="19" y="30" width="26" height="5" rx="2" fill="#ff5a6e"/><rect x="19" y="37" width="26" height="2.5" rx="1" fill="#f3f3f3"/><path d="M56 44L76 41L79 48L58 52Z" fill="#26282c"/><path d="M72 40Q88 33 106 41L106 53L76 55Z" fill="#d11a35"/><path d="M78 41Q90 37 101 42" fill="none" stroke="#ff8a98" stroke-width="2" stroke-linecap="round"/><path d="M104 41L124 38L136 48L128 58L106 58Z" fill="#c8102e" stroke="#8d0b20" stroke-width="1"/><path d="M112 36L126 36L120 42Z" fill="#bfe8f7" stroke="#7bbcd3" stroke-width="1"/><circle cx="132" cy="47" r="3.4" fill="#ffe27a" stroke="#c9a400" stroke-width="1"/><path d="M82 47L97 60L98 71" fill="none" stroke="#6f6a47" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M88 52L95 59" stroke="#f2c500" stroke-width="3" stroke-linecap="round"/><rect x="93" y="68" width="14" height="6" rx="3" fill="#1d1f22"/><path d="M80 46L84 30L100 31L108 36L98 48Z" fill="#6c7078" stroke="#4d5157" stroke-width="1"/><path d="M98 34L116 40" stroke="#6c7078" stroke-width="7" stroke-linecap="round"/><circle cx="118" cy="41" r="4.2" fill="#1d1f22"/><path d="M82 36L90 34" stroke="#3a3d42" stroke-width="5" stroke-linecap="round"/><circle cx="97" cy="22" r="11.5" fill="#14161a"/><path d="M101 15Q111 18 109 27L100 27Z" fill="#cfe3ee" stroke="#7d8d96" stroke-width="1"/><path d="M90 29Q97 34 104 29" fill="none" stroke="#b7e3c8" stroke-width="4" stroke-linecap="round"/></svg>`;
+const RMK=`<div class="rmk"><span class="rpulse"></span><svg class="rpin" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="17" fill="#13b5d6"/><path d="M18 8c-4.4 0-7.5 3.2-7.5 7.2 0 5.3 7.5 12.3 7.5 12.3s7.5-7 7.5-12.3C25.5 11.2 22.4 8 18 8z" fill="none" stroke="#fff" stroke-width="2"/><circle cx="18" cy="15.5" r="2.8" fill="none" stroke="#fff" stroke-width="2"/></svg>${BIKE}</div>`;
 const gUrl=()=>/^https:\/\//i.test(CFG.gurl||'')?CFG.gurl:'';
 function installBtn(){const hi=lang==='hi';
   if(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)return'';
@@ -997,19 +998,21 @@ function initTrackMap(o){const el=document.getElementById('dmap');if(!el)return;
   if(!window.L){el.innerHTML='<div class="nomap">'+(lang==='hi'?'नक़्शा लोड नहीं हुआ – नीचे दूरी देखें':'Map unavailable')+'</div>';return}
   const home=homeOf(o),has=!!(RLOC&&RLOC.lat!=null),start=has?[RLOC.lat,RLOC.lng]:(home||[CFG.delLat||26.85,CFG.delLng||80.95]);
   try{const map=L.map(el,{zoomControl:false,attributionControl:true}).setView(start,15);
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+    const tl=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);let tok=0;tl.on('tileload',()=>{tok++});
+    setTimeout(()=>{if(!tok&&el.isConnected&&TM&&TM.el===el){const n=document.createElement('div');n.className='nomap';n.style.cssText='position:absolute;inset:0;z-index:500;background:rgba(243,243,243,.92);text-align:center;padding:12px';n.textContent=lang==='hi'?'नक़्शे की तस्वीरें लोड नहीं हो रहीं – नीचे Google Maps लिंक से राइडर देखें':'Map tiles are not loading – use the Google Maps link below';el.appendChild(n)}},9000);
     let rider=null,line=null;
     if(home)L.marker(home,{icon:mkI('<div class="mkhome">🏠</div>',40,40,20,36)}).addTo(map);
     if(CFG.delLat&&CFG.delLng)L.marker([CFG.delLat,CFG.delLng],{icon:mkI('<div class="mkhome">🍽</div>',40,40,20,36)}).addTo(map);
-    if(has){rider=L.marker(start,{icon:mkI(BIKE,84,45,42,38),zIndexOffset:1000}).addTo(map);if(home)line=L.polyline([start,home],{color:'#c1121f',weight:4,dashArray:'8 8',opacity:.8}).addTo(map)}
+    if(has){rider=L.marker(start,{icon:mkI(RMK,96,84,48,76),zIndexOffset:1000}).addTo(map);if(home)line=L.polyline([start,home],{color:'#c1121f',weight:4,dashArray:'8 8',opacity:.8}).addTo(map)}
     TM={el,map,rider,line,pos:has?start:null,home,anim:0};
     setTimeout(()=>{try{map.invalidateSize()}catch(e){}},250);
     if(home&&has)map.fitBounds([start,home],{padding:[40,40],maxZoom:17});
     else if(home&&CFG.delLat&&CFG.delLng)map.fitBounds([[CFG.delLat,CFG.delLng],home],{padding:[40,40],maxZoom:16})}catch(e){console.error(e)}}
 function moveRider(to){if(!TM||!TM.map)return;
-  if(!TM.rider){try{TM.rider=L.marker(to,{icon:mkI(BIKE,84,45,42,38),zIndexOffset:1000}).addTo(TM.map);TM.pos=to;
+  if(!TM.rider){try{TM.rider=L.marker(to,{icon:mkI(RMK,96,84,48,76),zIndexOffset:1000}).addTo(TM.map);TM.pos=to;
     if(TM.home){TM.line=L.polyline([to,TM.home],{color:'#c1121f',weight:4,dashArray:'8 8',opacity:.8}).addTo(TM.map);TM.map.fitBounds([to,TM.home],{padding:[40,40],maxZoom:17})}else TM.map.setView(to,16)}catch(e){console.error(e)}return}
   const from=TM.pos||to,t0=performance.now(),D=1500;cancelAnimationFrame(TM.anim);
+  try{const dl=to[1]-from[1];if(Math.abs(dl)>2e-5){const e=TM.rider.getElement&&TM.rider.getElement(),r=e&&e.querySelector('.rmk');if(r)r.classList.toggle('west',dl<0)}}catch(e){}
   const step=now=>{const k=Math.min(1,(now-t0)/D),la=from[0]+(to[0]-from[0])*k,ln=from[1]+(to[1]-from[1])*k;TM.rider.setLatLng([la,ln]);TM.pos=[la,ln];if(TM.line&&TM.home)TM.line.setLatLngs([[la,ln],TM.home]);if(k<1)TM.anim=requestAnimationFrame(step)};
   TM.anim=requestAnimationFrame(step)}
 function updateInfo(o){const el=document.getElementById('dinfo');if(!el||!RLOC||RLOC.lat==null)return;const hi=lang==='hi',hm=homeOf(o);
