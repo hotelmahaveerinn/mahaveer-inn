@@ -336,7 +336,7 @@ a.upibtn{display:block;text-align:center;text-decoration:none}
 .nomap{display:grid;place-items:center;height:100%;color:var(--gray);background:#f3f3f3}
 .daddr{color:var(--gray);font-size:14px;margin-top:6px}
 .mkr{background:none;border:0}.mkhome{font-size:30px;text-align:center;line-height:36px}
-.mkr .bikesvg{width:96px;height:54px;filter:drop-shadow(0 3px 3px rgba(0,0,0,.35))}.rmk{position:relative;width:96px;height:84px}.rmk .bikesvg{position:absolute;left:0;bottom:0;transition:transform .25s}.rmk.west .bikesvg{transform:scaleX(-1)}.rpin{position:absolute;left:34px;top:0;width:28px;height:28px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}.rpulse{position:absolute;left:20px;bottom:-4px;width:56px;height:16px;border-radius:50%;background:radial-gradient(rgba(19,181,214,.6),rgba(19,181,214,0) 70%);animation:rp 1.6s ease-out infinite}@keyframes rp{0%{transform:scale(.6);opacity:1}100%{transform:scale(1.5);opacity:0}}
+.mkr .bikesvg{width:96px;height:54px;filter:drop-shadow(0 3px 3px rgba(0,0,0,.35))}.rmk{position:relative;width:48px;height:64px}.rico{width:48px;height:64px;transition:transform .6s ease;will-change:transform}.rico svg{width:100%;height:100%;display:block;filter:drop-shadow(0 3px 4px rgba(0,0,0,.4))}.rpulse{position:absolute;left:-4px;top:4px;width:56px;height:56px;border-radius:50%;background:rgba(19,181,214,.28);animation:rp 1.8s ease-out infinite}@keyframes rp{0%{transform:scale(.55);opacity:1}100%{transform:scale(1.35);opacity:0}}.dst{display:flex;flex-direction:column;align-items:center}.dstlbl{background:#202124;color:#fff;font-size:12px;font-weight:700;padding:3px 9px;border-radius:12px;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.3)}.dstpin{width:30px;height:38px;margin-top:2px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}.rchip{background:#fff;border:1.5px solid #202124;color:#202124;font-weight:700;font-size:12px;padding:4px 8px;border-radius:14px;white-space:nowrap;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.25)}.mapbtns{position:absolute;top:8px;right:8px;z-index:1000;display:flex;flex-direction:column;gap:6px}.mapbtns button{border:0;background:#fff;color:#202124;font-weight:700;font-size:12px;padding:7px 10px;border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,.3);cursor:pointer}.dtop{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.deta{background:#1f8f4e;color:#fff;border-radius:12px;padding:2px 10px;font-weight:700;font-size:13px}.dstate{margin-top:4px;font-weight:600}.dprog{position:relative;height:8px;background:#e3e6ea;border-radius:6px;margin:16px 8px 6px}.dprog i{display:block;height:100%;background:linear-gradient(90deg,#1f8f4e,#35c26f);border-radius:6px;transition:width .8s}.dpbike{position:absolute;top:-12px;transform:translateX(-50%);font-size:18px;transition:left .8s}.dpend{position:absolute;right:-6px;top:-13px;font-size:16px}
 
 button,.btn,.smallbtn,a.btn{touch-action:manipulation}
 .rerr{min-height:20px;color:#B42318;font-weight:600;text-align:center;font-size:14px}.rerr.good{color:#1f8f4e}
@@ -889,8 +889,9 @@ const hav=(a,b,c,d)=>{const r=x=>x*Math.PI/180,dl=r(c-a),dn=r(d-b),x=Math.sin(dl
 const distKm=(lat,lng)=>(CFG.delLat&&CFG.delLng)?hav(CFG.delLat,CFG.delLng,lat,lng):null;
 const canAdv=o=>o.status!=='SERVED'&&!(o.mode==='delivery'&&o.status==='READY');
 let DL=load('rd_dl',null),addrText=load('rd_addr',''),DLBUSY=false,TM=null,RLOC=null,RID=load('rd_rider',null),RF=null,RMSG='',RSH=null,RLAST='',RTAB='login',RIDL=[];
-const BIKE=`<svg class="bikesvg" viewBox="0 0 160 90" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g class="wheel"><circle cx="34" cy="66" r="14" fill="#e9ecef" stroke="#1b1b1b" stroke-width="5"/><circle cx="34" cy="66" r="9" fill="none" stroke="#b9bec4" stroke-width="1.5"/><path d="M34 55v22M23 66h22M26 58l16 16M42 58l-16 16" stroke="#9aa0a6" stroke-width="1.3"/><circle cx="34" cy="66" r="3.2" fill="#3a3d42"/></g><g class="wheel"><circle cx="126" cy="66" r="14" fill="#e9ecef" stroke="#1b1b1b" stroke-width="5"/><circle cx="126" cy="66" r="9" fill="none" stroke="#b9bec4" stroke-width="1.5"/><path d="M126 55v22M115 66h22M118 58l16 16M134 58l-16 16" stroke="#9aa0a6" stroke-width="1.3"/><circle cx="126" cy="66" r="3.2" fill="#3a3d42"/></g><path d="M34 66L74 62" stroke="#2b2d31" stroke-width="4" stroke-linecap="round"/><path d="M96 66L106 68L106 73L62 73L50 69L62 66Z" fill="#b9bec4" stroke="#7d838a" stroke-width="1"/><rect x="72" y="52" width="30" height="17" rx="3" fill="#8b9097" stroke="#5d6269" stroke-width="1.2"/><path d="M77 56h20M77 60h20M77 64h20" stroke="#5d6269" stroke-width="1.2"/><path d="M118 42L126 66" stroke="#4a4d52" stroke-width="4.5" stroke-linecap="round"/><path d="M30 46L60 43L56 54L32 54Z" fill="#c8102e"/><rect x="16" y="26" width="32" height="18" rx="4" fill="#b30f28" stroke="#6f0a19" stroke-width="1.2"/><rect x="19" y="30" width="26" height="5" rx="2" fill="#ff5a6e"/><rect x="19" y="37" width="26" height="2.5" rx="1" fill="#f3f3f3"/><path d="M56 44L76 41L79 48L58 52Z" fill="#26282c"/><path d="M72 40Q88 33 106 41L106 53L76 55Z" fill="#d11a35"/><path d="M78 41Q90 37 101 42" fill="none" stroke="#ff8a98" stroke-width="2" stroke-linecap="round"/><path d="M104 41L124 38L136 48L128 58L106 58Z" fill="#c8102e" stroke="#8d0b20" stroke-width="1"/><path d="M112 36L126 36L120 42Z" fill="#bfe8f7" stroke="#7bbcd3" stroke-width="1"/><circle cx="132" cy="47" r="3.4" fill="#ffe27a" stroke="#c9a400" stroke-width="1"/><path d="M82 47L97 60L98 71" fill="none" stroke="#6f6a47" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M88 52L95 59" stroke="#f2c500" stroke-width="3" stroke-linecap="round"/><rect x="93" y="68" width="14" height="6" rx="3" fill="#1d1f22"/><path d="M80 46L84 30L100 31L108 36L98 48Z" fill="#6c7078" stroke="#4d5157" stroke-width="1"/><path d="M98 34L116 40" stroke="#6c7078" stroke-width="7" stroke-linecap="round"/><circle cx="118" cy="41" r="4.2" fill="#1d1f22"/><path d="M82 36L90 34" stroke="#3a3d42" stroke-width="5" stroke-linecap="round"/><circle cx="97" cy="22" r="11.5" fill="#14161a"/><path d="M101 15Q111 18 109 27L100 27Z" fill="#cfe3ee" stroke="#7d8d96" stroke-width="1"/><path d="M90 29Q97 34 104 29" fill="none" stroke="#b7e3c8" stroke-width="4" stroke-linecap="round"/></svg>`;
-const RMK=`<div class="rmk"><span class="rpulse"></span><svg class="rpin" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="17" fill="#13b5d6"/><path d="M18 8c-4.4 0-7.5 3.2-7.5 7.2 0 5.3 7.5 12.3 7.5 12.3s7.5-7 7.5-12.3C25.5 11.2 22.4 8 18 8z" fill="none" stroke="#fff" stroke-width="2"/><circle cx="18" cy="15.5" r="2.8" fill="none" stroke="#fff" stroke-width="2"/></svg>${BIKE}</div>`;
+const BIKE=`<svg class="bikesvg" viewBox="0 0 160 90" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g class="wheel"><circle cx="36" cy="66" r="14" fill="#e9ecef" stroke="#1f2227" stroke-width="5"/><circle cx="36" cy="66" r="7" fill="none" stroke="#b9bec4" stroke-width="1.5"/><path d="M36 56v20M26 66h20M29 59l14 14M43 59L29 73" stroke="#9aa0a6" stroke-width="1.2"/><circle cx="36" cy="66" r="3" fill="#3a3d42"/></g><g class="wheel"><circle cx="124" cy="66" r="14" fill="#e9ecef" stroke="#1f2227" stroke-width="5"/><circle cx="124" cy="66" r="7" fill="none" stroke="#b9bec4" stroke-width="1.5"/><path d="M124 56v20M114 66h20M117 59l14 14M131 59L117 73" stroke="#9aa0a6" stroke-width="1.2"/><circle cx="124" cy="66" r="3" fill="#3a3d42"/></g><rect x="10" y="26" width="38" height="24" rx="5" fill="#f5b301" stroke="#b77f00" stroke-width="1.3"/><rect x="10" y="26" width="38" height="8" rx="4" fill="#ffd34d"/><rect x="18" y="38" width="22" height="3" rx="1.5" fill="#fff3c4"/><path d="M30 52Q32 44 48 44L86 44L92 52L100 64L52 66Q32 66 30 52Z" fill="#d11a35"/><rect x="66" y="60" width="38" height="6" rx="3" fill="#2a2d32"/><path d="M98 66L106 30L118 30L122 52Q112 56 108 66Z" fill="#e5233f"/><path d="M108 52Q124 42 140 56L136 60Q124 52 112 60Z" fill="#a8132b"/><rect x="48" y="38" width="40" height="8" rx="4" fill="#23262b"/><path d="M110 30L126 22" stroke="#2b2d31" stroke-width="4" stroke-linecap="round"/><circle cx="128" cy="30" r="4.2" fill="#ffe27a" stroke="#c9a400" stroke-width="1.2"/><path d="M82 46L100 54L102 66" fill="none" stroke="#2f343b" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><rect x="97" y="64" width="14" height="6" rx="3" fill="#15171a"/><path d="M72 28Q86 24 94 32L88 46L72 44Z" fill="#2f7ed8"/><path d="M88 34L110 31" stroke="#2f7ed8" stroke-width="7" stroke-linecap="round"/><circle cx="112" cy="31" r="4.3" fill="#15171a"/><circle cx="88" cy="20" r="11" fill="#14161a"/><path d="M92 13Q102 16 100 25L91 25Z" fill="#cfe3ee" stroke="#7d8d96" stroke-width="1"/></svg>`;
+const TOPB=`<svg viewBox="0 0 48 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="20.5" y="1.5" width="7" height="15" rx="3.5" fill="#1b1d21"/><path d="M15 19Q24 9 33 19L35.5 40Q24 49 12.5 40Z" fill="#d11a35" stroke="#8d0b20" stroke-width="1"/><path d="M19 20Q24 15 29 20" fill="none" stroke="#ff9aa8" stroke-width="2" stroke-linecap="round"/><path d="M7 20.5H41" stroke="#23262b" stroke-width="3.6" stroke-linecap="round"/><path d="M14 32L9.5 21M34 32L38.5 21" stroke="#2f7ed8" stroke-width="5.5" stroke-linecap="round"/><circle cx="9" cy="20.5" r="2.6" fill="#15171a"/><circle cx="39" cy="20.5" r="2.6" fill="#15171a"/><ellipse cx="24" cy="33" rx="13.5" ry="7.5" fill="#2f7ed8" stroke="#1f5ea8" stroke-width="1"/><circle cx="24" cy="31.5" r="8" fill="#14161a"/><path d="M19 27.2Q24 23.2 29 27.2" fill="none" stroke="#b6e6f5" stroke-width="2.6" stroke-linecap="round"/><rect x="13.5" y="43.5" width="21" height="17" rx="3.5" fill="#f5b301" stroke="#b77f00" stroke-width="1.2"/><rect x="13.5" y="43.5" width="21" height="6" rx="3" fill="#ffd34d"/><rect x="17.5" y="52.5" width="13" height="2.6" rx="1.3" fill="#fff3c4"/></svg>`;
+const RMK=`<div class="rmk"><span class="rpulse"></span><div class="rico">${TOPB}</div></div>`;
 const gUrl=()=>/^https:\/\//i.test(CFG.gurl||'')?CFG.gurl:'';
 function installBtn(){const hi=lang==='hi';
   if(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)return'';
@@ -992,36 +993,82 @@ let TPB=false;
 const mkI=(h,w,hh,ax,ay)=>L.divIcon({className:'mkr',html:h,iconSize:[w,hh],iconAnchor:[ax,ay]});
 const homeOf=o=>{const a=(o&&o.addr)||{};if(a.lat!=null&&a.lng!=null)return[a.lat,a.lng];if(RLOC&&RLOC.hlat!=null&&RLOC.hlng!=null)return[RLOC.hlat,RLOC.hlng];return null};
 let TINFO='';function setInfo(h){TINFO=h;const el=document.getElementById('dinfo');if(el)el.innerHTML=h}
+const PINSVG='<svg class="dstpin" viewBox="0 0 30 38" aria-hidden="true"><path d="M15 0C6.7 0 0 6.5 0 14.6 0 25 15 38 15 38s15-13 15-23.4C30 6.5 23.3 0 15 0z" fill="#d32f2f"/><circle cx="15" cy="14.5" r="5.5" fill="#fff"/></svg>';
+const dstIcon=()=>mkI('<div class="dst"><div class="dstlbl">'+(lang==='hi'?'आप यहाँ':'You are here')+'</div>'+PINSVG+'</div>',96,66,48,64);
+let ROUTE={t:0,from:null,pts:null,dist:0,dur:0,busy:false,d0:0,oid:''};
+const fmtKm=km=>km<1?Math.round(km*1000)+(lang==='hi'?' मीटर':' m'):km.toFixed(1)+' km';
+function remain(o){const hm=homeOf(o);if(!RLOC||RLOC.lat==null)return null;
+  if(ROUTE.pts&&ROUTE.oid===o.id&&ROUTE.dist!=null){const km=ROUTE.dist/1000;return{km,min:Math.max(1,Math.round(ROUTE.dur*1.15/60)),road:true}}
+  if(hm){const km=hav(RLOC.lat,RLOC.lng,hm[0],hm[1]);return{km,min:Math.max(1,Math.round(km/22*60)),road:false}}return null}
+function bearing(a,b){const r=Math.PI/180,dl=(b[1]-a[1])*r,y=Math.sin(dl)*Math.cos(b[0]*r),x=Math.cos(a[0]*r)*Math.sin(b[0]*r)-Math.sin(a[0]*r)*Math.cos(b[0]*r)*Math.cos(dl);return(Math.atan2(y,x)/r+360)%360}
+function setHdg(deg){if(!TM||!TM.rider)return;TM.hdg=deg;const e=TM.rider.getElement&&TM.rider.getElement(),i=e&&e.querySelector('.rico');if(i)i.style.transform='rotate('+deg+'deg)'}
+function fitAll(force){if(!TM||!TM.map)return;if(TM.user&&!force)return;const pts=[];if(TM.rpts&&TM.rpts.length>1)pts.push(...TM.rpts);else{if(TM.pos)pts.push(TM.pos);if(TM.home)pts.push(TM.home)}
+  if(pts.length<2)return;TM.prog=true;try{TM.map.fitBounds(pts,{padding:[56,56],maxZoom:17})}catch(e){}setTimeout(()=>{if(TM)TM.prog=false},900)}
 function initTrackMap(o){const el=document.getElementById('dmap');if(!el||!(window.L&&L.map))return;
   if(TM&&TM.el===el&&el.firstChild)return;
   if(TM&&TM.oid===o.id&&TM.map&&TM.el&&TM.el!==el&&el.parentNode){el.parentNode.replaceChild(TM.el,el);setTimeout(()=>{try{TM.map.invalidateSize()}catch(e){}},60);return}
   if(TM&&TM.map){try{cancelAnimationFrame(TM.anim);TM.map.remove()}catch(e){}}TM=null;el.innerHTML='';el.removeAttribute('data-fb');
-  const home=homeOf(o),has=!!(RLOC&&RLOC.lat!=null),start=has?[RLOC.lat,RLOC.lng]:(home||[CFG.delLat||26.85,CFG.delLng||80.95]);
-  try{const map=L.map(el,{zoomControl:false,attributionControl:true}).setView(start,15);
+  const hi=lang==='hi',home=homeOf(o),has=!!(RLOC&&RLOC.lat!=null),start=has?[RLOC.lat,RLOC.lng]:(home||[CFG.delLat||26.85,CFG.delLng||80.95]);
+  try{const map=L.map(el,{zoomControl:true,attributionControl:true}).setView(start,15);
+    try{if(map.zoomControl&&map.zoomControl.setPosition)map.zoomControl.setPosition('bottomright')}catch(e){}
     const tl=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);let tok=0;tl.on('tileload',()=>{tok++;const nn=el.querySelector('.tilenote');if(nn)nn.remove()});
-    setTimeout(()=>{if(!tok&&el.isConnected&&TM&&TM.el===el){const n=document.createElement('div');n.className='nomap tilenote';n.style.cssText='position:absolute;inset:0;z-index:500;background:rgba(243,243,243,.92);text-align:center;padding:12px';n.textContent=lang==='hi'?'नक़्शे की तस्वीरें लोड नहीं हो रहीं – नीचे Google Maps लिंक से राइडर देखें':'Map tiles are not loading – use the Google Maps link below';el.appendChild(n)}},9000);
+    setTimeout(()=>{if(!tok&&el.isConnected&&TM&&TM.el===el){const n=document.createElement('div');n.className='nomap tilenote';n.style.cssText='position:absolute;inset:0;z-index:500;background:rgba(243,243,243,.92);text-align:center;padding:12px';n.textContent=hi?'नक़्शे की तस्वीरें लोड नहीं हो रहीं – नीचे Google Maps लिंक से राइडर देखें':'Map tiles are not loading – use the Google Maps link below';el.appendChild(n)}},9000);
     let rider=null,line=null;
-    if(home)L.marker(home,{icon:mkI('<div class="mkhome">🏠</div>',40,40,20,36)}).addTo(map);
+    if(home)L.marker(home,{icon:dstIcon(),zIndexOffset:500}).addTo(map);
     if(CFG.delLat&&CFG.delLng)L.marker([CFG.delLat,CFG.delLng],{icon:mkI('<div class="mkhome">🍽</div>',40,40,20,36)}).addTo(map);
-    if(has){rider=L.marker(start,{icon:mkI(RMK,96,84,48,76),zIndexOffset:1000}).addTo(map);if(home)line=L.polyline([start,home],{color:'#c1121f',weight:4,dashArray:'8 8',opacity:.8}).addTo(map)}
-    TM={el,map,rider,line,pos:has?start:null,home,anim:0,oid:o.id};
+    if(has){rider=L.marker(start,{icon:mkI(RMK,48,64,24,32),zIndexOffset:1000}).addTo(map);if(home)line=L.polyline([start,home],{color:'#1f2937',weight:4,dashArray:'8 8',opacity:.8}).addTo(map)}
+    TM={el,map,rider,line,pos:has?start:null,home,anim:0,oid:o.id,rpts:null,rline:null,rcase:null,chip:null,user:false,prog:false,hdg:0};
+    map.on('dragstart',()=>{if(TM)TM.user=true});map.on('zoomstart',()=>{if(TM&&!TM.prog)TM.user=true});
+    const bw=document.createElement('div');bw.className='mapbtns';
+    bw.innerHTML='<button type="button" data-m="rider">🛵 '+(hi?'राइडर':'Rider')+'</button><button type="button" data-m="route">🧭 '+(hi?'पूरा रास्ता':'Full route')+'</button>';
+    bw.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(!b||!TM)return;e.stopPropagation();
+      if(b.getAttribute('data-m')==='rider'){if(TM.pos){TM.user=true;try{TM.map.setView(TM.pos,17)}catch(x){}}}else{TM.user=false;fitAll(true)}});
+    ['mousedown','touchstart','dblclick','wheel','pointerdown'].forEach(ev=>bw.addEventListener(ev,e=>e.stopPropagation()));
+    el.appendChild(bw);
     setTimeout(()=>{try{map.invalidateSize()}catch(e){}},250);
-    if(home&&has)map.fitBounds([start,home],{padding:[40,40],maxZoom:17});
-    else if(home&&CFG.delLat&&CFG.delLng)map.fitBounds([[CFG.delLat,CFG.delLng],home],{padding:[40,40],maxZoom:16})}catch(e){console.error(e);TM=null;el.innerHTML='<div class="nomap" style="padding:12px;text-align:center">'+(lang==='hi'?'नक़्शा खोलने में गलती: ':'Map error: ')+esc(String((e&&e.message)||e))+'</div>'}}
+    if(home&&has)fitAll(true);else if(home&&CFG.delLat&&CFG.delLng)map.fitBounds([[CFG.delLat,CFG.delLng],home],{padding:[40,40],maxZoom:16})}catch(e){console.error(e);TM=null;el.innerHTML='<div class="nomap" style="padding:12px;text-align:center">'+(hi?'नक़्शा खोलने में गलती: ':'Map error: ')+esc(String((e&&e.message)||e))+'</div>'}}
 function moveRider(to){if(!TM||!TM.map)return;
-  if(!TM.rider){try{TM.rider=L.marker(to,{icon:mkI(RMK,96,84,48,76),zIndexOffset:1000}).addTo(TM.map);TM.pos=to;
-    if(TM.home){TM.line=L.polyline([to,TM.home],{color:'#c1121f',weight:4,dashArray:'8 8',opacity:.8}).addTo(TM.map);TM.map.fitBounds([to,TM.home],{padding:[40,40],maxZoom:17})}else TM.map.setView(to,16)}catch(e){console.error(e)}return}
+  if(!TM.rider){try{TM.rider=L.marker(to,{icon:mkI(RMK,48,64,24,32),zIndexOffset:1000}).addTo(TM.map);TM.pos=to;setHdg(RLOC&&RLOC.hdg!=null?RLOC.hdg:0);
+    if(TM.home&&!TM.rline){TM.line=L.polyline([to,TM.home],{color:'#1f2937',weight:4,dashArray:'8 8',opacity:.8}).addTo(TM.map)}fitAll(false)}catch(e){console.error(e)}return}
   const from=TM.pos||to,t0=performance.now(),D=1500;cancelAnimationFrame(TM.anim);
-  try{const dl=to[1]-from[1];if(Math.abs(dl)>2e-5){const e=TM.rider.getElement&&TM.rider.getElement(),r=e&&e.querySelector('.rmk');if(r)r.classList.toggle('west',dl<0)}}catch(e){}
-  const step=now=>{const k=Math.min(1,(now-t0)/D),la=from[0]+(to[0]-from[0])*k,ln=from[1]+(to[1]-from[1])*k;TM.rider.setLatLng([la,ln]);TM.pos=[la,ln];if(TM.line&&TM.home)TM.line.setLatLngs([[la,ln],TM.home]);if(k<1)TM.anim=requestAnimationFrame(step)};
+  try{if(hav(from[0],from[1],to[0],to[1])*1000>4)setHdg(bearing(from,to));else if(RLOC&&RLOC.hdg!=null&&!TM.hdgSet){setHdg(RLOC.hdg);TM.hdgSet=1}}catch(e){}
+  const step=now=>{const k=Math.min(1,(now-t0)/D),la=from[0]+(to[0]-from[0])*k,ln=from[1]+(to[1]-from[1])*k;TM.rider.setLatLng([la,ln]);TM.pos=[la,ln];
+    if(TM.line&&TM.home)TM.line.setLatLngs([[la,ln],TM.home]);
+    if(TM.rpts&&TM.rpts.length>1){TM.rpts[0]=[la,ln];if(TM.rline)TM.rline.setLatLngs(TM.rpts);if(TM.rcase)TM.rcase.setLatLngs(TM.rpts)}
+    if(k<1)TM.anim=requestAnimationFrame(step)};
   TM.anim=requestAnimationFrame(step)}
-function updateInfo(o){const el=document.getElementById('dinfo');if(!el||!RLOC||RLOC.lat==null)return;const hi=lang==='hi',hm=homeOf(o);
-  let t1='🛵 '+esc(RLOC.name||'')+' ';
-  if(hm){const d=hav(RLOC.lat,RLOC.lng,hm[0],hm[1]),m=Math.max(1,Math.round(d/22*60));t1+=(hi?`आपसे ${d<1?Math.round(d*1000)+' मीटर':d.toFixed(1)+' km'} दूर · लगभग ${m} मिनट`:`is ${d<1?Math.round(d*1000)+' m':d.toFixed(1)+' km'} away · about ${m} min`)}
-  if(RLOC.age!=null)t1+=` · ${hi?'अपडेट':'updated'} ${RLOC.age<60?Math.round(RLOC.age)+(hi?' सेकंड पहले':'s ago'):Math.round(RLOC.age/60)+(hi?' मिनट पहले':' min ago')}`;
-  if(RLOC.age!=null&&RLOC.age>120)t1+='<br><small style="color:#B42318">'+(hi?'⚠ राइडर की लोकेशन पुरानी है – राइडर को कॉल करें':'⚠ Rider location is old – please call the rider')+'</small>';
-  t1+='<br><small><a href="https://www.google.com/maps?q='+RLOC.lat+','+RLOC.lng+'" target="_blank" rel="noopener">'+(hi?'Google Maps में राइडर देखें':'Open rider in Google Maps')+'</a></small>';
-  setInfo(t1)}
+function drawRoute(o){if(!TM||!TM.map||!ROUTE.pts||ROUTE.oid!==o.id||!window.L)return;
+  TM.rpts=ROUTE.pts.slice();if(TM.pos)TM.rpts[0]=TM.pos;
+  try{if(!TM.rline){TM.rcase=L.polyline(TM.rpts,{color:'#ffffff',weight:11,opacity:.95,lineCap:'round',lineJoin:'round'}).addTo(TM.map);TM.rline=L.polyline(TM.rpts,{color:'#1f2937',weight:5,opacity:1,lineCap:'round',lineJoin:'round'}).addTo(TM.map)}
+    else{TM.rcase.setLatLngs(TM.rpts);TM.rline.setLatLngs(TM.rpts)}
+    if(TM.line){try{TM.map.removeLayer(TM.line)}catch(e){}TM.line=null}
+    const mid=TM.rpts[Math.floor(TM.rpts.length/2)];
+    if(!TM.chip)TM.chip=L.marker(mid,{icon:mkI('<div class="rchip"></div>',120,30,60,15),interactive:false,keyboard:false}).addTo(TM.map);else TM.chip.setLatLng(mid);
+    const rm=remain(o),ce=TM.chip.getElement&&TM.chip.getElement(),cc=ce&&ce.querySelector('.rchip');if(cc&&rm)cc.textContent=fmtKm(rm.km)+' · '+rm.min+(lang==='hi'?' मिनट':' min');
+    fitAll(false)}catch(e){console.error(e)}}
+async function routeUpdate(o){if(!TM||!TM.map||!TM.pos||!TM.home||ROUTE.busy||!window.fetch)return;
+  const moved=ROUTE.from?hav(ROUTE.from[0],ROUTE.from[1],TM.pos[0],TM.pos[1])*1000:1e9;
+  if(ROUTE.oid===o.id&&moved<40&&Date.now()-ROUTE.t<30000)return;
+  ROUTE.busy=true;const f=TM.pos.slice(),h=TM.home.slice();let tm=null;
+  try{const c=typeof AbortController!=='undefined'?new AbortController():null;tm=setTimeout(()=>{try{c&&c.abort()}catch(e){}},9000);
+    const r=await fetch('https://router.project-osrm.org/route/v1/driving/'+f[1]+','+f[0]+';'+h[1]+','+h[0]+'?overview=full&geometries=geojson',c?{signal:c.signal}:{});clearTimeout(tm);
+    const j=await r.json(),rt=j&&j.routes&&j.routes[0];if(!rt)throw new Error('noroute');
+    const pts=rt.geometry.coordinates.map(c=>[c[1],c[0]]);
+    ROUTE={t:Date.now(),from:f,pts,dist:rt.distance,dur:rt.duration,busy:false,oid:o.id,d0:(ROUTE.oid===o.id&&ROUTE.d0)||rt.distance};
+    drawRoute(o);updateInfo(o)}
+  catch(e){clearTimeout(tm);ROUTE.busy=false;ROUTE.t=Date.now();ROUTE.from=f;ROUTE.oid=o.id}}
+function updateInfo(o){const el=document.getElementById('dinfo');if(!el||!RLOC||RLOC.lat==null)return;const hi=lang==='hi',rm=remain(o);
+  let t1='<div class="dtop"><b>🛵 '+esc(RLOC.name||'')+'</b>';
+  if(rm){const at=new Date(Date.now()+rm.min*60000).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});t1+='<span class="deta">'+(hi?'पहुँचेगा ':'ETA ')+at+'</span>'}
+  t1+='</div>';
+  if(rm){const d0=(ROUTE.oid===o.id&&ROUTE.d0)?ROUTE.d0/1000:rm.km,pct=Math.max(4,Math.min(100,Math.round((1-rm.km/Math.max(d0,.05))*100)));
+    t1+='<div class="dprog"><i style="width:'+pct+'%"></i><span class="dpbike" style="left:'+pct+'%">🛵</span><span class="dpend">🏠</span></div>';
+    t1+='<div class="dstate">'+(rm.km<.12?(hi?'🎉 राइडर पहुँच गया! उसे OTP बताइए':'🎉 Rider has arrived! Tell the OTP'):rm.km<.4?(hi?'बस पहुँचने ही वाला है – सिर्फ़ '+fmtKm(rm.km)+' दूर':'Almost there – only '+fmtKm(rm.km)+' away'):(hi?'आपसे '+fmtKm(rm.km)+' दूर · लगभग '+rm.min+' मिनट':fmtKm(rm.km)+' away · about '+rm.min+' min'))+'</div>'}
+  if(RLOC.age!=null)t1+='<small style="display:block;color:#667085">'+(hi?'लोकेशन अपडेट ':'Location updated ')+(RLOC.age<60?Math.round(RLOC.age)+(hi?' सेकंड पहले':'s ago'):Math.round(RLOC.age/60)+(hi?' मिनट पहले':' min ago'))+'</small>';
+  if(RLOC.age!=null&&RLOC.age>120)t1+='<small style="display:block;color:#B42318">'+(hi?'⚠ राइडर की लोकेशन पुरानी है – राइडर को कॉल करें':'⚠ Rider location is old – please call the rider')+'</small>';
+  t1+='<small><a href="https://www.google.com/maps?q='+RLOC.lat+','+RLOC.lng+'" target="_blank" rel="noopener">'+(hi?'Google Maps में राइडर देखें':'Open rider in Google Maps')+'</a></small>';
+  setInfo(t1);
+  if(TM&&TM.chip&&rm){const ce=TM.chip.getElement&&TM.chip.getElement(),cc=ce&&ce.querySelector('.rchip');if(cc)cc.textContent=fmtKm(rm.km)+' · '+rm.min+(hi?' मिनट':' min')}}
 let LLOAD=null,LWAIT=false;
 function ensureLeaflet(){if(window.L&&L.map)return Promise.resolve(true);if(LLOAD)return LLOAD;
   LLOAD=new Promise(res=>{try{const c=document.createElement('link');c.rel='stylesheet';c.href='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css';document.head.appendChild(c);
@@ -1035,7 +1082,7 @@ function fbMap(o){const el=document.getElementById('dmap');if(!el)return;
 function openMap(o){if(!document.getElementById('dmap'))return;
   if(window.L&&L.map){initTrackMap(o);return}
   fbMap(o);
-  if(!LWAIT){LWAIT=true;ensureLeaflet().then(ok=>{LWAIT=false;const e=document.getElementById('dmap');if(ok&&e){TM=null;e.innerHTML='';e.removeAttribute('data-fb');const oo=getOrder(o.id)||o;initTrackMap(oo);if(RLOC&&RLOC.lat!=null){moveRider([RLOC.lat,RLOC.lng]);updateInfo(oo)}}})}}
+  if(!LWAIT){LWAIT=true;ensureLeaflet().then(ok=>{LWAIT=false;const e=document.getElementById('dmap');if(ok&&e){TM=null;e.innerHTML='';e.removeAttribute('data-fb');const oo=getOrder(o.id)||o;initTrackMap(oo);if(RLOC&&RLOC.lat!=null){moveRider([RLOC.lat,RLOC.lng]);if(ROUTE.pts&&ROUTE.oid===oo.id)drawRoute(oo);updateInfo(oo)}}})}}
 async function trackPoll(){if(TPB)return;const h=(location.hash||'').slice(2).split('/');if(h[0]!=='track'||!sb)return;const id=decodeURIComponent(h[1]||''),o=getOrder(id);
   if(!o||o.mode!=='delivery'||o.dstat!=='OUT')return;
   TPB=true;try{openMap(o);const hi=lang==='hi',tok=myToken(id)||o.token||'',ph=(RLOC&&RLOC.phone)||(o.rider&&o.rider.phone)||'';
@@ -1047,9 +1094,9 @@ async function trackPoll(){if(TPB)return;const h=(location.hash||'').slice(2).sp
     if(r.data.dstat!=='OUT')return;
     RLOC=r.data;if(!document.getElementById('dmap'))return;
     openMap(o);
-    if(TM&&!TM.home){const hm=homeOf(o);if(hm&&window.L){TM.home=hm;try{L.marker(hm,{icon:mkI('<div class="mkhome">🏠</div>',40,40,20,36)}).addTo(TM.map)}catch(e){}}}
+    if(TM&&!TM.home){const hm=homeOf(o);if(hm&&window.L){TM.home=hm;try{L.marker(hm,{icon:dstIcon(),zIndexOffset:500}).addTo(TM.map)}catch(e){}}}
     if(RLOC.lat==null){setInfo((hi?'राइडर की लोकेशन का इंतज़ार… (राइडर के फ़ोन में ऐप खुला और लोकेशन चालू होनी चाहिए)':'Waiting for the rider\'s location… (rider must keep the app open)')+call);return}
-    if(window.L&&L.map&&TM)moveRider([RLOC.lat,RLOC.lng]);else fbMap(o);updateInfo(o)}finally{TPB=false}}
+    if(window.L&&L.map&&TM){moveRider([RLOC.lat,RLOC.lng]);routeUpdate(o)}else fbMap(o);updateInfo(o)}finally{TPB=false}}
 setInterval(()=>{trackPoll().catch(()=>{})},4000);
 const rpcR=(fn,args)=>sb.rpc(fn,Object.assign({p_phone:RID&&RID.phone,p_pin:RID&&RID.pin},args||{}));
 const rErr=e=>{const m=(e&&e.message)||String(e||'');return /function|schema cache|does not exist|permission denied|not find|404/i.test(m)?'सिस्टम अभी पूरा तैयार नहीं है – एडमिन से कहें कि Supabase में supabase_update4.sql चलाएँ':m};
@@ -1829,7 +1876,7 @@ function render(){
   if(r==='admin'&&p[1]==='tables'&&window.QRCode){document.querySelectorAll('[data-qr]').forEach(el=>{el.innerHTML='';try{new QRCode(el,{text:el.dataset.qr,width:140,height:140,colorDark:'#121212',colorLight:'#ffffff'})}catch(e){}})}
   if(r==='admin'&&isStaff()&&p[1]==='staff'&&Date.now()-STAT>8000){STAT=Date.now();loadStaffList();loadRiders()}
   drawQRs(document.querySelector('.billview'));
-  {const hh2=(location.hash||'').slice(2).split('/');if(hh2[0]==='track'){const to=getOrder(decodeURIComponent(hh2[1]||''));if(to&&to.mode==='delivery'&&to.dstat==='OUT'&&document.getElementById('dmap')){openMap(to);if(TINFO)setInfo(TINFO);if(RLOC&&RLOC.lat!=null){if(TM)moveRider([RLOC.lat,RLOC.lng]);updateInfo(to)}}}}
+  {const hh2=(location.hash||'').slice(2).split('/');if(hh2[0]==='track'){const to=getOrder(decodeURIComponent(hh2[1]||''));if(to&&to.mode==='delivery'&&to.dstat==='OUT'&&document.getElementById('dmap')){openMap(to);if(TINFO)setInfo(TINFO);if(RLOC&&RLOC.lat!=null){if(TM){moveRider([RLOC.lat,RLOC.lng]);if(ROUTE.pts&&ROUTE.oid===to.id&&!TM.rline)drawRoute(to)}updateInfo(to)}}}}
   if(location.hash.startsWith('#/cart')&&isDel()&&!DL&&!window.__autoLoc&&navigator.permissions&&navigator.permissions.query){window.__autoLoc=true;navigator.permissions.query({name:'geolocation'}).then(pm=>{if(pm.state==='granted')getLoc()}).catch(()=>{})}
   lastSig=sigOf();
 }
