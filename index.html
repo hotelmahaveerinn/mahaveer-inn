@@ -991,23 +991,23 @@ function outModal(o){const hi=lang==='hi',r=o.rider||{};
 let TPB=false;
 const mkI=(h,w,hh,ax,ay)=>L.divIcon({className:'mkr',html:h,iconSize:[w,hh],iconAnchor:[ax,ay]});
 const homeOf=o=>{const a=(o&&o.addr)||{};if(a.lat!=null&&a.lng!=null)return[a.lat,a.lng];if(RLOC&&RLOC.hlat!=null&&RLOC.hlng!=null)return[RLOC.hlat,RLOC.hlng];return null};
-function setInfo(h){const el=document.getElementById('dinfo');if(el)el.innerHTML=h}
-function initTrackMap(o){const el=document.getElementById('dmap');if(!el)return;
+let TINFO='';function setInfo(h){TINFO=h;const el=document.getElementById('dinfo');if(el)el.innerHTML=h}
+function initTrackMap(o){const el=document.getElementById('dmap');if(!el||!(window.L&&L.map))return;
   if(TM&&TM.el===el&&el.firstChild)return;
-  if(TM&&TM.map){try{cancelAnimationFrame(TM.anim);TM.map.remove()}catch(e){}}TM=null;
-  if(!window.L){el.innerHTML='<div class="nomap">'+(lang==='hi'?'नक़्शा लोड नहीं हुआ – नीचे दूरी देखें':'Map unavailable')+'</div>';return}
+  if(TM&&TM.oid===o.id&&TM.map&&TM.el&&TM.el!==el&&el.parentNode){el.parentNode.replaceChild(TM.el,el);setTimeout(()=>{try{TM.map.invalidateSize()}catch(e){}},60);return}
+  if(TM&&TM.map){try{cancelAnimationFrame(TM.anim);TM.map.remove()}catch(e){}}TM=null;el.innerHTML='';el.removeAttribute('data-fb');
   const home=homeOf(o),has=!!(RLOC&&RLOC.lat!=null),start=has?[RLOC.lat,RLOC.lng]:(home||[CFG.delLat||26.85,CFG.delLng||80.95]);
   try{const map=L.map(el,{zoomControl:false,attributionControl:true}).setView(start,15);
-    const tl=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);let tok=0;tl.on('tileload',()=>{tok++});
-    setTimeout(()=>{if(!tok&&el.isConnected&&TM&&TM.el===el){const n=document.createElement('div');n.className='nomap';n.style.cssText='position:absolute;inset:0;z-index:500;background:rgba(243,243,243,.92);text-align:center;padding:12px';n.textContent=lang==='hi'?'नक़्शे की तस्वीरें लोड नहीं हो रहीं – नीचे Google Maps लिंक से राइडर देखें':'Map tiles are not loading – use the Google Maps link below';el.appendChild(n)}},9000);
+    const tl=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);let tok=0;tl.on('tileload',()=>{tok++;const nn=el.querySelector('.tilenote');if(nn)nn.remove()});
+    setTimeout(()=>{if(!tok&&el.isConnected&&TM&&TM.el===el){const n=document.createElement('div');n.className='nomap tilenote';n.style.cssText='position:absolute;inset:0;z-index:500;background:rgba(243,243,243,.92);text-align:center;padding:12px';n.textContent=lang==='hi'?'नक़्शे की तस्वीरें लोड नहीं हो रहीं – नीचे Google Maps लिंक से राइडर देखें':'Map tiles are not loading – use the Google Maps link below';el.appendChild(n)}},9000);
     let rider=null,line=null;
     if(home)L.marker(home,{icon:mkI('<div class="mkhome">🏠</div>',40,40,20,36)}).addTo(map);
     if(CFG.delLat&&CFG.delLng)L.marker([CFG.delLat,CFG.delLng],{icon:mkI('<div class="mkhome">🍽</div>',40,40,20,36)}).addTo(map);
     if(has){rider=L.marker(start,{icon:mkI(RMK,96,84,48,76),zIndexOffset:1000}).addTo(map);if(home)line=L.polyline([start,home],{color:'#c1121f',weight:4,dashArray:'8 8',opacity:.8}).addTo(map)}
-    TM={el,map,rider,line,pos:has?start:null,home,anim:0};
+    TM={el,map,rider,line,pos:has?start:null,home,anim:0,oid:o.id};
     setTimeout(()=>{try{map.invalidateSize()}catch(e){}},250);
     if(home&&has)map.fitBounds([start,home],{padding:[40,40],maxZoom:17});
-    else if(home&&CFG.delLat&&CFG.delLng)map.fitBounds([[CFG.delLat,CFG.delLng],home],{padding:[40,40],maxZoom:16})}catch(e){console.error(e)}}
+    else if(home&&CFG.delLat&&CFG.delLng)map.fitBounds([[CFG.delLat,CFG.delLng],home],{padding:[40,40],maxZoom:16})}catch(e){console.error(e);TM=null;el.innerHTML='<div class="nomap" style="padding:12px;text-align:center">'+(lang==='hi'?'नक़्शा खोलने में गलती: ':'Map error: ')+esc(String((e&&e.message)||e))+'</div>'}}
 function moveRider(to){if(!TM||!TM.map)return;
   if(!TM.rider){try{TM.rider=L.marker(to,{icon:mkI(RMK,96,84,48,76),zIndexOffset:1000}).addTo(TM.map);TM.pos=to;
     if(TM.home){TM.line=L.polyline([to,TM.home],{color:'#c1121f',weight:4,dashArray:'8 8',opacity:.8}).addTo(TM.map);TM.map.fitBounds([to,TM.home],{padding:[40,40],maxZoom:17})}else TM.map.setView(to,16)}catch(e){console.error(e)}return}
@@ -1021,10 +1021,24 @@ function updateInfo(o){const el=document.getElementById('dinfo');if(!el||!RLOC||
   if(RLOC.age!=null)t1+=` · ${hi?'अपडेट':'updated'} ${RLOC.age<60?Math.round(RLOC.age)+(hi?' सेकंड पहले':'s ago'):Math.round(RLOC.age/60)+(hi?' मिनट पहले':' min ago')}`;
   if(RLOC.age!=null&&RLOC.age>120)t1+='<br><small style="color:#B42318">'+(hi?'⚠ राइडर की लोकेशन पुरानी है – राइडर को कॉल करें':'⚠ Rider location is old – please call the rider')+'</small>';
   t1+='<br><small><a href="https://www.google.com/maps?q='+RLOC.lat+','+RLOC.lng+'" target="_blank" rel="noopener">'+(hi?'Google Maps में राइडर देखें':'Open rider in Google Maps')+'</a></small>';
-  el.innerHTML=t1}
-async function trackPoll(){if(TPB)return;const h=location.hash.split('/');if(h[0]!=='#/track'||!sb)return;const id=decodeURIComponent(h[1]||''),o=getOrder(id);
+  setInfo(t1)}
+let LLOAD=null,LWAIT=false;
+function ensureLeaflet(){if(window.L&&L.map)return Promise.resolve(true);if(LLOAD)return LLOAD;
+  LLOAD=new Promise(res=>{try{const c=document.createElement('link');c.rel='stylesheet';c.href='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css';document.head.appendChild(c);
+    const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js';sc.onload=()=>res(!!(window.L&&L.map));sc.onerror=()=>res(false);document.head.appendChild(sc);setTimeout(()=>res(!!(window.L&&L.map)),12000)}catch(e){res(false)}});
+  return LLOAD.then(ok=>{if(!ok)LLOAD=null;return ok})}
+function fbMap(o){const el=document.getElementById('dmap');if(!el)return;
+  const p=(RLOC&&RLOC.lat!=null)?[RLOC.lat,RLOC.lng]:(homeOf(o)||((CFG.delLat&&CFG.delLng)?[CFG.delLat,CFG.delLng]:null));
+  if(!p){el.innerHTML='<div class="nomap">'+(lang==='hi'?'नक़्शा लोड नहीं हो पाया':'Map could not load')+'</div>';return}
+  const key=p[0].toFixed(4)+','+p[1].toFixed(4);if(el.getAttribute('data-fb')===key)return;el.setAttribute('data-fb',key);
+  el.innerHTML='<iframe title="map" loading="lazy" referrerpolicy="no-referrer" style="width:100%;height:100%;border:0" src="https://maps.google.com/maps?q='+p[0]+','+p[1]+'&z=16&output=embed"></iframe>'}
+function openMap(o){if(!document.getElementById('dmap'))return;
+  if(window.L&&L.map){initTrackMap(o);return}
+  fbMap(o);
+  if(!LWAIT){LWAIT=true;ensureLeaflet().then(ok=>{LWAIT=false;const e=document.getElementById('dmap');if(ok&&e){TM=null;e.innerHTML='';e.removeAttribute('data-fb');const oo=getOrder(o.id)||o;initTrackMap(oo);if(RLOC&&RLOC.lat!=null){moveRider([RLOC.lat,RLOC.lng]);updateInfo(oo)}}})}}
+async function trackPoll(){if(TPB)return;const h=(location.hash||'').slice(2).split('/');if(h[0]!=='track'||!sb)return;const id=decodeURIComponent(h[1]||''),o=getOrder(id);
   if(!o||o.mode!=='delivery'||o.dstat!=='OUT')return;
-  TPB=true;try{const hi=lang==='hi',tok=myToken(id)||o.token||'',ph=(RLOC&&RLOC.phone)||(o.rider&&o.rider.phone)||'';
+  TPB=true;try{openMap(o);const hi=lang==='hi',tok=myToken(id)||o.token||'',ph=(RLOC&&RLOC.phone)||(o.rider&&o.rider.phone)||'';
     const call=ph?`<br><a href="tel:${esc(ph)}">📞 ${hi?'राइडर को कॉल करें':'Call rider'}</a>`:'';
     if(!tok){setInfo((hi?'ट्रैकिंग सिर्फ़ उसी फ़ोन पर चलती है जिससे ऑर्डर किया था – वही फ़ोन/ब्राउज़र खोलें':'Live tracking works only on the phone that placed the order')+call);return}
     let r;try{r=await sb.rpc('track_delivery',{p_id:id,p_token:tok})}catch(e){r={error:e}}
@@ -1032,10 +1046,10 @@ async function trackPoll(){if(TPB)return;const h=location.hash.split('/');if(h[0
     if(!r.data){setInfo('⚠ '+(hi?'ट्रैकिंग की अनुमति नहीं मिली':'Tracking not allowed for this order')+call);return}
     if(r.data.dstat!=='OUT')return;
     RLOC=r.data;if(!document.getElementById('dmap'))return;
-    initTrackMap(o);
+    openMap(o);
     if(TM&&!TM.home){const hm=homeOf(o);if(hm&&window.L){TM.home=hm;try{L.marker(hm,{icon:mkI('<div class="mkhome">🏠</div>',40,40,20,36)}).addTo(TM.map)}catch(e){}}}
     if(RLOC.lat==null){setInfo((hi?'राइडर की लोकेशन का इंतज़ार… (राइडर के फ़ोन में ऐप खुला और लोकेशन चालू होनी चाहिए)':'Waiting for the rider\'s location… (rider must keep the app open)')+call);return}
-    moveRider([RLOC.lat,RLOC.lng]);updateInfo(o)}finally{TPB=false}}
+    if(window.L&&L.map&&TM)moveRider([RLOC.lat,RLOC.lng]);else fbMap(o);updateInfo(o)}finally{TPB=false}}
 setInterval(()=>{trackPoll().catch(()=>{})},4000);
 const rpcR=(fn,args)=>sb.rpc(fn,Object.assign({p_phone:RID&&RID.phone,p_pin:RID&&RID.pin},args||{}));
 const rErr=e=>{const m=(e&&e.message)||String(e||'');return /function|schema cache|does not exist|permission denied|not find|404/i.test(m)?'सिस्टम अभी पूरा तैयार नहीं है – एडमिन से कहें कि Supabase में supabase_update4.sql चलाएँ':m};
@@ -1815,7 +1829,7 @@ function render(){
   if(r==='admin'&&p[1]==='tables'&&window.QRCode){document.querySelectorAll('[data-qr]').forEach(el=>{el.innerHTML='';try{new QRCode(el,{text:el.dataset.qr,width:140,height:140,colorDark:'#121212',colorLight:'#ffffff'})}catch(e){}})}
   if(r==='admin'&&isStaff()&&p[1]==='staff'&&Date.now()-STAT>8000){STAT=Date.now();loadStaffList();loadRiders()}
   drawQRs(document.querySelector('.billview'));
-  {const hh2=location.hash.split('/');if(hh2[0]==='#/track'){const to=getOrder(decodeURIComponent(hh2[1]||''));if(to&&to.mode==='delivery'&&to.dstat==='OUT'&&document.getElementById('dmap')){initTrackMap(to);if(RLOC&&RLOC.lat!=null){moveRider([RLOC.lat,RLOC.lng]);updateInfo(to)}}}}
+  {const hh2=(location.hash||'').slice(2).split('/');if(hh2[0]==='track'){const to=getOrder(decodeURIComponent(hh2[1]||''));if(to&&to.mode==='delivery'&&to.dstat==='OUT'&&document.getElementById('dmap')){openMap(to);if(TINFO)setInfo(TINFO);if(RLOC&&RLOC.lat!=null){if(TM)moveRider([RLOC.lat,RLOC.lng]);updateInfo(to)}}}}
   if(location.hash.startsWith('#/cart')&&isDel()&&!DL&&!window.__autoLoc&&navigator.permissions&&navigator.permissions.query){window.__autoLoc=true;navigator.permissions.query({name:'geolocation'}).then(pm=>{if(pm.state==='granted')getLoc()}).catch(()=>{})}
   lastSig=sigOf();
 }
