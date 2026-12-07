@@ -570,6 +570,20 @@ button .ic:only-child,.fabw .ic{margin-right:0}
 .cmpbtn>svg{width:28px;height:28px;flex:none;margin:0!important}
 .cmpbtn.wa{border-color:#25D366}
 </style>
+<style id="lp-css">
+.lp-mask{position:fixed;inset:0;z-index:200;background:#fff;display:flex;flex-direction:column;color:#252525}
+.lp-top{display:flex;gap:8px;padding:10px;padding-top:calc(10px + env(safe-area-inset-top,0px));background:#fff;border-bottom:1px solid #e7e2d8}
+.lp-q{flex:1;min-width:0;padding:11px 12px;border:1px solid #ddd;border-radius:10px;font-size:16px;background:#fff;color:#252525}
+.lp-b{width:44px;border:1px solid #ddd;background:#fff;border-radius:10px;font-size:18px;color:#252525}
+.lp-res{max-height:30vh;overflow:auto;background:#fff}.lp-r{padding:11px 14px;border-bottom:1px solid #eee;font-size:14px;cursor:pointer}
+.lp-mapw{position:relative;flex:1;min-height:0}#lpmap{position:absolute;inset:0}
+.lp-pin{position:absolute;left:50%;top:50%;transform:translate(-50%,-100%);font-size:38px;line-height:1;z-index:500;pointer-events:none;filter:drop-shadow(0 3px 2px rgba(0,0,0,.4))}
+.lp-me{position:absolute;right:12px;bottom:12px;z-index:500;width:46px;height:46px;border-radius:50%;border:0;background:#fff;font-size:24px;box-shadow:0 2px 8px rgba(0,0,0,.3);color:#252525}
+.lp-sheet{padding:10px 14px calc(12px + env(safe-area-inset-bottom,0px));background:#fff;border-top:1px solid #e7e2d8}
+.lp-ch{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px}.lp-ch .chipn{flex:none;white-space:nowrap}
+.lp-ad{font-weight:600;font-size:15px;margin:2px 0}.lp-dist{font-size:13px;color:#77736B;margin-bottom:8px}
+.lpchk{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:14px}.lpchk input{width:20px;height:20px;flex:none}
+</style>
 </head>
 <body>
 <div id="app"></div><div id="bill"></div>
@@ -959,6 +973,7 @@ function delPanel(){if(!isDel())return'';const hi=lang==='hi',tt=lineTotals();
   const inp='width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font-size:15px;margin-top:6px;background:#fff;color:var(--charcoal);font-family:inherit';
   return `<div class="panel" id="delp"><b>🛵 ${hi?'होम डिलीवरी – आपका पता':'Home delivery – your address'}</b>
    <button type="button" class="btn ${okLoc?'btn-secondary':'btn-primary'}" style="margin-top:8px" data-act="getloc">${DLBUSY?'⏳ ':'📍 '}${okLoc?(hi?'लोकेशन दोबारा लें':'Refresh my location'):(hi?'मेरी लाइव लोकेशन लें':'Use my live location')}</button>
+   <button type="button" class="btn btn-secondary" style="margin-top:8px" data-act="lp-open">🗺 ${hi?'मैप पर लोकेशन चुनें (दोस्त/परिवार के लिए भी)':'Choose on map (for friends/family too)'}</button>${lpRecentChips()}${lpFriendBox()}
    <div style="margin-top:8px;font-size:14px;color:${far?'#B42318':'var(--gray)'}">${okLoc?`✓ ${hi?'लोकेशन मिल गई':'Location captured'} (±${Math.round(DL.acc||0)} m)${km!=null?` · ${km.toFixed(1)} km`:''} · <a href="https://www.google.com/maps?q=${DL.lat},${DL.lng}" target="_blank" rel="noopener">${hi?'मैप में देखें':'View on map'}</a>`:(hi?'👆 राइडर आप तक सही पहुँचे, इसके लिए फ़ोन की लोकेशन चालू करके यह बटन दबाएँ':'👆 Turn on location and tap so the rider can find you')}${far?`<br><b>${hi?'माफ़ कीजिए, आप हमारे डिलीवरी क्षेत्र ('+CFG.delKm+' km) से बाहर हैं':'Sorry, you are outside our delivery area ('+CFG.delKm+' km)'}</b>`:''}</div>
    <label style="display:block;margin-top:10px;font-size:13px;color:var(--gray)">${hi?'पता (लोकेशन से अपने आप भरता है – बदल सकते हैं)':'Address (auto-filled from your location – editable)'}<textarea id="addr" rows="3" style="${inp};resize:vertical" placeholder="${hi?'पूरा पता लिखें':'Type your full address'}">${esc(addrText)}</textarea></label>
    <div id="adrst" style="font-size:13px;color:var(--gray);margin-top:4px">${geoMsg()}</div>
@@ -1014,7 +1029,7 @@ function trimRoute(pos){if(!TM||!ROUTE.pts||ROUTE.oid!==TM.oid||!TM.rline||!pos)
 function bearing(a,b){const r=Math.PI/180,dl=(b[1]-a[1])*r,y=Math.sin(dl)*Math.cos(b[0]*r),x=Math.cos(a[0]*r)*Math.sin(b[0]*r)-Math.sin(a[0]*r)*Math.cos(b[0]*r)*Math.cos(dl);return(Math.atan2(y,x)/r+360)%360}
 function setDir(west){if(!TM||!TM.rider)return;TM.west=!!west;const e=TM.rider.getElement&&TM.rider.getElement(),i=e&&e.querySelector('.rmk');if(i)i.classList.toggle('west',!!west)}
 function setStop(st){if(!TM||!TM.rider)return;const e=TM.rider.getElement&&TM.rider.getElement(),i=e&&e.querySelector('.rmk');if(i)i.classList.toggle('stop',!!st)}
-function fitAll(force){if(!TM||!TM.map)return;if(TM.user&&!force)return;const pts=[];if(TM.rpts&&TM.rpts.length>1)pts.push(...TM.rpts);else{if(TM.pos)pts.push(TM.pos);if(TM.home)pts.push(TM.home)}
+function fitAll(force){if(!TM||!TM.map)return;if((TM.user||TM.follow)&&!force)return;const pts=[];if(TM.rpts&&TM.rpts.length>1)pts.push(...TM.rpts);else{if(TM.pos)pts.push(TM.pos);if(TM.home)pts.push(TM.home)}
   if(pts.length<2)return;TM.prog=true;try{TM.map.fitBounds(pts,{padding:[66,66],maxZoom:17})}catch(e){}setTimeout(()=>{if(TM)TM.prog=false},900)}
 function initTrackMap(o){const el=document.getElementById('dmap');if(!el||!(window.L&&L.map))return;
   if(TM&&TM.el===el&&el.firstChild)return;
@@ -1028,23 +1043,23 @@ function initTrackMap(o){const el=document.getElementById('dmap');if(!el||!(wind
     let rider=null,line=null;
     if(home)L.marker(home,{icon:dstIcon(),zIndexOffset:500}).addTo(map);
     if(CFG.delLat&&CFG.delLng)L.marker([CFG.delLat,CFG.delLng],{icon:mkI('<div class="mkhome">🍽</div>',40,40,20,36)}).addTo(map);
-    if(has){rider=L.marker(start,{icon:mkI(rmkHtml(),96,64,48,58),zIndexOffset:1000}).addTo(map);if(home)line=L.polyline([start,home],{color:'#1f2937',weight:4,dashArray:'8 8',opacity:.8}).addTo(map)}
-    TM={el,map,rider,line,pos:has?start:null,home,anim:0,oid:o.id,rpts:null,rline:null,rcase:null,chip:null,user:false,prog:false,hdg:0};
-    map.on('dragstart',()=>{if(TM)TM.user=true});map.on('zoomstart',()=>{if(TM&&!TM.prog)TM.user=true});
+    if(has){rider=L.marker(start,{icon:mkI(rmkHtml(),96,64,48,58),zIndexOffset:1000}).addTo(map);if(home)line=L.polyline([start,home],{color:'#f5b301',weight:6,opacity:1,lineCap:'round'}).addTo(map)}
+    TM={el,map,rider,line,pos:has?start:null,home,anim:0,oid:o.id,rpts:null,rline:null,rcase:null,chip:null,user:false,prog:false,hdg:0};if(rider){setHdg((RLOC&&RLOC.hdg!=null)?RLOC.hdg:(home?bearing(start,home):90));setStop(true)}
+    map.on('dragstart',()=>{if(TM){TM.user=true;TM.follow=false}});map.on('zoomstart',()=>{if(TM&&!TM.prog)TM.user=true});
     const bw=document.createElement('div');bw.className='mapbtns';
     bw.innerHTML='<button type="button" data-m="rider" title="'+(hi?'राइडर पर ज़ूम':'Zoom to rider')+'" aria-label="'+(hi?'राइडर पर ज़ूम':'Zoom to rider')+'">🛵</button><button type="button" data-m="route" title="'+(hi?'पूरा रास्ता':'Full route')+'" aria-label="'+(hi?'पूरा रास्ता':'Full route')+'">🧭</button>';
     bw.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(!b||!TM)return;e.stopPropagation();
-      if(b.getAttribute('data-m')==='rider'){if(TM.pos){TM.user=true;try{TM.map.setView(TM.pos,17)}catch(x){}}}else{TM.user=false;fitAll(true)}});
+      if(b.getAttribute('data-m')==='rider'){if(TM.pos){TM.follow=true;TM.user=false;TM.prog=true;try{TM.map.setView(TM.pos,17)}catch(x){}setTimeout(()=>{if(TM)TM.prog=false},900)}}else{TM.follow=false;TM.user=false;fitAll(true)}});
     ['mousedown','touchstart','dblclick','wheel','pointerdown'].forEach(ev=>bw.addEventListener(ev,e=>e.stopPropagation()));
     el.appendChild(bw);
     setTimeout(()=>{try{map.invalidateSize()}catch(e){}},250);
     if(home&&has)fitAll(true);else if(home&&CFG.delLat&&CFG.delLng)map.fitBounds([[CFG.delLat,CFG.delLng],home],{padding:[40,40],maxZoom:16})}catch(e){console.error(e);TM=null;el.innerHTML='<div class="nomap" style="padding:12px;text-align:center">'+(hi?'नक़्शा खोलने में गलती: ':'Map error: ')+esc(String((e&&e.message)||e))+'</div>'}}
 function moveRider(to){if(!TM||!TM.map)return;
-  if(!TM.rider){try{TM.rider=L.marker(to,{icon:mkI(rmkHtml(),96,64,48,58),zIndexOffset:1000}).addTo(TM.map);TM.pos=to;setDir(((RLOC&&RLOC.hdg!=null)?RLOC.hdg:(TM.home?bearing(to,TM.home):90))>180);setStop(true);
-    if(TM.home&&!TM.rline){TM.line=L.polyline([to,TM.home],{color:'#1f2937',weight:4,dashArray:'8 8',opacity:.8}).addTo(TM.map)}fitAll(false)}catch(e){console.error(e)}return}
-  const from=TM.pos||to,t0=performance.now(),D=1500;cancelAnimationFrame(TM.anim);trimRoute(to);
-  try{const mv=hav(from[0],from[1],to[0],to[1])*1000;setStop(mv<3);if(mv>4)setDir(bearing(from,to)>180)}catch(e){}
-  const step=now=>{const k=Math.min(1,(now-t0)/D),la=from[0]+(to[0]-from[0])*k,ln=from[1]+(to[1]-from[1])*k;TM.rider.setLatLng([la,ln]);TM.pos=[la,ln];
+  if(!TM.rider){try{TM.rider=L.marker(to,{icon:mkI(rmkHtml(),96,64,48,58),zIndexOffset:1000}).addTo(TM.map);TM.pos=to;setHdg((RLOC&&RLOC.hdg!=null)?RLOC.hdg:(TM.home?bearing(to,TM.home):90));setStop(true);
+    if(TM.home&&!TM.rline){TM.line=L.polyline([to,TM.home],{color:'#f5b301',weight:6,opacity:1,lineCap:'round'}).addTo(TM.map)}fitAll(false)}catch(e){console.error(e)}return}
+  const from=TM.pos||to,t0=performance.now(),D=lpDur();cancelAnimationFrame(TM.anim);trimRoute(to);
+  try{const mv=hav(from[0],from[1],to[0],to[1])*1000;setStop(mv<3);let hd=null;if(mv>2&&RLOC&&RLOC.hdg!=null&&!isNaN(RLOC.hdg))hd=RLOC.hdg;else if(mv>4)hd=bearing(from,to);else if(TM.rpts&&TM.rpts.length>1&&hav(to[0],to[1],TM.rpts[1][0],TM.rpts[1][1])*1000>5)hd=bearing(to,TM.rpts[1]);if(hd!=null){const d=((hd-(TM.hs==null?hd:TM.hs)+540)%360)-180;TM.hs=((TM.hs==null?hd:TM.hs)+d*.6+360)%360;setHdg(TM.hs)}}catch(e){}
+  const step=now=>{const k=Math.min(1,(now-t0)/D),la=from[0]+(to[0]-from[0])*k,ln=from[1]+(to[1]-from[1])*k;TM.rider.setLatLng([la,ln]);TM.pos=[la,ln];if(TM.follow&&!TM.user)lpFollow(TM.pos);if(now-(TM.ct||0)>500){TM.ct=now;lpChip()}
     if(TM.line&&TM.home)TM.line.setLatLngs([[la,ln],TM.home]);
     if(TM.rpts&&TM.rpts.length>1){TM.rpts[0]=[la,ln];if(TM.rline)TM.rline.setLatLngs(TM.rpts);if(TM.rcase)TM.rcase.setLatLngs(TM.rpts);if(TM.rflow)TM.rflow.setLatLngs(TM.rpts)}
     if(k<1)TM.anim=requestAnimationFrame(step)};
@@ -1602,6 +1617,7 @@ async function placeOrder0(){
   if(isDel()){const tt0=lineTotals(),okLoc=DL&&DL.lat!=null&&Date.now()-(DL.t||0)<30*60000,km=okLoc?distKm(DL.lat,DL.lng):null;
     const rej=m=>{toast(m);const pb=document.querySelector('[data-act="place"]');if(pb)pb.disabled=false};
     if(fullAddr().length<8){const e1=document.getElementById('addr');if(e1&&e1.scrollIntoView)e1.scrollIntoView({block:'center'});return rej(lang==='hi'?'डिलीवरी का पूरा पता लिखें':'Please enter your full address')}
+    if(LPF.on&&(String(LPF.n).trim().length<2||String(LPF.p).replace(/\D/g,'').length!==10))return rej(lang==='hi'?'पाने वाले का नाम और 10 अंकों का मोबाइल डालें':'Enter receiver name and 10-digit mobile');
     if(km!=null&&km>CFG.delKm)return rej(lang==='hi'?'आप हमारे डिलीवरी क्षेत्र से बाहर हैं':'You are outside our delivery area');
     if(CFG.delMin>0&&(tt0.sub-tt0.disc)<CFG.delMin)return rej((lang==='hi'?'डिलीवरी के लिए न्यूनतम ऑर्डर ₹':'Minimum order for delivery ₹')+CFG.delMin);
     if(!okLoc&&!confirm(lang==='hi'?'लोकेशन नहीं ली गई – राइडर को आपका घर ढूँढना मुश्किल होगा। फिर भी ऑर्डर भेजें?':'Location not captured – the rider may struggle to find you. Place the order anyway?')){const pb=document.querySelector('[data-act="place"]');if(pb)pb.disabled=false;return}}
@@ -1611,7 +1627,7 @@ async function placeOrder0(){
   const no=await nextNo();
   const o={id:CFG.prefix+no,token:rnd(),table:(isDel()?-1:Math.max(0,TABLE)),name:custName.trim(),mobile:mob,items,note:noteText.trim(),sub,tax,disc,creditUsed:tl0.credit||0,coupon:tl0.coupon||null,refCode:rc.ref_code||null,rewardCode:rwd?rwd.code:null,total:tl0.total,status:'NEW',pay:payMode,created:Date.now(),updated:Date.now(),paid:false};
   if(isDel()){const okL=DL&&DL.lat!=null&&Date.now()-(DL.t||0)<30*60000,kmv=okL?distKm(DL.lat,DL.lng):null;
-    Object.assign(o,{mode:'delivery',dstat:'WAIT',otp:otp4(),dfee:tl0.dfee||0,addr:{t:fullAddr(),lm:String(landText||'').trim(),near:String(nearText||'').trim(),lat:okL?DL.lat:null,lng:okL?DL.lng:null,acc:okL?Math.round(DL.acc||0):null,km:kmv!=null?+kmv.toFixed(1):null}})}
+    Object.assign(o,{mode:'delivery',dstat:'WAIT',otp:otp4(),dfee:tl0.dfee||0,addr:{t:fullAddr()+(LPF.on?' | 🎁 '+String(LPF.n).trim().slice(0,40)+' · '+String(LPF.p).replace(/\D/g,'').slice(-10):''),lm:String(landText||'').trim(),near:String(nearText||'').trim(),lat:okL?DL.lat:null,lng:okL?DL.lng:null,acc:okL?Math.round(DL.acc||0):null,km:kmv!=null?+kmv.toFixed(1):null,...(LPF.on?{fn:String(LPF.n).trim().slice(0,40),fp:String(LPF.p).replace(/\D/g,'').slice(-10)}:{}),pk:(okL&&DL.picked)?1:0}});try{lpRemember()}catch(e){}}
   if(sb){if(!(await submitOrder(o)))return}else{const all=getOrders();all.push(o);setOrders(all)}
   if(payMode==='upi')upiPop=true;payMode=null;
   const my=load('rd_my',[]);my.push({id:o.id,token:o.token,d:Date.now()});save('rd_my',my);save('rd_ref','');CPN='';save('rd_cpn','');if(sb)loadCard();
@@ -2073,6 +2089,57 @@ document.addEventListener('keydown',e=>{const t0=e.target;if(e.key==='Enter'&&t0
 document.addEventListener('input',e=>{if(e.target.id==='sq'){SQ=e.target.value;const el=document.getElementById('secs');if(el)el.innerHTML=deemoji(menuSecs())}});
 document.addEventListener('change',e=>{if(e.target.id==='tsel'){TABLE=Number(e.target.value)||0;try{sessionStorage.setItem('rd_table',String(TABLE));sessionStorage.setItem('rd_mode_set','1')}catch(x){}render()}});
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEFI=e;if(location.hash===''||location.hash==='#/')render()});
+
+/* ===== LIVE NAV + MAP LOCATION PICKER (added) ===== */
+let LPR=load('rd_recent',[]),LPF=load('rd_friend',{on:false,n:'',p:''}),LP=null,LPC={};
+const lpHi=()=>lang==='hi';
+function lpDur(){const n=Date.now(),g=TM&&TM.lt?n-TM.lt:4000;if(TM)TM.lt=n;return Math.max(1200,Math.min(6000,g))}
+function setHdg(h){if(!TM||!TM.rider||h==null||isNaN(h))return;h=((h%360)+360)%360;const e=TM.rider.getElement&&TM.rider.getElement(),ic=e&&e.querySelector('.rico');if(!ic)return;
+  const west=h>180,th=west?270-h:h-90;if(!!TM.west!==west)setDir(west);TM.hdg=h;ic.style.transform=(west?'scaleX(-1) ':'')+'rotate('+th.toFixed(1)+'deg)'}
+function lpFollow(pos){try{const p=TM.map.latLngToContainerPoint(pos),s=TM.map.getSize(),dx=p.x-s.x/2,dy=p.y-s.y/2;if(Math.abs(dx)>1||Math.abs(dy)>1)TM.map.panBy([dx,dy],{animate:false})}catch(e){}}
+function lpChip(){try{const o=getOrder(TM.oid);if(!o)return;const rm=remain(o),ce=TM.chip&&TM.chip.getElement&&TM.chip.getElement(),cc=ce&&ce.querySelector('.rchip');if(cc&&rm)cc.textContent=fmtKm(rm.km)+' · '+rm.min+(lpHi()?' मिनट':' min')}catch(e){}}
+function lpRemember(){if(!DL||DL.lat==null)return;const t=String(addrText||'').trim();if(!t)return;LPR=LPR.filter(x=>hav(x.lat,x.lng,DL.lat,DL.lng)>.05);LPR.unshift({lat:DL.lat,lng:DL.lng,t:t,lm:String(landText||'').trim()});LPR=LPR.slice(0,6);save('rd_recent',LPR)}
+function lpRecentChips(){if(!LPR.length)return'';return `<div style="margin-top:8px"><small style="color:var(--gray)">🕘 ${lpHi()?'हाल की लोकेशन':'Recent locations'}</small><div class="chipsn">${LPR.map((x,i)=>`<button type="button" class="chipn" data-act="lp-rec" data-i="${i}">${esc((x.lm?x.lm+', ':'')+x.t.slice(0,30))}</button>`).join('')}</div></div>`}
+function lpFriendBox(){const hi=lpHi(),f=LPF,s='width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font-size:15px;margin-top:6px;background:#fff;color:var(--charcoal);font-family:inherit';
+  return `<label class="lpchk"><input type="checkbox" data-act="lp-fr" ${f.on?'checked':''}> 🎁 ${hi?'यह ऑर्डर किसी और (दोस्त/परिवार) को भेजना है':'Send this order to someone else'}</label>${f.on?`<input id="lpfn" value="${esc(f.n)}" style="${s}" placeholder="${hi?'पाने वाले का नाम':'Receiver name'}"><input id="lpfp" inputmode="numeric" maxlength="10" value="${esc(f.p)}" style="${s}" placeholder="${hi?'पाने वाले का मोबाइल (10 अंक)':'Receiver mobile (10 digits)'}">`:''}`}
+async function lpAreas(lat,lng){const k=lat.toFixed(2)+','+lng.toFixed(2);if(LPC[k])return LPC[k];
+  try{const f='(around:5000,'+lat+','+lng+')',q='[out:json][timeout:10];(node'+f+'[name][place~"^(suburb|neighbourhood|quarter|village|town|hamlet|locality)$"];nwr'+f+'[name][amenity~"^(hospital|bus_station|marketplace)$"];nwr'+f+'[name][railway=station];nwr'+f+'[name][shop=mall];);out center 60;';
+    const j=await fetchJSON('https://overpass-api.de/api/interpreter?data='+encodeURIComponent(q),10000),seen={},out=[];
+    (j.elements||[]).forEach(e=>{const tg=e.tags||{},n=String((lang==='hi'&&tg['name:hi'])||tg.name||'').trim(),la=e.lat!=null?e.lat:(e.center&&e.center.lat),ln=e.lon!=null?e.lon:(e.center&&e.center.lon);if(!n||la==null||ln==null||seen[n.toLowerCase()])return;seen[n.toLowerCase()]=1;const d=hav(lat,lng,la,ln);if(d<.15)return;out.push({n:n.slice(0,30),la,ln,d})});
+    return LPC[k]=out.sort((x,y)=>x.d-y.d).slice(0,12)}catch(e){return[]}}
+function lpOpen(){ensureLeaflet().then(ok=>{if(!ok){toast(lpHi()?'नक़्शा लोड नहीं हुआ – इंटरनेट जाँचें':'Map could not load');return}lpBuild()})}
+function lpBuild(){if(LP)return;const hi=lpHi(),start=(DL&&DL.lat!=null)?[DL.lat,DL.lng]:((CFG.delLat&&CFG.delLng)?[CFG.delLat,CFG.delLng]:[26.85,80.95]);
+  const m=document.createElement('div');m.className='lp-mask';
+  m.innerHTML=`<div class="lp-top"><button type="button" class="lp-b" data-lp="x" aria-label="close">✕</button><input id="lpq" class="lp-q" placeholder="${hi?'जगह / इलाका खोजें…':'Search area / place…'}" autocomplete="off"><button type="button" class="lp-b" data-lp="go">🔍</button></div><div id="lpres" class="lp-res"></div><div class="lp-mapw"><div id="lpmap"></div><div class="lp-pin">📍</div><button type="button" class="lp-me" data-lp="me" aria-label="my location">⌖</button></div><div class="lp-sheet"><div id="lpch" class="lp-ch"></div><div id="lpad" class="lp-ad">…</div><div id="lpdist" class="lp-dist"></div><button type="button" class="btn btn-primary" data-lp="ok">${hi?'यही लोकेशन चुनें':'Confirm this location'}</button></div>`;
+  document.body.appendChild(m);
+  const map=L.map('lpmap',{zoomControl:false}).setView(start,16);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+  LP={m,map,tok:0,tm:null,areas:[],res:[]};
+  const chips=()=>{const a=[];a.push(`<button type="button" class="chipn on" data-lp="me">⌖ ${hi?'मेरी लोकेशन':'My location'}</button>`);
+    LP.areas.forEach((x,i)=>a.push(`<button type="button" class="chipn" data-lp="ar" data-i="${i}">📍 ${esc(x.n)} · ${x.d.toFixed(1)} km</button>`));
+    LPR.forEach((x,i)=>a.push(`<button type="button" class="chipn" data-lp="rc" data-i="${i}">🕘 ${esc((x.lm?x.lm+', ':'')+x.t.slice(0,24))}</button>`));LP.m.querySelector('#lpch').innerHTML=a.join('')};LP.chips=chips;chips();
+  const upd=()=>{if(!LP)return;const c=map.getCenter(),dk=distKm(c.lat,c.lng),el=LP.m.querySelector('#lpdist');
+    el.innerHTML=dk==null?'':(dk>CFG.delKm?`<b style="color:#B42318">${hi?'डिलीवरी क्षेत्र ('+CFG.delKm+' km) से बाहर':'Outside delivery area ('+CFG.delKm+' km)'} · ${dk.toFixed(1)} km</b>`:`${hi?'रेस्टोरेंट से दूरी':'Distance from restaurant'}: ${dk.toFixed(1)} km`);
+    const t=++LP.tok;LP.m.querySelector('#lpad').textContent='…';reverseGeo(c.lat,c.lng).then(ad=>{if(LP&&t===LP.tok)LP.m.querySelector('#lpad').textContent=ad||(hi?'चुनी हुई जगह':'Selected spot')}).catch(()=>{})};
+  map.on('moveend',()=>{clearTimeout(LP&&LP.tm);if(LP)LP.tm=setTimeout(upd,450)});upd();
+  lpAreas(start[0],start[1]).then(a=>{if(LP){LP.areas=a;chips()}});
+  const search=async()=>{const q=LP.m.querySelector('#lpq').value.trim(),box=LP.m.querySelector('#lpres');if(q.length<3)return;box.innerHTML='<div class="lp-r">⏳</div>';
+    try{const c=map.getCenter(),j=await fetchJSON('https://nominatim.openstreetmap.org/search?format=json&limit=6&accept-language='+(hi?'hi':'en')+'&viewbox='+(c.lng-.6)+','+(c.lat+.6)+','+(c.lng+.6)+','+(c.lat-.6)+'&q='+encodeURIComponent(q),8000);
+      LP.res=(j||[]).map(r=>({n:String(r.display_name||'').slice(0,70),la:+r.lat,ln:+r.lon}));box.innerHTML=LP.res.length?LP.res.map((r,i)=>`<div class="lp-r" data-lp="sr" data-i="${i}">${esc(r.n)}</div>`).join(''):`<div class="lp-r">${hi?'कुछ नहीं मिला':'No results'}</div>`}catch(e){box.innerHTML=`<div class="lp-r">${hi?'खोज नहीं हो पाई':'Search failed'}</div>`}};
+  const goto=(la,ln)=>{map.setView([la,ln],17);LP.m.querySelector('#lpres').innerHTML=''};
+  m.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='lpq')search()});
+  m.addEventListener('click',e=>{const b=e.target.closest('[data-lp]');if(!b||!LP)return;const k=b.dataset.lp,i=Number(b.dataset.i);
+    if(k==='x')lpClose();else if(k==='go')search();
+    else if(k==='me'){if(!navigator.geolocation)return;navigator.geolocation.getCurrentPosition(p=>goto(p.coords.latitude,p.coords.longitude),()=>toast(hi?'लोकेशन की अनुमति दें':'Please allow location'),{enableHighAccuracy:true,timeout:12000})}
+    else if(k==='ar'&&LP.areas[i])goto(LP.areas[i].la,LP.areas[i].ln);else if(k==='rc'&&LPR[i])goto(LPR[i].lat,LPR[i].lng);else if(k==='sr'&&LP.res[i])goto(LP.res[i].la,LP.res[i].ln);
+    else if(k==='ok'){const c=map.getCenter(),dk=distKm(c.lat,c.lng);if(dk!=null&&dk>CFG.delKm){toast(hi?'यह जगह हमारे डिलीवरी क्षेत्र से बाहर है':'This spot is outside our delivery area');return}
+      DL={lat:c.lat,lng:c.lng,acc:0,t:Date.now(),picked:1};save('rd_dl',DL);lpClose();render();afterLoc(DL.t)}});
+  setTimeout(()=>{try{map.invalidateSize()}catch(e){}},200)}
+function lpClose(){if(!LP)return;try{clearTimeout(LP.tm);LP.map.remove()}catch(e){}try{LP.m.remove()}catch(e){}LP=null}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act^="lp-"]');if(!b||b.tagName==='INPUT')return;e.stopPropagation();const a=b.dataset.act;
+  if(a==='lp-open')lpOpen();
+  else if(a==='lp-rec'){const x=LPR[Number(b.dataset.i)];if(!x)return;DL={lat:x.lat,lng:x.lng,acc:0,t:Date.now(),picked:1};save('rd_dl',DL);addrText=x.t;landText=x.lm||'';save('rd_addr',addrText);save('rd_land',landText);render()}},true);
+document.addEventListener('change',e=>{const x=e.target;if(x&&x.dataset&&x.dataset.act==='lp-fr'){LPF.on=x.checked;save('rd_friend',LPF);render()}});
+document.addEventListener('input',e=>{const x=e.target;if(!x)return;if(x.id==='lpfn'){LPF.n=x.value;save('rd_friend',LPF)}else if(x.id==='lpfp'){LPF.p=x.value.replace(/\D/g,'').slice(0,10);if(x.value!==LPF.p)x.value=LPF.p;save('rd_friend',LPF)}});
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b||b.tagName==='INPUT'||b.tagName==='SELECT')return;
   const a=b.dataset.act,id=b.dataset.id;
