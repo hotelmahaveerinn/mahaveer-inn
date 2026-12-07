@@ -2,6 +2,8 @@
 <html lang="hi">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' data: blob:; connect-src 'self' https://gloasbxkybbqtaoyipcj.supabase.co wss://gloasbxkybbqtaoyipcj.supabase.co https://nominatim.openstreetmap.org https://overpass-api.de https://router.project-osrm.org https://api.bigdatacloud.net; frame-src https://maps.google.com https://www.google.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0e0d0a">
 <title>Hotel Mahaveer Inn – Table Order</title>
@@ -584,6 +586,12 @@ button .ic:only-child,.fabw .ic{margin-right:0}
 .lp-ad{font-weight:600;font-size:15px;margin:2px 0}.lp-dist{font-size:13px;color:#77736B;margin-bottom:8px}
 .lpchk{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:14px}.lpchk input{width:20px;height:20px;flex:none}
 </style>
+<style id="nv-css">
+.nv-ban{display:flex;gap:6px;align-items:center;padding:10px;padding-top:calc(10px + env(safe-area-inset-top,0px));background:#1b1b1b;color:#fff}
+.nv-ic{font-size:34px;width:46px;text-align:center}.nv-tx{flex:1;min-width:0;display:flex;flex-direction:column}.nv-tx b{font-size:24px}.nv-tx span{font-size:14px;opacity:.9;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nv-ban .lp-b{width:40px;height:40px;background:#333;color:#fff;border-color:#444;font-size:15px}#nvmap{position:absolute;inset:0}
+.nv-foot{padding:10px 14px calc(12px + env(safe-area-inset-bottom,0px));background:#fff;font-weight:600;text-align:center;border-top:1px solid #e7e2d8;color:#252525;font-size:15px}
+</style>
 </head>
 <body>
 <div id="app"></div><div id="bill"></div>
@@ -837,6 +845,7 @@ function load(k,d){try{const v=localStorage.getItem(k);if(v!==null)return JSON.p
 function save(k,v){mem[k]=v;if(k==='rd_menu'){MO=v;pushMenu(v)}try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 var MYMOB;let DIRTY={},RECOVERY=false,ORD=[],SNAP={},MO={},SESSION=null;
 const sb=(window.supabase&&/^https?:/.test(CFG.sbUrl))?supabase.createClient(CFG.sbUrl,CFG.sbKey):null;
+try{if(sb&&Date.now()-(+localStorage.getItem('rd_ka')||0)>43200000){localStorage.setItem('rd_ka',String(Date.now()));sb.rpc('keepalive').then(()=>{},()=>{})}}catch(e){}
 const getOrders=()=>ORD;
 const sigOf=()=>ORD.map(o=>o.id+':'+o.updated+(o.paid?1:0)).join('|')+JSON.stringify(MO)+CALLS.map(c=>c.id).join()+WL.length;
 async function pull(force){if(!sb)return;try{
@@ -947,7 +956,8 @@ const fullAddr=()=>[String(landText||'').trim(),String(addrText||'').trim(),Stri
 async function fetchJSON(url,ms){const c=typeof AbortController!=='undefined'?new AbortController():null,tm=setTimeout(()=>{try{c&&c.abort()}catch(e){}},ms||7000);
   try{const r=await fetch(url,c?{signal:c.signal}:{});if(!r.ok)throw new Error('http '+r.status);return await r.json()}finally{clearTimeout(tm)}}
 const uniqJoin=a=>a.filter(Boolean).filter((x,i,arr)=>arr.indexOf(x)===i).join(', ');
-async function reverseGeo(lat,lng){
+async function reverseGeo(lat,lng){try{const t=await lpRev(lat,lng);if(t)return t}catch(e){}return reverseGeo0(lat,lng)}
+async function reverseGeo0(lat,lng){
   try{const j=await fetchJSON('https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&addressdetails=1&accept-language='+(lang==='hi'?'hi,en':'en')+'&lat='+lat+'&lon='+lng);
     if(j&&j.address){const a=j.address,t=uniqJoin([a.road||a.pedestrian||a.footway||a.path,a.neighbourhood||a.suburb||a.residential||a.quarter||a.hamlet,a.village||a.town||a.city_district||a.city||a.county,a.state_district,a.postcode]);if(t.length>=6)return t}
     if(j&&j.display_name)return String(j.display_name).split(',').slice(0,5).join(',').trim()}catch(e){}
@@ -1059,7 +1069,7 @@ function moveRider(to){if(!TM||!TM.map)return;
     if(TM.home&&!TM.rline){TM.line=L.polyline([to,TM.home],{color:'#f5b301',weight:6,opacity:1,lineCap:'round'}).addTo(TM.map)}fitAll(false)}catch(e){console.error(e)}return}
   const from=TM.pos||to,t0=performance.now(),D=lpDur();cancelAnimationFrame(TM.anim);trimRoute(to);
   try{const mv=hav(from[0],from[1],to[0],to[1])*1000;setStop(mv<3);let hd=null;if(mv>2&&RLOC&&RLOC.hdg!=null&&!isNaN(RLOC.hdg))hd=RLOC.hdg;else if(mv>4)hd=bearing(from,to);else if(TM.rpts&&TM.rpts.length>1&&hav(to[0],to[1],TM.rpts[1][0],TM.rpts[1][1])*1000>5)hd=bearing(to,TM.rpts[1]);if(hd!=null){const d=((hd-(TM.hs==null?hd:TM.hs)+540)%360)-180;TM.hs=((TM.hs==null?hd:TM.hs)+d*.6+360)%360;setHdg(TM.hs)}}catch(e){}
-  const step=now=>{const k=Math.min(1,(now-t0)/D),la=from[0]+(to[0]-from[0])*k,ln=from[1]+(to[1]-from[1])*k;TM.rider.setLatLng([la,ln]);TM.pos=[la,ln];if(TM.follow&&!TM.user)lpFollow(TM.pos);if(now-(TM.ct||0)>500){TM.ct=now;lpChip()}
+  const step=now=>{const k=Math.min(1,(now-t0)/D),pp=lpPath(from,to,k),la=pp[0],ln=pp[1];if(pp[2]!=null)lpHd(pp[2]);TM.rider.setLatLng([la,ln]);TM.pos=[la,ln];if(TM.follow&&!TM.user)lpFollow(TM.pos);if(now-(TM.ct||0)>500){TM.ct=now;lpChip()}
     if(TM.line&&TM.home)TM.line.setLatLngs([[la,ln],TM.home]);
     if(TM.rpts&&TM.rpts.length>1){TM.rpts[0]=[la,ln];if(TM.rline)TM.rline.setLatLngs(TM.rpts);if(TM.rcase)TM.rcase.setLatLngs(TM.rpts);if(TM.rflow)TM.rflow.setLatLngs(TM.rpts)}
     if(k<1)TM.anim=requestAnimationFrame(step)};
@@ -1075,7 +1085,7 @@ function drawRoute(o){if(!TM||!TM.map||!ROUTE.pts||ROUTE.oid!==o.id||!window.L)r
     fitAll(false)}catch(e){console.error(e)}}
 async function routeUpdate(o){if(!TM||!TM.map||!TM.pos||!TM.home||ROUTE.busy||!window.fetch)return;
   const moved=ROUTE.from?hav(ROUTE.from[0],ROUTE.from[1],TM.pos[0],TM.pos[1])*1000:1e9;
-  if(ROUTE.oid===o.id&&moved<40&&Date.now()-ROUTE.t<30000)return;
+  if(ROUTE.oid===o.id&&(Date.now()-ROUTE.t<8000||(lpOff()<45&&Date.now()-ROUTE.t<60000)))return;
   ROUTE.busy=true;const f=TM.pos.slice(),h=TM.home.slice();let tm=null;
   try{const c=typeof AbortController!=='undefined'?new AbortController():null;tm=setTimeout(()=>{try{c&&c.abort()}catch(e){}},9000);
     const r=await fetch('https://router.project-osrm.org/route/v1/driving/'+f[1]+','+f[0]+';'+h[1]+','+h[0]+'?overview=full&geometries=geojson&alternatives=3',c?{signal:c.signal}:{});clearTimeout(tm);
@@ -1116,10 +1126,10 @@ function openMap(o){if(!document.getElementById('dmap'))return;
   if(!LWAIT){LWAIT=true;ensureLeaflet().then(ok=>{LWAIT=false;const e=document.getElementById('dmap');if(ok&&e){TM=null;e.innerHTML='';e.removeAttribute('data-fb');const oo=getOrder(o.id)||o;initTrackMap(oo);if(RLOC&&RLOC.lat!=null){moveRider([RLOC.lat,RLOC.lng]);if(ROUTE.pts&&ROUTE.oid===oo.id)drawRoute(oo);updateInfo(oo)}}})}}
 async function trackPoll(){if(TPB)return;const h=(location.hash||'').slice(2).split('/');if(h[0]!=='track'||!sb)return;const id=decodeURIComponent(h[1]||''),o=getOrder(id);
   if(!o||o.mode!=='delivery'||o.dstat!=='OUT')return;
-  TPB=true;try{openMap(o);const hi=lang==='hi',tok=myToken(id)||o.token||'',ph=(RLOC&&RLOC.phone)||(o.rider&&o.rider.phone)||'';
+  if(LPRT&&LPRT.ok&&LPRT.id===id&&Date.now()-LPRT.last<20000&&Date.now()-(LPRT.poll||0)<30000)return;TPB=true;try{openMap(o);if(LPRT)LPRT.poll=Date.now();const hi=lang==='hi',tok=myToken(id)||o.token||'',ph=(RLOC&&RLOC.phone)||(o.rider&&o.rider.phone)||'';
     const call=ph?`<br><a href="tel:${esc(ph)}">📞 ${hi?'राइडर को कॉल करें':'Call rider'}</a>`:'';
     if(!tok){setInfo((hi?'ट्रैकिंग सिर्फ़ उसी फ़ोन पर चलती है जिससे ऑर्डर किया था – वही फ़ोन/ब्राउज़र खोलें':'Live tracking works only on the phone that placed the order')+call);return}
-    let r;try{r=await sb.rpc('track_delivery',{p_id:id,p_token:tok})}catch(e){r={error:e}}
+    lpRT(id,tok);let r;try{r=await sb.rpc('track_delivery',{p_id:id,p_token:tok})}catch(e){r={error:e}}
     if(r.error){setInfo('⚠ '+(hi?'इंटरनेट/सर्वर की समस्या – दोबारा कोशिश कर रहे हैं…':'Connection problem – retrying…')+call);return}
     if(!r.data){setInfo('⚠ '+(hi?'ट्रैकिंग की अनुमति नहीं मिली':'Tracking not allowed for this order')+call);return}
     if(r.data.dstat!=='OUT')return;
@@ -1142,7 +1152,7 @@ function startShare(){if(RSH||!navigator.geolocation)return;RSH={last:0,pos:null
       if(r.error)RSH.err=rErr(r.error);else if(r.data===false)RSH.err='लॉगिन सही नहीं है – बाहर होकर दोबारा लॉगिन करें';else{RSH.ok=Date.now();RSH.err=''}}
     catch(e){if(RSH)RSH.err='इंटरनेट नहीं है – नेट चालू रखें'}
     shUI()};
-  RSH.wid=navigator.geolocation.watchPosition(p=>{if(!RSH)return;RSH.pos={lat:p.coords.latitude,lng:p.coords.longitude,acc:Math.round(p.coords.accuracy||0),hdg:(p.coords.heading==null||isNaN(p.coords.heading))?null:p.coords.heading};RSH.err=RSH.err&&/लोकेशन/.test(RSH.err)?'':RSH.err;if(Date.now()-RSH.last>=4000)send()},
+  RSH.wid=navigator.geolocation.watchPosition(p=>{if(!RSH)return;if(p.coords.accuracy>150&&RSH.pos)return;RSH.pos={lat:p.coords.latitude,lng:p.coords.longitude,acc:Math.round(p.coords.accuracy||0),hdg:(p.coords.heading==null||isNaN(p.coords.heading))?null:p.coords.heading};RSH.err=RSH.err&&/लोकेशन/.test(RSH.err)?'':RSH.err;if(Date.now()-RSH.last>=4000)send()},
     e=>{if(RSH)RSH.err=(e&&e.code===1)?'लोकेशन की अनुमति दें (फ़ोन/ब्राउज़र सेटिंग में Location चालू करें) – वरना ग्राहक आपको ट्रैक नहीं कर पाएगा':'लोकेशन नहीं मिल रही – खुले में जाएँ';setRMsg(RSH?RSH.err:'');shUI()},{enableHighAccuracy:true,maximumAge:2000,timeout:20000});
   RSH.hb=setInterval(()=>{if(RSH&&RSH.pos&&Date.now()-RSH.last>=9000)send();shUI()},3000);
   RSH.vis=()=>{if(!document.hidden){acq();send()}};document.addEventListener('visibilitychange',RSH.vis)}
@@ -1188,7 +1198,7 @@ function pageRider(){const m=RMSG?`<div class="notice" style="background:#FFF4E0
     <input id="rp" type="password" inputmode="numeric" maxlength="6" placeholder="${RTAB==='new'?'अपना PIN बनाएँ (4-6 अंक)':'आपका PIN'}" style="${fld}">
     <button type="button" class="btn btn-primary btn-lg" style="margin-top:12px" data-act="${RTAB==='new'?'rreg':'rlogin'}">${RTAB==='new'?'रजिस्टर करें':'लॉगिन'}</button>
     <small style="display:block;margin-top:8px;color:var(--gray)">${RTAB==='new'?'रजिस्टर करने के बाद एडमिन की मंज़ूरी के बाद ही ऑर्डर मिलेंगे।':'नाम-मोबाइल पहली बार रजिस्टर करना होगा, फिर इसी मोबाइल और PIN से लॉगिन करें।'}</small></div><div id="rmsg">${m}</div></div>`;
-  const rf=RF||{ready:[],mine:[]},card=(o,mine)=>{const a=o.addr||{},cod=o.pay!=='upi'&&!o.paid,eid=esc(o.id),nav=a.lat!=null?`<a class="btn btn-secondary" style="text-decoration:none;display:flex;justify-content:center" href="https://www.google.com/maps/dir/?api=1&destination=${a.lat},${a.lng}&travelmode=two-wheeler" target="_blank" rel="noopener">🗺 रास्ता (Google Maps)</a>`:'';
+  const rf=RF||{ready:[],mine:[]},card=(o,mine)=>{const a=o.addr||{},cod=o.pay!=='upi'&&!o.paid,eid=esc(o.id),nav=a.lat!=null?`<a class="btn btn-secondary" style="text-decoration:none;display:flex;justify-content:center" href="https://www.google.com/maps/dir/?api=1&destination=${a.lat},${a.lng}&travelmode=two-wheeler" target="_blank" rel="noopener">🗺 रास्ता (Google Maps)</a><button type="button" class="btn btn-primary" style="margin-top:8px" data-act="lp-nav" data-id="${eid}">🧭 ऐप में नेविगेशन शुरू करें (आवाज़ के साथ)</button>`:'';
     return `<div class="panel"><div style="display:flex;justify-content:space-between"><b>${eid}</b><b>${rs(o.total)}</b></div><div style="margin:6px 0">${esc(o.name||'')} · ${esc(o.mobile||'')}</div><div style="font-size:15px">📍 ${esc(a.t||'')}${a.km!=null?' · '+a.km+' km':''}</div>${cod?`<div class="notice" style="background:#FFF4E0;margin:8px 0">💵 नकद लेना है: <b>${rs(o.total)}</b></div>`:`<div style="color:#1f8f4e;margin:6px 0">${o.paid?'✓ भुगतान हो चुका':'UPI से भुगतान'}</div>`}
       <div style="display:grid;gap:8px"><a class="btn btn-secondary" style="text-decoration:none;display:flex;justify-content:center" href="tel:${esc(o.mobile||'')}">📞 ग्राहक को कॉल करें</a>${nav}
       ${mine?`<input id="otp_${eid}" data-act="rotp" data-id="${eid}" value="${esc(ROTP[o.id]||'')}" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" maxlength="4" placeholder="ग्राहक से OTP लें (4 अंक)" style="width:100%;padding:13px;border:1px solid var(--gold);border-radius:10px;font-size:20px;text-align:center;letter-spacing:6px"><button type="button" id="dbtn_${eid}" class="btn btn-success btn-lg" data-act="rdeliver" data-id="${eid}" onmousedown="event.preventDefault()">✓ डिलीवर हो गया</button>`:`<button type="button" id="cbtn_${eid}" class="btn btn-primary btn-lg" data-act="rclaim" data-id="${eid}" onmousedown="event.preventDefault()">🛵 पिकअप किया – निकल रहा हूँ</button>`}
@@ -1449,9 +1459,9 @@ function pageCard(){const hi=lang==='hi';
 function aRev(){const avg=REV.length?(REV.reduce((a,r)=>a+r.rating,0)/REV.length).toFixed(1):'–';
   return `<div class="dcard" style="margin-top:0"><h3>⭐ औसत: ${avg} / 5 &nbsp; (${REV.length} रिव्यू)</h3></div>`+(REV.length?REV.map(r=>`<div class="dcard"><div style="color:#C6A15B;font-size:20px">${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</div><b>${esc(r.name||'ग्राहक')}</b> · ${esc(r.mobile||'')} · ${new Date(r.created).toLocaleDateString('en-IN')} · ${esc(r.order_id||'')}<p style="margin:6px 0 0">${esc(r.comment||'')}</p></div>`).join(''):'<div class="dcard">अभी कोई रिव्यू नहीं</div>')}
 function aCust(){const n=CUS.length,cur=WQ>=0&&CUS[WQ]?CUS[WQ]:null,wa=m=>`https://wa.me/91${m}?text=${encodeURIComponent(OFFT)}`;
-  const queue=cur?`<div class="dcard" style="border:2px solid #25D366"><h3>💬 ${WQ+1} / ${n}</h3><div style="font-size:20px;font-weight:800">${esc(cur.name||'ग्राहक')} · ${cur.mobile}</div><div class="row2" style="margin-top:10px"><a class="btn btn-success" href="${wa(cur.mobile)}" target="_blank" rel="noopener">WhatsApp खोलें</a><button class="btn btn-primary" data-act="wnext">अगला →</button></div><button class="smallbtn" style="margin-top:8px" data-act="wstop">रोकें</button></div>`:'';
+  const queue=cur?`<div class="dcard" style="border:2px solid #25D366"><h3>💬 ${WQ+1} / ${n}</h3><div style="font-size:20px;font-weight:800">${esc(cur.name||'ग्राहक')} · ${esc(cur.mobile)}</div><div class="row2" style="margin-top:10px"><a class="btn btn-success" href="${wa(cur.mobile)}" target="_blank" rel="noopener">WhatsApp खोलें</a><button class="btn btn-primary" data-act="wnext">अगला →</button></div><button class="smallbtn" style="margin-top:8px" data-act="wstop">रोकें</button></div>`:'';
   return `<div class="dcard" style="margin-top:0"><h3>📣 ऑफर संदेश</h3><textarea id="offt" class="note" style="min-height:110px">${esc(OFFT)}</textarea><div class="row2" style="margin-top:8px"><button class="btn btn-success" data-act="wqstart">💬 WhatsApp से भेजें</button><button class="btn btn-secondary" data-act="copynums">📋 नंबर कॉपी</button><button class="btn btn-secondary" data-act="csv">⬇ CSV</button></div><small>WhatsApp हर ग्राहक के लिए एक-एक करके खुलेगा; "अगला →" दबाते जाएँ।</small></div>${queue}
-  <div class="dcard"><h3>👥 कुल ग्राहक: ${n}</h3>${n?`<div style="overflow-x:auto"><table class="ctb"><tr><th>नाम</th><th>मोबाइल</th><th>विज़िट</th><th>स्टाम्प</th><th>आख़िरी</th><th></th></tr>${CUS.map(c=>`<tr><td>${esc(c.name||'')}</td><td>${c.mobile}</td><td>${c.visits||0}</td><td>${c.stamps||0}/7</td><td>${c.last_visit?new Date(c.last_visit).toLocaleDateString('en-IN'):'–'}</td><td><a href="${wa(c.mobile)}" target="_blank" rel="noopener">💬</a> <a href="sms:+91${c.mobile}?body=${encodeURIComponent(OFFT)}">✉</a></td></tr>`).join('')}</table></div>`:'अभी कोई ग्राहक नहीं'}</div>`}
+  <div class="dcard"><h3>👥 कुल ग्राहक: ${n}</h3>${n?`<div style="overflow-x:auto"><table class="ctb"><tr><th>नाम</th><th>मोबाइल</th><th>विज़िट</th><th>स्टाम्प</th><th>आख़िरी</th><th></th></tr>${CUS.map(c=>`<tr><td>${esc(c.name||'')}</td><td>${esc(c.mobile)}</td><td>${c.visits||0}</td><td>${c.stamps||0}/7</td><td>${c.last_visit?new Date(c.last_visit).toLocaleDateString('en-IN'):'–'}</td><td><a href="${wa(c.mobile)}" target="_blank" rel="noopener">💬</a> <a href="sms:+91${esc(c.mobile)}?body=${encodeURIComponent(OFFT)}">✉</a></td></tr>`).join('')}</table></div>`:'अभी कोई ग्राहक नहीं'}</div>`}
 let WPLAYED=false;
 function softWelcome(){try{if(WPLAYED)return;unlockAudio();if(AC.state!=='running'){PENDSND=true;AC.resume().then(()=>{if(PENDSND&&AC.state==='running'){PENDSND=false;softWelcome()}}).catch(()=>{});return}WPLAYED=true;PENDSND=false;const t0=AC.currentTime+.05;bell(t0,1318.51,.28);bell(t0+.5,1046.5,.28);bell(t0+1.15,1318.51,.12);if(navigator.vibrate)navigator.vibrate(60)}catch(e){}}
 function openGate(){if(GOPEN||!WEL)return;GOPEN=true;WDUE=true;const g=document.getElementById('gate4');if(g)g.classList.add('open');softWelcome();setTimeout(()=>{WEL=false;GOPEN=false;WTIMER=0;try{sessionStorage.setItem('rd_wel','1')}catch(x){}render()},1050)}
@@ -1735,7 +1745,7 @@ function pageKitchen(){
   const list=all.filter(o=>o.status===ktab).sort((a,b)=>a.created-b.created);
   const tabs=STATUSES.map(s=>`<button class="tab ${ktab===s?'on':''}" data-act="ktab" data-s="${s}">${t('st_'+s)}<i>${cnt(s)}</i></button>`).join('');
   const cards=list.length?list.map(o=>`<div class="kc ${o.status}"><div class="kh"><span class="kn">${esc(o.id)}</span><span class="kt">${tlab(o.table)}</span></div>
-    <div class="km">${clock(o.created)} · ${ago(o.created)}${o.name?' · '+esc(o.name):''} · ${o.pay==='upi'?'UPI':'Cash'}</div><ul>${itemsText(o)}</ul>${o.note?`<div class="kn2">📝 ${esc(o.note)}</div>`:''}${o.mode==='delivery'?`<div class="kn2">🛵 ${esc((o.addr||{}).t||'')}${o.mobile?' · '+o.mobile:''}${o.rider?' · राइडर: '+esc(o.rider.name):''}</div>`:''}
+    <div class="km">${clock(o.created)} · ${ago(o.created)}${o.name?' · '+esc(o.name):''} · ${o.pay==='upi'?'UPI':'Cash'}</div><ul>${itemsText(o)}</ul>${o.note?`<div class="kn2">📝 ${esc(o.note)}</div>`:''}${o.mode==='delivery'?`<div class="kn2">🛵 ${esc((o.addr||{}).t||'')}${o.mobile?' · '+esc(o.mobile):''}${o.rider?' · राइडर: '+esc(o.rider.name):''}</div>`:''}
     ${canAdv(o)?`<button class="btn ${o.status==='PREPARING'?'btn-success':'btn-primary'}" data-act="adv" data-id="${o.id}">${t('a_'+o.status)}</button>`:(o.mode==='delivery'&&o.status==='READY'?`<div class="kn2">🛵 ${o.dstat==='OUT'?'राइडर निकल चुका: '+esc((o.rider||{}).name||''):'राइडर का इंतज़ार'}</div>`:'')}<div class="kctl"><button class="smallbtn" data-act="oeopen" data-id="${o.id}">✏️ एडिट</button>${STATUSES.indexOf(o.status)>0?`<button class="smallbtn" data-act="kback" data-id="${o.id}">⬅ पीछे</button>`:''}<button class="smallbtn" data-act="cancel" data-id="${o.id}" style="color:#e57373">✖ रद्द</button></div></div>`).join(''):`<div class="empty" style="grid-column:1/-1;color:#888">${t('noKitchen')}</div>`;
   return `${staffHead('🍳 '+t('kitchen'),`<button class="smallbtn ${soundOn?'on':''}" data-act="sound">${soundOn?t('soundon'):t('soundoff')}</button>`)}<div class="kwrap"><div class="tabs">${tabs}</div><div class="kgrid">${cards}</div></div>`;
 }
@@ -2090,6 +2100,78 @@ document.addEventListener('input',e=>{if(e.target.id==='sq'){SQ=e.target.value;c
 document.addEventListener('change',e=>{if(e.target.id==='tsel'){TABLE=Number(e.target.value)||0;try{sessionStorage.setItem('rd_table',String(TABLE));sessionStorage.setItem('rd_mode_set','1')}catch(x){}render()}});
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEFI=e;if(location.hash===''||location.hash==='#/')render()});
 
+
+/* ===== REALTIME + ROAD PATH + RIDER NAVIGATION (added) ===== */
+let LPRT=null,NV=null;
+async function lpRev(lat,lng){const j=await fetchJSON('https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&zoom=18&accept-language='+(lang==='hi'?'hi':'en')+'&lat='+lat+'&lon='+lng,8000),a=(j&&j.address)||{};
+  return uniqJoin([a.house_number,a.building,a.road||a.pedestrian||a.footway||a.path,a.neighbourhood||a.suburb||a.quarter||a.hamlet||a.village,a.city_district,a.city||a.town||a.county||a.state_district,a.state,a.postcode])}
+function lpSeg(p,a,b){const k=Math.cos(p[0]*Math.PI/180),px=(p[1]-a[1])*k*111320,py=(p[0]-a[0])*110540,bx=(b[1]-a[1])*k*111320,by=(b[0]-a[0])*110540,l=bx*bx+by*by,t=l?Math.max(0,Math.min(1,(px*bx+py*by)/l)):0,dx=px-t*bx,dy=py-t*by;return Math.sqrt(dx*dx+dy*dy)}
+function lpOffD(p,pts){let m=1e9;for(let i=1;i<pts.length;i++){const d=lpSeg(p,pts[i-1],pts[i]);if(d<m)m=d}return m}
+function lpOff(){return(TM&&TM.pos&&ROUTE.pts&&ROUTE.oid===TM.oid)?lpOffD(TM.pos,ROUTE.pts):1e9}
+function lpHd(h){if(!TM)return;const s=TM.hs==null?h:TM.hs,d=((h-s+540)%360)-180;TM.hs=(s+d*.25+360)%360;setHdg(TM.hs)}
+function lpPath(a,b,k){const P=ROUTE.pts,st=[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,null];if(!P||!TM||ROUTE.oid!==TM.oid||P.length<2)return st;
+  if(!TM.pc||TM.pc.a!==a||TM.pc.b!==b){const near=p=>{let bi=0,bd=1e9;for(let i=0;i<P.length;i++){const d=hav(p[0],p[1],P[i][0],P[i][1]);if(d<bd){bd=d;bi=i}}return[bi,bd]},[i1,d1]=near(a),[i2,d2]=near(b);
+    const seg=(d1<.06&&d2<.06&&i2>i1&&i2-i1<500)?[a].concat(P.slice(i1+1,i2+1),[b]):null;TM.pc={a,b,seg,len:seg?pathLen(seg):0}}
+  const c=TM.pc;if(!c.seg||c.len<=0)return st;let tg=c.len*k,acc=0;
+  for(let i=1;i<c.seg.length;i++){const p=c.seg[i-1],q=c.seg[i],d=hav(p[0],p[1],q[0],q[1]);if(d>0&&acc+d>=tg){const f=(tg-acc)/d;return[p[0]+(q[0]-p[0])*f,p[1]+(q[1]-p[1])*f,bearing(p,q)]}acc+=d}
+  return[b[0],b[1],null]}
+function lpRT(id,tok){if(!sb||!tok||(LPRT&&LPRT.tok===tok))return;try{if(LPRT&&LPRT.ch)sb.removeChannel(LPRT.ch)}catch(e){}
+  const st={tok,id,last:0,ok:false,poll:0};LPRT=st;
+  try{st.ch=sb.channel('trk:'+tok).on('broadcast',{event:'loc'},m=>{const p=m&&m.payload;if(!p||p.lat==null||(p.acc!=null&&p.acc>150))return;
+    const pv=RLOC&&RLOC.lat!=null?[RLOC.lat,RLOC.lng]:null;if(pv&&hav(pv[0],pv[1],p.lat,p.lng)>1.2&&st.last&&Date.now()-st.last<15000)return;
+    st.last=Date.now();RLOC=Object.assign({},RLOC||{},{lat:p.lat,lng:p.lng,acc:p.acc,hdg:p.hdg,age:0});
+    const o=getOrder(id);if(!o||!(window.L&&L.map)||!TM||!document.getElementById('dmap'))return;moveRider([p.lat,p.lng]);routeUpdate(o);updateInfo(o)}).subscribe(s=>{st.ok=(s==='SUBSCRIBED')})}catch(e){st.ok=false}}
+window.addEventListener('online',()=>{if(RSH)RSH.last=0;toast(lang==='hi'?'इंटरनेट वापस आया – लोकेशन फिर से भेज रहे हैं':'Back online')});
+window.addEventListener('offline',()=>{toast(lang==='hi'?'इंटरनेट बंद है – लोकेशन जुड़ते ही अपने आप भेजी जाएगी':'You are offline')});
+/* --- rider in-app navigation --- */
+const NVI={left:'⬅',right:'➡','slight left':'↖','slight right':'↗','sharp left':'⬅','sharp right':'➡',straight:'⬆',uturn:'↩'};
+function nvText(s,hi){const t=s.maneuver.type,md=s.maneuver.modifier||'straight',nm=s.name?(' – '+s.name):'';
+  if(t==='arrive')return hi?'आपकी मंज़िल आ गई':'You have arrived';if(t==='depart')return(hi?'सीधे चलना शुरू करें':'Start straight')+nm;
+  if(/roundabout|rotary/.test(t))return(hi?'राउंडअबाउट से निकलें':'Take the roundabout exit')+nm;
+  const H={left:'बाएँ मुड़ें',right:'दाएँ मुड़ें','slight left':'हल्का बाएँ मुड़ें','slight right':'हल्का दाएँ मुड़ें','sharp left':'तीखा बाएँ मुड़ें','sharp right':'तीखा दाएँ मुड़ें',straight:'सीधे चलें',uturn:'यू-टर्न लें'},E={left:'Turn left',right:'Turn right','slight left':'Bear left','slight right':'Bear right','sharp left':'Sharp left','sharp right':'Sharp right',straight:'Continue straight',uturn:'Make a U-turn'};
+  return((hi?H:E)[md]||(hi?'सीधे चलें':'Continue'))+nm}
+function nvSay(t){if(!NV||!NV.voice||!window.speechSynthesis)return;try{const u=new SpeechSynthesisUtterance(t);u.lang=NV.hi?'hi-IN':'en-IN';speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+const nvDist=m=>m<1000?Math.max(10,Math.round(m/10)*10)+(NV&&!NV.hi?' m':' मीटर'):(m/1000).toFixed(1)+' km';
+function lpRotEl(mk,h){h=((h%360)+360)%360;const e=mk.getElement&&mk.getElement(),ic=e&&e.querySelector('.rico'),r=e&&e.querySelector('.rmk');if(!ic)return;const w=h>180;if(r)r.classList.toggle('west',w);ic.style.transform=(w?'scaleX(-1) ':'')+'rotate('+(w?270-h:h-90).toFixed(1)+'deg)'}
+function lpNav(o){const a=o.addr||{};if(a.lat==null||NV)return;ensureLeaflet().then(ok=>{if(!ok||NV){if(!ok)toast('नक़्शा लोड नहीं हुआ – इंटरनेट जाँचें');return}
+  const m=document.createElement('div');m.className='lp-mask';
+  m.innerHTML='<div class="nv-ban"><div class="nv-ic" id="nvic">⬆</div><div class="nv-tx"><b id="nvd">…</b><span id="nvi">GPS ढूँढ रहे हैं…</span></div><button type="button" class="lp-b" data-nv="v" id="nvv">🔊</button><button type="button" class="lp-b" data-nv="l" id="nvl">हि</button><button type="button" class="lp-b" data-nv="f">🎯</button><button type="button" class="lp-b" data-nv="x">✕</button></div><div class="lp-mapw"><div id="nvmap"></div></div><div class="nv-foot" id="nvf">…</div>';
+  document.body.appendChild(m);const dest=[a.lat,a.lng],map=L.map('nvmap',{zoomControl:false}).setView(dest,16);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);L.marker(dest,{icon:mkI('<div class="mkhome">🏠</div>',40,40,20,36)}).addTo(map);
+  NV={m,map,dest,hi:true,voice:true,follow:true,pos:null,pts:null,steps:[],si:0,spoken:{},busy:false,lt:0,gps:0,line:null,bike:null};
+  map.on('dragstart',()=>{if(NV)NV.follow=false});
+  try{if(navigator.wakeLock)navigator.wakeLock.request('screen').then(w=>{if(NV)NV.wl=w;else w.release()}).catch(()=>{})}catch(e){}
+  m.addEventListener('click',e=>{const b=e.target.closest('[data-nv]');if(!b||!NV)return;const k=b.dataset.nv;
+    if(k==='x')nvClose();else if(k==='v'){NV.voice=!NV.voice;b.textContent=NV.voice?'🔊':'🔇';if(!NV.voice)try{speechSynthesis.cancel()}catch(x){}}
+    else if(k==='l'){NV.hi=!NV.hi;b.textContent=NV.hi?'हि':'EN';nvTick()}else if(k==='f'){NV.follow=true;if(NV.pos)map.setView(NV.pos,17)}});
+  if(!navigator.geolocation){document.getElementById('nvf').textContent='⚠ इस ब्राउज़र में GPS नहीं है';return}
+  NV.wid=navigator.geolocation.watchPosition(g=>{if(!NV)return;const c=g.coords;if(c.accuracy>150&&NV.pos)return;const np=[c.latitude,c.longitude];
+    let h=(c.heading!=null&&!isNaN(c.heading))?c.heading:(NV.pos&&hav(NV.pos[0],NV.pos[1],np[0],np[1])*1000>4?bearing(NV.pos,np):null);const first=!NV.pos;NV.pos=np;NV.gps=Date.now();
+    if(!NV.bike){NV.bike=L.marker(np,{icon:mkI(rmkHtml(),96,64,48,58),zIndexOffset:1000}).addTo(map);map.setView(np,17)}else NV.bike.setLatLng(np);
+    if(h!=null)lpRotEl(NV.bike,h);if(first||!NV.pts)nvRoute();nvTick()},
+    err=>{const f=document.getElementById('nvf');if(f)f.textContent=(err&&err.code===1)?'⚠ लोकेशन की अनुमति दें (Settings → Location → Allow)':'⚠ GPS सिग्नल नहीं मिल रहा – खुले में जाएँ'},{enableHighAccuracy:true,maximumAge:1000,timeout:20000});
+  NV.iv=setInterval(()=>{if(!NV)return;const f=document.getElementById('nvf');if(!f)return;if(NV.pos&&Date.now()-NV.gps>15000)f.textContent='⚠ GPS सिग्नल कमज़ोर – आखिरी लोकेशन से रूट दिख रहा है';else if(!navigator.onLine)f.textContent='⚠ इंटरनेट नहीं – पुराना रूट चल रहा है'},3000)})}
+async function nvRoute(){if(!NV||!NV.pos||NV.busy)return;NV.busy=true;NV.lt=Date.now();const p=NV.pos;let tm=null;
+  try{const c=new AbortController();tm=setTimeout(()=>c.abort(),9000);const r=await fetch('https://router.project-osrm.org/route/v1/driving/'+p[1]+','+p[0]+';'+NV.dest[1]+','+NV.dest[0]+'?overview=full&geometries=geojson&steps=true',{signal:c.signal});clearTimeout(tm);
+    const j=await r.json(),rt=j&&j.routes&&j.routes[0];if(!rt||!NV)throw 0;
+    NV.pts=rt.geometry.coordinates.map(c=>[c[1],c[0]]);NV.steps=rt.legs[0].steps||[];NV.si=0;NV.spoken={};NV.dur=rt.duration;NV.len=pathLen(NV.pts);
+    if(!NV.line){NV.case=L.polyline(NV.pts,{color:'#fff',weight:12,opacity:.95,lineCap:'round'}).addTo(NV.map);NV.line=L.polyline(NV.pts,{color:'#f5b301',weight:7,lineCap:'round'}).addTo(NV.map)}else{NV.line.setLatLngs(NV.pts);NV.case.setLatLngs(NV.pts)}
+    nvTick()}catch(e){clearTimeout(tm);if(NV){const f=document.getElementById('nvf');if(f&&!NV.pts)f.textContent='⚠ रूट नहीं बन पाया – दोबारा कोशिश कर रहे हैं…'}}if(NV)NV.busy=false}
+function nvTick(){if(!NV||!NV.pos)return;const p=NV.pos,hi=NV.hi,$=id=>document.getElementById(id);
+  if(NV.follow)NV.map.setView(p,Math.max(NV.map.getZoom(),17),{animate:false});
+  if(!NV.pts||!NV.steps.length){if($('nvi'))$('nvi').textContent=hi?'रूट बन रहा है…':'Building route…';return}
+  if(lpOffD(p,NV.pts)>60&&Date.now()-NV.lt>8000){nvSay(hi?'रास्ता बदल रहे हैं':'Rerouting');nvRoute()}
+  let bi=1,bd=1e9;for(let i=1;i<NV.pts.length;i++){const d=lpSeg(p,NV.pts[i-1],NV.pts[i]);if(d<bd){bd=d;bi=i}}
+  const rest=[p].concat(NV.pts.slice(bi));NV.line.setLatLngs(rest);NV.case.setLatLngs(rest);const rem=pathLen(rest)*1000;
+  while(NV.si+1<NV.steps.length-1){const l=NV.steps[NV.si+1].maneuver.location;if(hav(p[0],p[1],l[1],l[0])*1000<25)NV.si++;else break}
+  const ns=NV.steps[Math.min(NV.si+1,NV.steps.length-1)],ml=ns.maneuver.location,dn=hav(p[0],p[1],ml[1],ml[0])*1000,tx=nvText(ns,hi),arr=ns.maneuver.type==='arrive';
+  $('nvic').textContent=arr?'🏁':(NVI[ns.maneuver.modifier]||'⬆');$('nvd').textContent=nvDist(arr?rem:dn);$('nvi').textContent=tx;
+  const k=NV.si;if(!arr&&dn<=250&&!NV.spoken[k+'a']){NV.spoken[k+'a']=1;nvSay((hi?'आगे ':'In ')+nvDist(dn)+(hi?' बाद ':', ')+tx)}
+  if(!arr&&dn<=40&&!NV.spoken[k+'b']){NV.spoken[k+'b']=1;nvSay(tx)}
+  if(rem<30&&!NV.spoken.end){NV.spoken.end=1;nvSay(hi?'आपकी मंज़िल आ गई':'You have arrived')}
+  const mn=Math.max(1,Math.round(NV.dur*(rem/1000/Math.max(NV.len,.01))*1.1/60));
+  if($('nvf')&&Date.now()-NV.gps<15000&&navigator.onLine)$('nvf').textContent=(hi?'बची दूरी ':'Remaining ')+fmtKm(rem/1000)+' · ~'+mn+(hi?' मिनट':' min')+' · ETA '+new Date(Date.now()+mn*60000).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}
+function nvClose(){if(!NV)return;try{navigator.geolocation.clearWatch(NV.wid)}catch(e){}try{clearInterval(NV.iv)}catch(e){}try{if(NV.wl)NV.wl.release()}catch(e){}try{speechSynthesis.cancel()}catch(e){}try{NV.map.remove()}catch(e){}try{NV.m.remove()}catch(e){}NV=null}
 /* ===== LIVE NAV + MAP LOCATION PICKER (added) ===== */
 let LPR=load('rd_recent',[]),LPF=load('rd_friend',{on:false,n:'',p:''}),LP=null,LPC={};
 const lpHi=()=>lang==='hi';
@@ -2113,15 +2195,16 @@ function lpBuild(){if(LP)return;const hi=lpHi(),start=(DL&&DL.lat!=null)?[DL.lat
   m.innerHTML=`<div class="lp-top"><button type="button" class="lp-b" data-lp="x" aria-label="close">✕</button><input id="lpq" class="lp-q" placeholder="${hi?'जगह / इलाका खोजें…':'Search area / place…'}" autocomplete="off"><button type="button" class="lp-b" data-lp="go">🔍</button></div><div id="lpres" class="lp-res"></div><div class="lp-mapw"><div id="lpmap"></div><div class="lp-pin">📍</div><button type="button" class="lp-me" data-lp="me" aria-label="my location">⌖</button></div><div class="lp-sheet"><div id="lpch" class="lp-ch"></div><div id="lpad" class="lp-ad">…</div><div id="lpdist" class="lp-dist"></div><button type="button" class="btn btn-primary" data-lp="ok">${hi?'यही लोकेशन चुनें':'Confirm this location'}</button></div>`;
   document.body.appendChild(m);
   const map=L.map('lpmap',{zoomControl:false}).setView(start,16);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
-  LP={m,map,tok:0,tm:null,areas:[],res:[]};
+  LP={m,map,tok:0,tm:null,areas:[],res:[],r:5,ac:null};
   const chips=()=>{const a=[];a.push(`<button type="button" class="chipn on" data-lp="me">⌖ ${hi?'मेरी लोकेशन':'My location'}</button>`);
-    LP.areas.forEach((x,i)=>a.push(`<button type="button" class="chipn" data-lp="ar" data-i="${i}">📍 ${esc(x.n)} · ${x.d.toFixed(1)} km</button>`));
+    [2,3,4,5].forEach(r=>a.push(`<button type="button" class="chipn ${LP.r===r?'on':''}" data-lp="rad" data-i="${r}">≤${r} km</button>`));
+    LP.areas.forEach((x,i)=>{if(x.d<=LP.r)a.push(`<button type="button" class="chipn" data-lp="ar" data-i="${i}">📍 ${esc(x.n)} · ${x.d.toFixed(1)} km</button>`)});
     LPR.forEach((x,i)=>a.push(`<button type="button" class="chipn" data-lp="rc" data-i="${i}">🕘 ${esc((x.lm?x.lm+', ':'')+x.t.slice(0,24))}</button>`));LP.m.querySelector('#lpch').innerHTML=a.join('')};LP.chips=chips;chips();
   const upd=()=>{if(!LP)return;const c=map.getCenter(),dk=distKm(c.lat,c.lng),el=LP.m.querySelector('#lpdist');
     el.innerHTML=dk==null?'':(dk>CFG.delKm?`<b style="color:#B42318">${hi?'डिलीवरी क्षेत्र ('+CFG.delKm+' km) से बाहर':'Outside delivery area ('+CFG.delKm+' km)'} · ${dk.toFixed(1)} km</b>`:`${hi?'रेस्टोरेंट से दूरी':'Distance from restaurant'}: ${dk.toFixed(1)} km`);
-    const t=++LP.tok;LP.m.querySelector('#lpad').textContent='…';reverseGeo(c.lat,c.lng).then(ad=>{if(LP&&t===LP.tok)LP.m.querySelector('#lpad').textContent=ad||(hi?'चुनी हुई जगह':'Selected spot')}).catch(()=>{})};
+    if(!LP.ac||hav(LP.ac[0],LP.ac[1],c.lat,c.lng)>1.5){LP.ac=[c.lat,c.lng];lpAreas(c.lat,c.lng).then(a=>{if(LP){LP.areas=a;LP.chips()}})}const t=++LP.tok;LP.m.querySelector('#lpad').textContent='…';reverseGeo(c.lat,c.lng).then(ad=>{if(LP&&t===LP.tok)LP.m.querySelector('#lpad').textContent=ad||(hi?'चुनी हुई जगह':'Selected spot')}).catch(()=>{})};
   map.on('moveend',()=>{clearTimeout(LP&&LP.tm);if(LP)LP.tm=setTimeout(upd,450)});upd();
-  lpAreas(start[0],start[1]).then(a=>{if(LP){LP.areas=a;chips()}});
+  
   const search=async()=>{const q=LP.m.querySelector('#lpq').value.trim(),box=LP.m.querySelector('#lpres');if(q.length<3)return;box.innerHTML='<div class="lp-r">⏳</div>';
     try{const c=map.getCenter(),j=await fetchJSON('https://nominatim.openstreetmap.org/search?format=json&limit=6&accept-language='+(hi?'hi':'en')+'&viewbox='+(c.lng-.6)+','+(c.lat+.6)+','+(c.lng+.6)+','+(c.lat-.6)+'&q='+encodeURIComponent(q),8000);
       LP.res=(j||[]).map(r=>({n:String(r.display_name||'').slice(0,70),la:+r.lat,ln:+r.lon}));box.innerHTML=LP.res.length?LP.res.map((r,i)=>`<div class="lp-r" data-lp="sr" data-i="${i}">${esc(r.n)}</div>`).join(''):`<div class="lp-r">${hi?'कुछ नहीं मिला':'No results'}</div>`}catch(e){box.innerHTML=`<div class="lp-r">${hi?'खोज नहीं हो पाई':'Search failed'}</div>`}};
@@ -2130,13 +2213,13 @@ function lpBuild(){if(LP)return;const hi=lpHi(),start=(DL&&DL.lat!=null)?[DL.lat
   m.addEventListener('click',e=>{const b=e.target.closest('[data-lp]');if(!b||!LP)return;const k=b.dataset.lp,i=Number(b.dataset.i);
     if(k==='x')lpClose();else if(k==='go')search();
     else if(k==='me'){if(!navigator.geolocation)return;navigator.geolocation.getCurrentPosition(p=>goto(p.coords.latitude,p.coords.longitude),()=>toast(hi?'लोकेशन की अनुमति दें':'Please allow location'),{enableHighAccuracy:true,timeout:12000})}
-    else if(k==='ar'&&LP.areas[i])goto(LP.areas[i].la,LP.areas[i].ln);else if(k==='rc'&&LPR[i])goto(LPR[i].lat,LPR[i].lng);else if(k==='sr'&&LP.res[i])goto(LP.res[i].la,LP.res[i].ln);
+    else if(k==='rad'){LP.r=i;LP.chips()}else if(k==='ar'&&LP.areas[i])goto(LP.areas[i].la,LP.areas[i].ln);else if(k==='rc'&&LPR[i])goto(LPR[i].lat,LPR[i].lng);else if(k==='sr'&&LP.res[i])goto(LP.res[i].la,LP.res[i].ln);
     else if(k==='ok'){const c=map.getCenter(),dk=distKm(c.lat,c.lng);if(dk!=null&&dk>CFG.delKm){toast(hi?'यह जगह हमारे डिलीवरी क्षेत्र से बाहर है':'This spot is outside our delivery area');return}
       DL={lat:c.lat,lng:c.lng,acc:0,t:Date.now(),picked:1};save('rd_dl',DL);lpClose();render();afterLoc(DL.t)}});
   setTimeout(()=>{try{map.invalidateSize()}catch(e){}},200)}
 function lpClose(){if(!LP)return;try{clearTimeout(LP.tm);LP.map.remove()}catch(e){}try{LP.m.remove()}catch(e){}LP=null}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act^="lp-"]');if(!b||b.tagName==='INPUT')return;e.stopPropagation();const a=b.dataset.act;
-  if(a==='lp-open')lpOpen();
+  if(a==='lp-open')lpOpen();else if(a==='lp-nav'){const o=[].concat((RF&&RF.ready)||[],(RF&&RF.mine)||[]).find(x=>x.id===b.dataset.id);if(o)lpNav(o)}
   else if(a==='lp-rec'){const x=LPR[Number(b.dataset.i)];if(!x)return;DL={lat:x.lat,lng:x.lng,acc:0,t:Date.now(),picked:1};save('rd_dl',DL);addrText=x.t;landText=x.lm||'';save('rd_addr',addrText);save('rd_land',landText);render()}},true);
 document.addEventListener('change',e=>{const x=e.target;if(x&&x.dataset&&x.dataset.act==='lp-fr'){LPF.on=x.checked;save('rd_friend',LPF);render()}});
 document.addEventListener('input',e=>{const x=e.target;if(!x)return;if(x.id==='lpfn'){LPF.n=x.value;save('rd_friend',LPF)}else if(x.id==='lpfp'){LPF.p=x.value.replace(/\D/g,'').slice(0,10);if(x.value!==LPF.p)x.value=LPF.p;save('rd_friend',LPF)}});
