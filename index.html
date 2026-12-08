@@ -595,6 +595,24 @@ button .ic:only-child,.fabw .ic{margin-right:0}
 .nv-foot{padding:10px 14px calc(12px + env(safe-area-inset-bottom,0px));background:#fff;font-weight:600;text-align:center;border-top:1px solid #e7e2d8;color:#252525;font-size:15px}
 </style>
 <style id="lpush-css">.lpush{margin:10px 0;padding:10px;border-radius:12px;background:#fff7e0;border:1px solid #e9d49a;font-size:14px;text-align:center;color:#252525}.lpush.ok{background:#e8f6ee;border-color:#a8d9bc;color:#1f7a4d}.lpush .btn{width:100%}</style>
+<style id="real-css">
+@property --hd{syntax:'<angle>';inherits:true;initial-value:0deg}
+.rmk .rpulse{position:absolute;left:48px;top:58px;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:rgba(66,133,244,.45);animation:rpul 2.2s ease-out infinite;pointer-events:none}
+.rmk .rpulse.r2{animation-delay:1.1s}
+.rmk .rcone{position:absolute;left:48px;top:58px;width:150px;height:150px;margin:-75px 0 0 -75px;border-radius:50%;pointer-events:none;
+ background:conic-gradient(from calc(var(--hd,0deg) - 24deg),rgba(66,133,244,.85) 0deg,rgba(66,133,244,0) 48deg,transparent 48deg);
+ -webkit-mask-image:radial-gradient(circle,#000 8%,transparent 70%);mask-image:radial-gradient(circle,#000 8%,transparent 70%)}
+.rmk.stop .rcone{opacity:0}.rmk.stop .rpulse{animation-duration:3.6s}
+.rmk:not(.stop) .rico svg{animation:rbob .5s ease-in-out infinite}
+.rmk .rlbl{position:absolute;left:50%;top:-24px;transform:translateX(-50%);background:#202124;color:#fff;font:700 11px/1 system-ui,sans-serif;padding:4px 9px;border-radius:11px;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.rmk .rlbl::after{content:'';position:absolute;left:50%;bottom:-4px;margin-left:-4px;border:4px solid transparent;border-bottom:0;border-top-color:#202124}
+.dsthome{position:relative}.dsthome::after{content:'';position:absolute;inset:-7px;border-radius:50%;border:2px solid rgba(245,179,1,.85);animation:dring 1.8s ease-out infinite}
+.leaflet-marker-icon.mkr{will-change:transform}
+.lpsat{width:40px;height:40px;border-radius:10px;border:0;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.4);font-size:20px;line-height:1;cursor:pointer;color:#252525}
+@keyframes rpul{0%{transform:scale(.6);opacity:.8}100%{transform:scale(5.5);opacity:0}}
+@keyframes rbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.6px)}}
+@keyframes dring{0%{transform:scale(.8);opacity:.9}100%{transform:scale(1.7);opacity:0}}
+</style>
 </head>
 <body>
 <div id="app"></div><div id="bill"></div>
@@ -924,7 +942,7 @@ const canAdv=o=>o.status!=='SERVED'&&!(o.mode==='delivery'&&o.status==='READY');
 let DL=load('rd_dl',null),addrText=load('rd_addr',''),DLBUSY=false,TM=null,RLOC=null,RID=load('rd_rider',null),RF=null,RMSG='',RSH=null,RLAST='',RTAB='login',RIDL=[];
 const BIKE=`<svg class="bikesvg" viewBox="0 0 160 90" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g class="wheel"><circle cx="36" cy="66" r="14" fill="#e9ecef" stroke="#1f2227" stroke-width="5"/><circle cx="36" cy="66" r="7" fill="none" stroke="#b9bec4" stroke-width="1.5"/><path d="M36 56v20M26 66h20M29 59l14 14M43 59L29 73" stroke="#9aa0a6" stroke-width="1.2"/><circle cx="36" cy="66" r="3" fill="#3a3d42"/></g><g class="wheel"><circle cx="124" cy="66" r="14" fill="#e9ecef" stroke="#1f2227" stroke-width="5"/><circle cx="124" cy="66" r="7" fill="none" stroke="#b9bec4" stroke-width="1.5"/><path d="M124 56v20M114 66h20M117 59l14 14M131 59L117 73" stroke="#9aa0a6" stroke-width="1.2"/><circle cx="124" cy="66" r="3" fill="#3a3d42"/></g><rect x="10" y="26" width="38" height="24" rx="5" fill="#f5b301" stroke="#b77f00" stroke-width="1.3"/><rect x="10" y="26" width="38" height="8" rx="4" fill="#ffd34d"/><rect x="18" y="38" width="22" height="3" rx="1.5" fill="#fff3c4"/><path d="M30 52Q32 44 48 44L86 44L92 52L100 64L52 66Q32 66 30 52Z" fill="#d11a35"/><rect x="66" y="60" width="38" height="6" rx="3" fill="#2a2d32"/><path d="M98 66L106 30L118 30L122 52Q112 56 108 66Z" fill="#e5233f"/><path d="M108 52Q124 42 140 56L136 60Q124 52 112 60Z" fill="#a8132b"/><rect x="48" y="38" width="40" height="8" rx="4" fill="#23262b"/><path d="M110 30L126 22" stroke="#2b2d31" stroke-width="4" stroke-linecap="round"/><circle cx="128" cy="30" r="4.2" fill="#ffe27a" stroke="#c9a400" stroke-width="1.2"/><path d="M82 46L100 54L102 66" fill="none" stroke="#2f343b" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><rect x="97" y="64" width="14" height="6" rx="3" fill="#15171a"/><path d="M72 28Q86 24 94 32L88 46L72 44Z" fill="#2f7ed8"/><path d="M88 34L110 31" stroke="#2f7ed8" stroke-width="7" stroke-linecap="round"/><circle cx="112" cy="31" r="4.3" fill="#15171a"/><circle cx="88" cy="20" r="11" fill="#14161a"/><path d="M92 13Q102 16 100 25L91 25Z" fill="#cfe3ee" stroke="#7d8d96" stroke-width="1"/></svg>`;
 const MAPBIKE=`<svg viewBox="0 0 120 80" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><ellipse cx="60" cy="73" rx="46" ry="4.5" fill="rgba(0,0,0,.22)"/><g class="wheel"><circle cx="26" cy="58" r="14" fill="#eef0f3" stroke="#1d1f23" stroke-width="6"/><circle cx="26" cy="58" r="8.5" fill="none" stroke="#b9bfc6" stroke-width="1.6"/><path d="M26 49v18M17 58h18M19.5 51.5l13 13M32.5 51.5l-13 13" stroke="#aab0b7" stroke-width="1.1"/><circle cx="26" cy="58" r="3" fill="#4a4f57"/></g><g class="wheel"><circle cx="96" cy="58" r="14" fill="#eef0f3" stroke="#1d1f23" stroke-width="6"/><circle cx="96" cy="58" r="8.5" fill="none" stroke="#b9bfc6" stroke-width="1.6"/><path d="M96 49v18M87 58h18M89.5 51.5l13 13M102.5 51.5l-13 13" stroke="#aab0b7" stroke-width="1.1"/><circle cx="96" cy="58" r="3" fill="#4a4f57"/></g><path d="M14 46H44" stroke="#3a3d42" stroke-width="3" stroke-linecap="round"/><rect x="3" y="18" width="38" height="28" rx="4.5" fill="#f5b301" stroke="#b77f00" stroke-width="1.4"/><rect x="3" y="18" width="38" height="9" rx="4.5" fill="#ffd34d"/><path d="M3 27.5H41" stroke="#b77f00" stroke-width="1"/><text class="bt" x="20" y="36" text-anchor="middle" font-family="Roboto,Arial,sans-serif" font-size="12.5" font-weight="800" fill="#5a3a00">{{INI}}</text><path d="M28 42C28 34 38 32 50 33L66 35C72 36 74 42 72 48L70 56L40 56C34 56 28 52 28 42Z" fill="#e53935" stroke="#a31515" stroke-width="1.2"/><path d="M32 40C34 36 40 35 48 36" stroke="#ff8a80" stroke-width="2" stroke-linecap="round" fill="none"/><rect x="44" y="55" width="34" height="6" rx="3" fill="#2b2d31"/><path d="M34 33Q48 27 64 33L64 37L34 37Z" fill="#1f2226"/><path d="M50 36L66 40L72 56" stroke="#1f2a44" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/><ellipse cx="75" cy="59" rx="6" ry="3" fill="#111"/><path d="M44 36L48 17Q52 11 58 14L62 20L58 36Z" fill="#2f5fd0" stroke="#1e3f94" stroke-width="1"/><path d="M72 56L76 36Q78 28 86 27L92 28L92 34L88 56Z" fill="#e53935" stroke="#a31515" stroke-width="1.2"/><path d="M90 34L96 56" stroke="#3a3d42" stroke-width="4" stroke-linecap="round"/><path d="M86 46Q96 42 106 50" stroke="#c62828" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M84 25L98 22" stroke="#2b2d31" stroke-width="3.5" stroke-linecap="round"/><circle cx="96" cy="33" r="4" fill="#fff6c2" stroke="#d9a400" stroke-width="1.5"/><path d="M58 20L72 25L86 24" stroke="#2f5fd0" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="87.5" cy="24" r="3" fill="#111"/><circle cx="55" cy="9" r="8.5" fill="#fff" stroke="#1d1f23" stroke-width="1.6"/><path d="M57 5Q65 6 64 12L56 12Z" fill="#1d1f23"/><path d="M47 8Q55 -1 63 6" stroke="#e53935" stroke-width="2.4" fill="none"/></svg>`;
-const rmkHtml=()=>{const w=String((CFG.name&&CFG.name.en)||'Hotel Mahaveer').split(/\s+/).filter(Boolean),ini=((w[0]||'H').charAt(0)+(w[1]||'M').charAt(0)).toUpperCase();return '<div class="rmk"><div class="rico">'+MAPBIKE.replace('{{INI}}',esc(ini))+'</div></div>'};
+const rmkHtml=()=>{const w=String((CFG.name&&CFG.name.en)||'Hotel Mahaveer').split(/\s+/).filter(Boolean),ini=((w[0]||'H').charAt(0)+(w[1]||'M').charAt(0)).toUpperCase(),nm=String((RLOC&&RLOC.name)||'').trim().split(/\s+/)[0]||'';return '<div class="rmk"><div class="rpulse"></div><div class="rpulse r2"></div><div class="rcone"></div><div class="rico">'+MAPBIKE.replace('{{INI}}',esc(ini))+'</div>'+(nm?'<div class="rlbl">'+esc(nm.slice(0,12))+'</div>':'')+'</div>'};
 const gUrl=()=>/^https:\/\//i.test(CFG.gurl||'')?CFG.gurl:'';
 function installBtn(){const hi=lang==='hi';
   if(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)return'';
@@ -1058,14 +1076,14 @@ function initTrackMap(o){const el=document.getElementById('dmap');if(!el||!(wind
   const hi=lang==='hi',home=homeOf(o),has=!!(RLOC&&RLOC.lat!=null),start=has?[RLOC.lat,RLOC.lng]:(home||[CFG.delLat||26.85,CFG.delLng||80.95]);
   try{const map=L.map(el,{zoomControl:true,attributionControl:true}).setView(start,15);
     try{if(map.zoomControl&&map.zoomControl.setPosition)map.zoomControl.setPosition('bottomright')}catch(e){}
-    const tl=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);let tok=0;tl.on('tileload',()=>{tok++;const nn=el.querySelector('.tilenote');if(nn)nn.remove()});
+    let tok=0;lpTiles(map,()=>{tok++;const nn=el.querySelector('.tilenote');if(nn)nn.remove()});
     setTimeout(()=>{if(!tok&&el.isConnected&&TM&&TM.el===el){const n=document.createElement('div');n.className='nomap tilenote';n.style.cssText='position:absolute;inset:0;z-index:500;background:rgba(243,243,243,.92);text-align:center;padding:12px';n.textContent=hi?'नक़्शे की तस्वीरें लोड नहीं हो रहीं – नीचे Google Maps लिंक से राइडर देखें':'Map tiles are not loading – use the Google Maps link below';el.appendChild(n)}},9000);
     let rider=null,line=null;
     if(home)L.marker(home,{icon:dstIcon(),zIndexOffset:500}).addTo(map);
     if(CFG.delLat&&CFG.delLng)L.marker([CFG.delLat,CFG.delLng],{icon:mkI('<div class="mkhome">🍽</div>',40,40,20,36)}).addTo(map);
     if(has){rider=L.marker(start,{icon:mkI(rmkHtml(),96,64,48,58),zIndexOffset:1000}).addTo(map);if(home)line=L.polyline([start,home],{color:'#f5b301',weight:6,opacity:1,lineCap:'round'}).addTo(map)}
     TM={el,map,rider,line,pos:has?start:null,home,anim:0,oid:o.id,rpts:null,rline:null,rcase:null,chip:null,user:false,prog:false,hdg:0};TM.autoF=true;TM.fa=Date.now()+2500;if(rider){setHdg((RLOC&&RLOC.hdg!=null)?RLOC.hdg:(home?bearing(start,home):90));setStop(true)}
-    map.on('dragstart',()=>{if(TM){TM.user=true;TM.follow=false;clearTimeout(TM.rt);TM.rt=setTimeout(()=>{if(TM&&TM.autoF){TM.follow=true;TM.user=false}},10000)}});map.on('zoomstart',()=>{if(TM&&!TM.prog)TM.zu=Date.now()});map.on('zoomstart',()=>{if(TM&&!TM.prog)TM.user=true});
+    map.on('dragstart',()=>{if(TM){TM.user=true;TM.follow=false;clearTimeout(TM.rt);TM.rt=setTimeout(()=>{if(TM&&TM.autoF){TM.follow=true;TM.user=false}},10000)}});map.on('zoomstart',()=>{if(TM){TM.zi=true;if(!TM.prog)TM.zu=Date.now()}});map.on('zoomend',()=>{if(TM)TM.zi=false});map.on('zoomstart',()=>{if(TM&&!TM.prog)TM.user=true});
     const bw=document.createElement('div');bw.className='mapbtns';
     bw.innerHTML='<button type="button" data-m="rider" title="'+(hi?'राइडर पर ज़ूम':'Zoom to rider')+'" aria-label="'+(hi?'राइडर पर ज़ूम':'Zoom to rider')+'">🛵</button><button type="button" data-m="route" title="'+(hi?'पूरा रास्ता':'Full route')+'" aria-label="'+(hi?'पूरा रास्ता':'Full route')+'">🧭</button>';
     bw.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(!b||!TM)return;e.stopPropagation();
@@ -1080,8 +1098,8 @@ function moveRider(to){if(!TM||!TM.map)return;
   const from=TM.pos||to,t0=performance.now(),D=lpDur();cancelAnimationFrame(TM.anim);trimRoute(to);
   try{const mv=hav(from[0],from[1],to[0],to[1])*1000;setStop(mv<3);let hd=null;if(mv>2&&RLOC&&RLOC.hdg!=null&&!isNaN(RLOC.hdg))hd=RLOC.hdg;else if(mv>4)hd=bearing(from,to);else if(TM.rpts&&TM.rpts.length>1&&hav(to[0],to[1],TM.rpts[1][0],TM.rpts[1][1])*1000>5)hd=bearing(to,TM.rpts[1]);if(hd!=null){const d=((hd-(TM.hs==null?hd:TM.hs)+540)%360)-180;TM.hs=((TM.hs==null?hd:TM.hs)+d*.6+360)%360;setHdg(TM.hs)}}catch(e){}
   const step=now=>{const k=Math.min(1,(now-t0)/D),pp=lpPath(from,to,k),la=pp[0],ln=pp[1];if(pp[2]!=null)lpHd(pp[2]);TM.rider.setLatLng([la,ln]);TM.pos=[la,ln];if(TM.follow)lpFollow(TM.pos);if(now-(TM.ct||0)>500){TM.ct=now;lpChip()}
-    if(TM.line&&TM.home)TM.line.setLatLngs([[la,ln],TM.home]);
-    if(TM.rpts&&TM.rpts.length>1){TM.rpts[0]=[la,ln];if(TM.rline)TM.rline.setLatLngs(TM.rpts);if(TM.rcase)TM.rcase.setLatLngs(TM.rpts);if(TM.rflow)TM.rflow.setLatLngs(TM.rpts)}
+    const dr=now-(TM.lu||0)>120||k>=1;if(dr){TM.lu=now;lpTrail([la,ln])}if(dr&&TM.line&&TM.home)TM.line.setLatLngs([[la,ln],TM.home]);
+    if(TM.rpts&&TM.rpts.length>1){TM.rpts[0]=[la,ln];if(dr){if(TM.rline)TM.rline.setLatLngs(TM.rpts);if(TM.rcase)TM.rcase.setLatLngs(TM.rpts);if(TM.rflow)TM.rflow.setLatLngs(TM.rpts)}}
     if(k<1)TM.anim=requestAnimationFrame(step)};
   TM.anim=requestAnimationFrame(step)}
 function drawRoute(o){if(!TM||!TM.map||!ROUTE.pts||ROUTE.oid!==o.id||!window.L)return;
@@ -2142,12 +2160,12 @@ function nvText(s,hi){const t=s.maneuver.type,md=s.maneuver.modifier||'straight'
   return((hi?H:E)[md]||(hi?'सीधे चलें':'Continue'))+nm}
 function nvSay(t){if(!NV||!NV.voice||!window.speechSynthesis)return;try{const u=new SpeechSynthesisUtterance(t);u.lang=NV.hi?'hi-IN':'en-IN';speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
 const nvDist=m=>m<1000?Math.max(10,Math.round(m/10)*10)+(NV&&!NV.hi?' m':' मीटर'):(m/1000).toFixed(1)+' km';
-function lpRotEl(mk,h){h=((h%360)+360)%360;const e=mk.getElement&&mk.getElement(),ic=e&&e.querySelector('.rico'),r=e&&e.querySelector('.rmk');if(!ic)return;const w=h>180;if(r)r.classList.toggle('west',w);ic.style.transform=(w?'scaleX(-1) ':'')+'rotate('+(w?270-h:h-90).toFixed(1)+'deg)'}
+function lpRotEl(mk,h){h=((h%360)+360)%360;const e=mk.getElement&&mk.getElement(),ic=e&&e.querySelector('.rico'),r=e&&e.querySelector('.rmk');if(!ic)return;const w=h>180;if(r)r.classList.toggle('west',w);ic.style.transform=(w?'scaleX(-1) ':'')+'rotate('+(w?270-h:h-90).toFixed(1)+'deg)';if(r)r.style.setProperty('--hd',h.toFixed(1)+'deg')}
 function lpNav(o){const a=o.addr||{};if(a.lat==null||NV)return;ensureLeaflet().then(ok=>{if(!ok||NV){if(!ok)toast('नक़्शा लोड नहीं हुआ – इंटरनेट जाँचें');return}
   const m=document.createElement('div');m.className='lp-mask';
   m.innerHTML='<div class="nv-ban"><div class="nv-ic" id="nvic">⬆</div><div class="nv-tx"><b id="nvd">…</b><span id="nvi">GPS ढूँढ रहे हैं…</span></div><button type="button" class="lp-b" data-nv="v" id="nvv">🔊</button><button type="button" class="lp-b" data-nv="l" id="nvl">हि</button><button type="button" class="lp-b" data-nv="f">🎯</button><button type="button" class="lp-b" data-nv="x">✕</button></div><div class="lp-mapw"><div id="nvmap"></div><button type="button" class="lp-me" data-nv="o" aria-label="full route">🧭</button></div><div class="nv-foot" id="nvf">…</div>';
   document.body.appendChild(m);const dest=[a.lat,a.lng],map=L.map('nvmap',{zoomControl:false}).setView(dest,16);
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);L.marker(dest,{icon:mkI('<div class="mkhome">🏠</div>',40,40,20,36)}).addTo(map);
+  lpTiles(map);L.marker(dest,{icon:mkI('<div class="mkhome">🏠</div>',40,40,20,36)}).addTo(map);
   NV={m,map,dest,hi:true,voice:true,follow:true,pos:null,pts:null,steps:[],si:0,spoken:{},busy:false,lt:0,gps:0,line:null,bike:null};
   map.on('dragstart',()=>{if(NV){NV.follow=false;clearTimeout(NV.rt);NV.rt=setTimeout(()=>{if(NV&&!NV.ov){NV.follow=true;if(NV.pos)NV.map.setView(NV.pos,17)}},10000)}});
   try{if(navigator.wakeLock)navigator.wakeLock.request('screen').then(w=>{if(NV)NV.wl=w;else w.release()}).catch(()=>{})}catch(e){}
@@ -2222,14 +2240,29 @@ function lpPushBox(o,stage){if(!o||stage>=3)return'';const hi=lang==='hi';
   return`<div class="lpush"><button type="button" class="btn btn-secondary" data-act="lp-push" data-id="${esc(o.id)}">🔔 ${hi?'राइडर निकलने पर फ़ोन पर सूचना पाएँ':'Get a phone alert when the rider leaves'}</button></div>`}
 function lpPushGo(id){const b=document.querySelector('[data-act="lp-push"]');if(b){b.disabled=true;b.textContent='⏳'}
   lpPushSub(id,true).then(r=>{toast(r==='ok'?'🔔 सूचना चालू हो गई':r==='denied'?'⚠ अनुमति बंद है – ब्राउज़र सेटिंग में Allow करें':r==='idle'?'सूचना की अनुमति नहीं मिली':'⚠ सूचना चालू नहीं हो पाई – थोड़ी देर बाद कोशिश करें');render()})}
+
+/* ===== REALISTIC MAP (satellite) + SMOOTH TRAIL (added) ===== */
+const LPT={osm:'https://tile.openstreetmap.org/{z}/{x}/{y}.png',img:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',rd:'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}',pl:'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}'};
+function lpTiles(map,cb){const o={keepBuffer:4,updateWhenZooming:false,updateInterval:120,maxZoom:20,maxNativeZoom:19};
+  const osm=L.tileLayer(LPT.osm,Object.assign({attribution:'© OpenStreetMap'},o)),
+    imgL=L.tileLayer(LPT.img,Object.assign({attribution:'Imagery © Esri, Maxar, Earthstar Geographics'},o)),
+    sat=L.layerGroup([imgL,L.tileLayer(LPT.rd,Object.assign({opacity:.85},o)),L.tileLayer(LPT.pl,o)]),
+    C={on:load('rd_sat',1)===1,errs:0,tiles:0,btn:null};
+  C.set=(v,ns)=>{C.on=!!v;if(!ns)save('rd_sat',C.on?1:0);if(C.on){map.removeLayer(osm);sat.addTo(map)}else{map.removeLayer(sat);osm.addTo(map)}if(C.btn){C.btn.textContent=C.on?'🗺':'🛰';C.btn.title=C.on?'Map':'Satellite'}};
+  (C.on?sat:osm).addTo(map);
+  try{const Ctl=L.Control.extend({onAdd(){const b=L.DomUtil.create('button','lpsat');b.type='button';b.textContent=C.on?'🗺':'🛰';b.setAttribute('aria-label','map type');L.DomEvent.disableClickPropagation(b);L.DomEvent.on(b,'click',()=>C.set(!C.on));C.btn=b;return b}});new Ctl({position:'topleft'}).addTo(map)}catch(e){}
+  sat.eachLayer(l=>{l.on('tileload',()=>{C.tiles++;if(cb)cb()});l.on('tileerror',()=>{if(C.on&&C.tiles<3&&++C.errs>8)C.set(false,1)})});
+  osm.on('tileload',()=>{if(cb)cb()});return C}
+function lpTrail(p){if(!TM||!TM.map)return;const t=TM.trail||(TM.trail=[]),l=t[t.length-1];if(l&&hav(l[0],l[1],p[0],p[1])*1000<3)return;t.push(p);if(t.length>30)t.shift();
+  try{if(!TM.tr)TM.tr=L.polyline(t,{color:'#4da3ff',weight:6,opacity:.6,lineCap:'round',interactive:false}).addTo(TM.map);else TM.tr.setLatLngs(t)}catch(e){}}
 /* ===== LIVE NAV + MAP LOCATION PICKER (added) ===== */
 let LPR=load('rd_recent',[]),LPF=load('rd_friend',{on:false,n:'',p:''}),LP=null,LPC={};
 const lpHi=()=>lang==='hi';
 function lpDur(){const n=Date.now(),g=TM&&TM.lt?n-TM.lt:4000;if(TM)TM.lt=n;return Math.max(1200,Math.min(6000,g))}
 function setHdg(h){if(!TM||!TM.rider||h==null||isNaN(h))return;h=((h%360)+360)%360;const e=TM.rider.getElement&&TM.rider.getElement(),ic=e&&e.querySelector('.rico');if(!ic)return;
-  const west=h>180,th=west?270-h:h-90;if(!!TM.west!==west)setDir(west);TM.hdg=h;ic.style.transform=(west?'scaleX(-1) ':'')+'rotate('+th.toFixed(1)+'deg)'}
-function lpFollow(pos){try{const p=TM.map.latLngToContainerPoint(pos),s=TM.map.getSize(),dx=p.x-s.x/2,dy=p.y-s.y/2;if(Math.abs(dx)>1||Math.abs(dy)>1)TM.map.panBy([dx,dy],{animate:false})}catch(e){}}
-function lpZoomF(force){if(!TM||!TM.map||!TM.pos)return;let z=17;if(TM.home){const d=hav(TM.pos[0],TM.pos[1],TM.home[0],TM.home[1])*1000,s=TM.map.getSize(),half=Math.max(120,Math.min(s.x,s.y)/2-30);z=Math.max(12,Math.min(17,Math.floor(Math.log2(140889*half/Math.max(60,d*1.15)))))}
+  const west=h>180,th=west?270-h:h-90;if(!!TM.west!==west)setDir(west);TM.hdg=h;ic.style.transform=(west?'scaleX(-1) ':'')+'rotate('+th.toFixed(1)+'deg)';const rr=e.querySelector('.rmk');if(rr)rr.style.setProperty('--hd',h.toFixed(1)+'deg')}
+function lpFollow(pos){if(TM&&TM.zi)return;try{const p=TM.map.latLngToContainerPoint(pos),s=TM.map.getSize(),dx=p.x-s.x/2,dy=p.y-s.y/2;if(Math.abs(dx)>1||Math.abs(dy)>1)TM.map.panBy([dx,dy],{animate:false})}catch(e){}}
+function lpZoomF(force){if(!TM||!TM.map||!TM.pos)return;let z=17;if(TM.home){const d=hav(TM.pos[0],TM.pos[1],TM.home[0],TM.home[1])*1000,s=TM.map.getSize(),half=Math.max(120,Math.min(s.x,s.y)/2-30);z=Math.max(12,Math.min(d<150?18:17,Math.floor(Math.log2(140889*half/Math.max(60,d*1.15)))))}
   if(!force&&(Date.now()-(TM.zu||0)<15000||Date.now()-(TM.zt||0)<4000))return;
   if(force||Math.abs(TM.map.getZoom()-z)>=1){TM.zt=Date.now();TM.prog=true;try{TM.map.setView(TM.pos,z,{animate:true})}catch(e){}setTimeout(()=>{if(TM)TM.prog=false},900)}}
 function lpChip(){try{if(TM&&TM.autoF&&!TM.follow&&!TM.user&&TM.pos&&Date.now()>(TM.fa||0)){TM.follow=true;lpZoomF(true)}else if(TM&&TM.follow)lpZoomF()}catch(e){}try{const o=getOrder(TM.oid);if(!o)return;const rm=remain(o),ce=TM.chip&&TM.chip.getElement&&TM.chip.getElement(),cc=ce&&ce.querySelector('.rchip');if(cc&&rm)cc.textContent=fmtKm(rm.km)+' · '+rm.min+(lpHi()?' मिनट':' min')}catch(e){}}
@@ -2247,7 +2280,7 @@ function lpBuild(){if(LP)return;const hi=lpHi(),start=(DL&&DL.lat!=null)?[DL.lat
   const m=document.createElement('div');m.className='lp-mask';
   m.innerHTML=`<div class="lp-top"><button type="button" class="lp-b" data-lp="x" aria-label="close">✕</button><input id="lpq" class="lp-q" placeholder="${hi?'जगह / इलाका खोजें…':'Search area / place…'}" autocomplete="off"><button type="button" class="lp-b" data-lp="go">🔍</button></div><div id="lpres" class="lp-res"></div><div class="lp-mapw"><div id="lpmap"></div><div class="lp-pin">📍</div><button type="button" class="lp-me" data-lp="me" aria-label="my location">⌖</button></div><div class="lp-sheet"><div id="lpch" class="lp-ch"></div><div id="lpad" class="lp-ad">…</div><div id="lpdist" class="lp-dist"></div><button type="button" class="btn btn-primary" data-lp="ok">${hi?'यही लोकेशन चुनें':'Confirm this location'}</button></div>`;
   document.body.appendChild(m);
-  const map=L.map('lpmap',{zoomControl:false}).setView(start,16);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+  const map=L.map('lpmap',{zoomControl:false}).setView(start,16);lpTiles(map);
   LP={m,map,tok:0,tm:null,areas:[],res:[],r:5,ac:null};
   const chips=()=>{const a=[];a.push(`<button type="button" class="chipn on" data-lp="me">⌖ ${hi?'मेरी लोकेशन':'My location'}</button>`);
     [2,3,4,5].forEach(r=>a.push(`<button type="button" class="chipn ${LP.r===r?'on':''}" data-lp="rad" data-i="${r}">≤${r} km</button>`));
