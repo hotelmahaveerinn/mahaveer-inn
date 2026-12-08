@@ -6,6 +6,8 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0e0d0a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
 <title>Hotel Mahaveer Inn – Table Order</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -592,6 +594,7 @@ button .ic:only-child,.fabw .ic{margin-right:0}
 .nv-ban .lp-b{width:40px;height:40px;background:#333;color:#fff;border-color:#444;font-size:15px}#nvmap{position:absolute;inset:0}
 .nv-foot{padding:10px 14px calc(12px + env(safe-area-inset-bottom,0px));background:#fff;font-weight:600;text-align:center;border-top:1px solid #e7e2d8;color:#252525;font-size:15px}
 </style>
+<style id="lpush-css">.lpush{margin:10px 0;padding:10px;border-radius:12px;background:#fff7e0;border:1px solid #e9d49a;font-size:14px;text-align:center;color:#252525}.lpush.ok{background:#e8f6ee;border-color:#a8d9bc;color:#1f7a4d}.lpush .btn{width:100%}</style>
 </head>
 <body>
 <div id="app"></div><div id="bill"></div>
@@ -856,7 +859,7 @@ async function pull(force){if(!sb)return;try{
   if(r.data){const keep={},old=SNAP;Object.keys(DIRTY).forEach(id=>{if(Date.now()-DIRTY[id]<15000){const l=ORD.find(x=>x.id===id);if(l)keep[id]=l}else delete DIRTY[id]});
     const prevOld=SESSION?ORD.filter(o=>o.created<Date.now()-WIN):[];ORD=r.data.map(x=>x.data).map(o=>keep[o.id]||o);prevOld.forEach(o=>{if(!ORD.some(z=>z.id===o.id))ORD.push(o)});Object.keys(keep).forEach(id=>{if(!ORD.some(o=>o.id===id))ORD.push(keep[id])});
     SNAP={};ORD.forEach(o=>SNAP[o.id]=keep[o.id]&&old[o.id]?old[o.id]:JSON.stringify(o))}
-if(SESSION){const c=await sb.from('calls').select('id,tbl,created,kind').eq('done',false).order('created');if(c.data)CALLS=c.data;const w=await sb.from('waiters').select('*').order('created');if(w.data)WL=w.data;autoClean()}else{try{save('rd_my',load('rd_my',[]).filter(x=>!x.d||x.d>=startOfDay()))}catch(e){}if(MYMOB&&Date.now()-CARDAT>20000)await loadCard()}
+if(SESSION){const c=await sb.from('calls').select('id,tbl,created,kind').eq('done',false).order('created');if(c.data)CALLS=c.data;const w=await sb.from('waiters').select('*').order('created');if(w.data)WL=w.data;autoClean()}else{try{save('rd_my',load('rd_my',[]).filter(x=>!x.d||x.d>=Date.now()-86400000))}catch(e){}if(MYMOB&&Date.now()-CARDAT>20000)await loadCard()}
 }catch(e){console.error(e)}}
 const usagePct=()=>USAGE?Math.round(USAGE.bytes/(500*1024*1024)*100):0;
 async function loadUsage(){if(!sb||!SESSION)return;try{const r=await sb.rpc('db_usage');if(r.data){const o=usagePct();USAGE=r.data;if(usagePct()!==o)render()}}catch(e){}}
@@ -865,12 +868,10 @@ function downloadText(name,txt){const bl=new Blob(['\ufeff'+txt],{type:'text/csv
 function usageBar(){return `<div class="callbar" style="background:#7a1c14">⚠ ${lang==='hi'?'डाटाबेस '+usagePct()+'% भरा है – अभी बैकअप डाउनलोड करके पुराना डाटा हटाएँ, वरना वेबसाइट रुक सकती है':'Database '+usagePct()+'% full – back up and delete old data now or the site may stop'}<button class="smallbtn" data-act="go" data-to="#/admin/dash">${lang==='hi'?'खोलें':'Open'}</button></div>`}
 function usageCard(){const p=usagePct(),mb=USAGE?(USAGE.bytes/1048576).toFixed(1):'–',col=p>=90?'#d32f2f':p>=70?'#e6a100':'#2e9e5b';
   return `<div class="dcard" style="margin-top:0"><h3>💾 स्टोरेज (फ्री प्लान 500 MB)</h3><div class="ubar"><i style="width:${Math.min(p,100)}%;background:${col}"></i></div><div><b>${mb} MB</b> / 500 MB · ${p}% · ${USAGE?USAGE.orders:'–'} ऑर्डर · ${USAGE?USAGE.customers:'–'} ग्राहक · ${USAGE?USAGE.reviews:'–'} रिव्यू</div>
-  <div class="row2" style="margin-top:10px"><button class="btn btn-primary" data-act="backup">📥 बैकअप (CSV)</button><button class="btn btn-secondary" data-act="psum">🖨 दिन-वार रिपोर्ट प्रिंट</button></div>
-  <div style="margin-top:10px"><select id="pd"><option value="15">15 दिन से पुराने</option><option value="7">7 दिन से पुराने</option><option value="1">आज को छोड़कर सब</option></select> <button class="btn btn-secondary" data-act="purge">🧹 हटाएँ</button></div>
-  <small style="display:block;margin-top:8px">90% भरने पर लाल चेतावनी आएगी। पहले बैकअप डाउनलोड करें, फिर हटाएँ। रिव्यू और ग्राहक की जानकारी कभी नहीं हटती।</small></div>`}
+  <div style="margin-top:10px"><button class="btn btn-secondary" data-act="cleannow">🧹 अभी सफाई चलाएँ</button></div><small style="display:block;margin-top:8px">ऑर्डर, बिल और हिस्ट्री 24 घंटे बाद अपने आप हट जाते हैं। रिव्यू और ग्राहक की जानकारी कभी नहीं हटती।</small></div>`}
 async function loadCard(){if(!sb||!MYMOB)return;CARDAT=Date.now();try{const r=await sb.rpc('my_card',{p_mobile:MYMOB});CARD=r.data||null}catch(e){}}
 function autoClean(force){if(!sb||!SESSION)return;const last=load('rd_clean',0);if(!force&&Date.now()-last<6*3600*1000)return;save('rd_clean',Date.now());
-  sb.from('orders').delete().lt('created',Date.now()-90*86400000).select('id').then(r=>{if(force)toast(r.error?'⚠ '+r.error.message:'🧹 '+((r.data||[]).length)+' पुराने ऑर्डर हटाए')});sb.from('calls').delete().lt('created',Date.now()-2*86400000).then(()=>{})}
+  sb.rpc('maintenance_now').then(r=>{if(force)toast(r.error?'⚠ '+r.error.message:'🧹 सफाई हो गई ('+((r.data&&r.data.orders_deleted)||0)+' पुराने ऑर्डर हटे)');if(!r.error){USAT=0;SALT=0;loadSales(true)}})}
 async function loadAdminData(){if(!sb||!SESSION)return;try{const a=await sb.from('customers').select('*').order('last_visit',{ascending:false,nullsFirst:false}).limit(3000);if(a.data)CUS=a.data;const b=await sb.from('reviews').select('*').order('created',{ascending:false}).limit(300);if(b.data)REV=b.data}catch(e){}render()}
 function pushMenu(v){if(sb&&SESSION)sb.from('settings').upsert({key:'menu',value:v}).then(r=>{if(r.error)toast('⚠ '+r.error.message)})}
 function applyCustom(){for(let i=MENU.length-1;i>=0;i--)if(MENU[i].custom)MENU.splice(i,1);(MO.__custom||[]).forEach(c=>MENU.push(Object.assign({custom:1},c)));
@@ -1011,7 +1012,7 @@ function deliveryPanel(o){const hi=lang==='hi',ds=o.dstat||'WAIT',a=o.addr||{};
   const rd=o.rider?`<div class="rcard"><div class="rav">${esc((o.rider.name||'R').trim().charAt(0).toUpperCase())}</div><div class="rin"><b>${esc(o.rider.name)}</b><small>${hi?'आपका राइडर':'Your rider'} · ${esc(o.rider.phone)}</small></div><a class="rcall" href="tel:${esc(o.rider.phone)}" aria-label="call">📞</a><a class="rcall wa" href="https://wa.me/91${esc(String(o.rider.phone).replace(/\D/g,'').slice(-10))}" target="_blank" rel="noopener" aria-label="whatsapp">💬</a></div>`:(stage>=2&&stage<4?`<div class="rwait">${hi?'राइडर जल्द तय होगा…':'A rider will be assigned shortly…'}</div>`:'');
   const otp=(stage<4&&o.otp)?`<div class="otpbox">🔒 ${hi?'डिलीवरी OTP – राइडर के आने पर उसे बताएँ':'Delivery OTP – tell it to the rider on arrival'}<b>${esc(o.otp)}</b></div>`:'';
   const map=ds==='OUT'&&stage===3?`<div id="dmap" class="dmap"></div><div id="dinfo" class="dinfo">${hi?'राइडर की लोकेशन खोज रहे हैं…':'Finding your rider…'}</div>`:'';
-  return `<div class="panel dpanel"><div class="dhead">🛵 ${hi?'होम डिलीवरी':'Home delivery'}</div><div class="dmsg">${msg}</div><div class="dsteps">${steps}</div>${road}${rd}${map}${otp}<div class="daddr">📍 ${esc(a.t||'')}${a.lat!=null?` · <a href="https://www.google.com/maps?q=${a.lat},${a.lng}" target="_blank" rel="noopener">${hi?'मैप':'Map'}</a>`:''}</div><p style="color:var(--gray);font-size:13px;margin-top:8px">${t('lastup')}: ${clock(o.updated)}</p></div>`}
+  return `<div class="panel dpanel"><div class="dhead">🛵 ${hi?'होम डिलीवरी':'Home delivery'}</div><div class="dmsg">${msg}</div><div class="dsteps">${steps}</div>${road}${rd}${lpPushBox(o,stage)}${map}${otp}<div class="daddr">📍 ${esc(a.t||'')}${a.lat!=null?` · <a href="https://www.google.com/maps?q=${a.lat},${a.lng}" target="_blank" rel="noopener">${hi?'मैप':'Map'}</a>`:''}</div><p style="color:var(--gray);font-size:13px;margin-top:8px">${t('lastup')}: ${clock(o.updated)}</p></div>`}
 function outModal(o){const hi=lang==='hi',r=o.rider||{};
   return `<div class="upimask"><div class="upibox"><div class="road" style="margin:0 0 10px"><div class="bikewrap">${BIKE}</div></div><div class="upiamt" style="font-size:24px">${hi?'आपका खाना निकल गया!':'Your food is on the way!'}</div><div class="upisub">${esc(o.id)}${r.name?' · '+esc(r.name):''}</div>${r.phone?`<a class="upibtn" style="display:block;text-align:center;text-decoration:none;margin-top:8px" href="tel:${esc(r.phone)}">📞 ${hi?'राइडर को कॉल करें':'Call rider'} · ${esc(r.phone)}</a>`:''}<button class="upibtn" style="margin-top:8px;font-size:18px;padding:14px" data-act="outtrack" data-id="${o.id}">🗺 ${hi?'लाइव ट्रैक करें':'Track live'}</button><button class="upix" data-act="outclose">${hi?'बाद में':'Later'}</button></div></div>`}
 let TPB=false;
@@ -1664,7 +1665,7 @@ function pageSuccess(id){
   const o=mineOrder(id);if(!o)return pageNotFound();
   return upiModal(o)+`${topbar(t('okT').slice(0,0)||t('menu'),'')}<div class="wrap"><div class="okwrap"><div class="tick">✓</div><h1>${tx('okT',lang)}</h1><p>${t('okD')}</p>
    <div class="ocard"><div class="lab">${t('ono')}</div><div class="num">${esc(o.id)}</div><div class="tb">${tlab(o.table)}</div><div><span class="badge ${o.status}">${t('st')}: ${t('st_'+o.status)}</span></div></div>
-   <div class="stack"><button class="btn btn-primary btn-lg" data-act="go" data-to="#/track/${o.id}">${t('track')}</button><button class="btn btn-secondary btn-md" data-act="go" data-to="#/menu">${t('more')}</button></div></div></div>`;
+   ${o.mode==='delivery'?lpPushBox(o,0):''}<div class="stack"><button class="btn btn-primary btn-lg" data-act="go" data-to="#/track/${o.id}">${t('track')}</button><button class="btn btn-secondary btn-md" data-act="go" data-to="#/menu">${t('more')}</button></div></div></div>`;
 }
 function pageNotFound(){return `${topbar(t('trackT'),'#/')}<div class="wrap"><div class="empty"><div class="big">🔒</div><h2 style="margin:10px 0 6px">${t('notfound')}</h2><p>${t('notfoundD')}</p><div style="margin-top:22px"><button class="btn btn-primary btn-md" data-act="go" data-to="#/">${t('back')}</button></div></div></div>`}
 function pageTrack(id){
@@ -1769,7 +1770,7 @@ const startOfDay=()=>{const d=new Date();d.setHours(0,0,0,0);return d.getTime()}
 function pageAdmin(sec){
   if(!ASEC.includes(sec))sec='dash';
   const nav=ASEC.map(s=>`<a href="#/admin/${s}" class="${s===sec?'on':''}">${t(ASEC_K[s])}</a>`).join('')+`<a href="#/kitchen">🍳 ${t('kitchen')}</a>`;
-  const body={dash:()=>usageCard()+aDash(),new:aNew,all:aAll,menu:aMenu,bills:aBills,tables:aTables,reports:aReports,staff:aStaff,cust:aCust,rev:aRev,settings:aSettings}[sec]();
+  const body={dash:()=>usageCard()+salesCard()+aDash(),new:aNew,all:aAll,menu:aMenu,bills:aBills,tables:aTables,reports:()=>salesCard()+aReports(),staff:aStaff,cust:aCust,rev:aRev,settings:aSettings}[sec]();
   return `${staffHead('🛡️ '+t('admin'))}<div class="adm"><nav class="side"><div class="brandt">${esc(t('name'))}</div>${nav}</nav><main class="amain"><h2 class="noprint-h">${t(ASEC_K[sec])}</h2>${['dash','new','all','bills'].includes(sec)?'<button class="btn btn-primary" data-act="oenew" style="margin:0 0 12px">➕ काउंटर ऑर्डर (नया)</button>':''}${body}</main></div>`;
 }
 function orderRow(o,withAct){return `<tr><td><b>${esc(o.id)}</b></td><td>${pad(o.table)}</td><td>${clock(o.created)}</td><td>${o.items.reduce((a,i)=>a+i.qty,0)}</td><td>${rs(o.total)}</td><td><span class="pill ${o.status}">${t('st_'+o.status)}</span></td><td><span class="pill ${o.paid?'paid':'unpaid'}">${o.paid?t('paid'):t('unpaid')}</span> <small>${o.pay==='upi'?'UPI':'Cash'}</small></td>${withAct?`<td style="white-space:nowrap">${canAdv(o)&&o.status!=='CANCELLED'?`<button class="smallbtn" data-act="adv" data-id="${o.id}">${t('a_'+o.status)}</button> `:''}${!o.paid&&o.status!=='CANCELLED'?`<button class="smallbtn" data-act="paid1" data-id="${o.id}">₹✓</button> `:''}${o.status!=='CANCELLED'?`<button class="smallbtn" data-act="cancel" data-id="${o.id}" style="color:#e57373">✖</button> `:''}<button class="smallbtn" data-act="oeopen" data-id="${o.id}">✏️</button> <button class="smallbtn" data-act="bill" data-ids="${o.id}">🖨</button></td>`:''}</tr>`}
@@ -1911,7 +1912,7 @@ function render(){
   if(h!==lastHash){window.scrollTo(0,0);lastHash=h;if(staff)seen=null}
   if(staff&&isStaff())checkAlerts();
   if(WEL&&r==='home'&&!staff&&!WTIMER)WTIMER=setTimeout(openGate,3000);
-  if(staff&&isStaff()){autoClean();if(Date.now()-USAT>600000){USAT=Date.now();loadUsage()}}
+  if(staff&&isStaff()){autoClean();if(Date.now()-USAT>600000){USAT=Date.now();loadUsage();loadSales()}}
   if(r==='admin'&&p[1]==='reports'&&rscope!=='today'&&Date.now()-HDT>120000)loadHistory().then(render);
   if(r==='admin'&&isStaff()&&(p[1]==='cust'||p[1]==='rev')&&Date.now()-ADT>15000){ADT=Date.now();loadAdminData()}
   if(!staff&&r==='card'){if(MYMOB&&Date.now()-CARDAT>5000)loadCard().then(render);initScratch()}
@@ -2172,6 +2173,46 @@ function nvTick(){if(!NV||!NV.pos)return;const p=NV.pos,hi=NV.hi,$=id=>document.
   const mn=Math.max(1,Math.round(NV.dur*(rem/1000/Math.max(NV.len,.01))*1.1/60));
   if($('nvf')&&Date.now()-NV.gps<15000&&navigator.onLine)$('nvf').textContent=(hi?'बची दूरी ':'Remaining ')+fmtKm(rem/1000)+' · ~'+mn+(hi?' मिनट':' min')+' · ETA '+new Date(Date.now()+mn*60000).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}
 function nvClose(){if(!NV)return;try{navigator.geolocation.clearWatch(NV.wid)}catch(e){}try{clearInterval(NV.iv)}catch(e){}try{if(NV.wl)NV.wl.release()}catch(e){}try{speechSynthesis.cancel()}catch(e){}try{NV.map.remove()}catch(e){}try{NV.m.remove()}catch(e){}NV=null}
+
+/* ===== 90-DAY SALES RECORD (added) ===== */
+let SALES=null,SALT=0,SALL=false;
+async function loadSales(force){if(!sb||!SESSION)return;if(!force&&Date.now()-SALT<60000)return;SALT=Date.now();try{const r=await sb.rpc('sales_overview');if(r.data){SALES=r.data;render()}}catch(e){}}
+function salesCard(){const S=SALES;if(!S)return '<div class="dcard"><h3>📊 बिक्री रिकॉर्ड (90 दिन)</h3><small>लोड हो रहा है… (पहली बार SQL चलाना ज़रूरी है)</small></div>';
+  const d=S.daily||[];let T=0,N=0;d.forEach(x=>{T+=Number(x.amount);N+=Number(x.orders)});
+  const rows=(SALL?d:d.slice(0,7)).map(x=>`<tr><td>${esc(x.day)}</td><td style="text-align:right">${x.orders}</td><td style="text-align:right"><b>${rs(x.amount)}</b></td></tr>`).join('');
+  const mo=(S.months||[]).map(m=>`<div class="row2" style="align-items:center;margin-top:6px"><span>${esc(m.month)} · ${m.orders} ऑर्डर · <b>${rs(m.amount)}</b></span><button type="button" class="smallbtn" data-act="lp-sbk" data-m="${esc(m.month)}">📥 बैकअप</button></div>`).join('');
+  return `<div class="dcard"><h3>📊 बिक्री रिकॉर्ड (90 दिन)</h3><div>कुल <b>${rs(T)}</b> · ${N} ऑर्डर</div><table style="width:100%;margin:8px 0;font-size:14px"><tr><th style="text-align:left">तारीख</th><th style="text-align:right">ऑर्डर</th><th style="text-align:right">बिक्री</th></tr>${rows||'<tr><td colspan="3">अभी कोई रिकॉर्ड नहीं</td></tr>'}</table>${d.length>7?`<button type="button" class="btn btn-secondary" data-act="lp-sall">${SALL?'कम दिखाएँ':'सारे '+d.length+' दिन दिखाएँ'}</button>`:''}<div class="row2" style="margin-top:10px"><button type="button" class="btn btn-primary" data-act="lp-scsv">📥 CSV (ऑर्डर नं., तारीख, राशि)</button><button type="button" class="btn btn-secondary" data-act="lp-sprint">🖨 दिन-वार प्रिंट</button></div>${mo?`<div style="margin-top:12px"><b>📦 90 दिन से पुरानी बिक्री (बैकअप)</b>${mo}</div>`:''}<small style="display:block;margin-top:8px">ऑर्डर और बिल 24 घंटे में हट जाते हैं। सिर्फ़ यह बिक्री-रिकॉर्ड 90 दिन रहता है; उसके बाद बैकअप बनकर हटता है और महीने का कुल योग हमेशा रहता है।</small></div>`}
+async function lpSalesCsv(){if(!sb)return;const r=await sb.rpc('sales_orders',{p_days:90});if(r.error){toast('⚠ '+r.error.message);return}
+  const rows=(r.data||[]).map(x=>[x.order_no,x.day,clock(Number(x.created)),x.amount,x.pay==='upi'?'UPI':'Cash',x.mode||'',x.status,x.paid?'Paid':'Unpaid'].join(','));
+  downloadText('hotel-mahaveer-inn-sales-90days-'+new Date().toISOString().slice(0,10)+'.csv','order_no,date,time,amount,payment,mode,status,paid\n'+rows.join('\n'));toast('📥 '+rows.length+' ऑर्डर का रिकॉर्ड')}
+function lpSalesPrint(){const d=(SALES&&SALES.daily)||[];if(!d.length){toast('अभी कोई रिकॉर्ड नहीं');return}let T=0,N=0;d.forEach(x=>{T+=Number(x.amount);N+=Number(x.orders)});
+  doPrint(`<div class="bl"><img src="${LOGO}" alt=""><h2>${brand()} – बिक्री रिपोर्ट</h2><div class="bm">${new Date().toLocaleString('en-IN')}</div><hr><table>${d.map(x=>`<tr><td>${esc(x.day)}<br><small>${x.orders} ऑर्डर · Cash ${rs(x.cash)} · UPI ${rs(x.upi)}</small></td><td style="text-align:right">${rs(x.amount)}</td></tr>`).join('')}</table><hr><div class="br big"><span>कुल (${N})</span><span>${rs(T)}</span></div></div>`)}
+async function lpBackupCsv(m){if(!sb||!m)return;const r=await sb.rpc('sales_backup_csv',{p_month:m});if(r.error){toast('⚠ '+r.error.message);return}if(!r.data){toast('इस महीने का बैकअप खाली है');return}downloadText('hotel-mahaveer-inn-sales-backup-'+m+'.csv',r.data);toast('📥 '+m+' का बैकअप')}
+
+/* ===== PHONE PUSH ALERTS (added) ===== */
+const LPK='BC43LQnFEbwFbYeQCzEpnbczxUYvT1SsnQjnAx2XzW9VVEV-1r5SkgU05agYZnCblN-lYDSOncrtasHkne7alng';
+let LPPS=load('rd_push',{}),LPBUSY={};
+const lpPushOK=()=>('serviceWorker' in navigator)&&('PushManager' in window)&&('Notification' in window);
+function lpU8(b){const p='='.repeat((4-b.length%4)%4),s=(b+p).replace(/-/g,'+').replace(/_/g,'/'),r=atob(s),o=new Uint8Array(r.length);for(let i=0;i<r.length;i++)o[i]=r.charCodeAt(i);return o}
+async function lpPushSub(id,ask){if(!lpPushOK())return'unsupported';
+  try{if(Notification.permission==='denied')return'denied';
+    if(Notification.permission!=='granted'){if(!ask)return'idle';const p=await Notification.requestPermission();if(p!=='granted')return p==='denied'?'denied':'idle'}
+    const reg=await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;
+    let sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:lpU8(LPK)});
+    const tok=myToken(id);if(!tok||!sb)return'fail';
+    const r=await sb.rpc('push_subscribe',{p_id:id,p_token:tok,p_sub:sub.toJSON()});
+    if(r.error||r.data!==true)return'fail';LPPS[id]=1;save('rd_push',LPPS);return'ok'}catch(e){console.error(e);return'fail'}}
+function lpPushBox(o,stage){if(!o||stage>=3)return'';const hi=lang==='hi';
+  if(!lpPushOK()){const ios=/iPad|iPhone|iPod/.test(navigator.userAgent),sa=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone;
+    return(ios&&!sa)?`<div class="lpush">🔔 ${hi?'iPhone पर सूचना के लिए: Safari में Share → "Add to Home Screen" करके वहीं से खोलें':'On iPhone: Share → Add to Home Screen, then open from there for alerts'}</div>`:''}
+  const perm=Notification.permission;
+  if(perm==='granted'&&!LPPS[o.id]&&!LPBUSY[o.id]){LPBUSY[o.id]=1;lpPushSub(o.id,false).then(r=>{if(r==='ok')render()})}
+  if(perm==='granted'&&LPPS[o.id])return`<div class="lpush ok">🔔 ${hi?'सूचना चालू है – राइडर के निकलते ही फ़ोन पर बताएँगे':'Alerts on – we will notify you when the rider leaves'}</div>`;
+  if(perm==='denied')return`<div class="lpush">🔕 ${hi?'सूचना बंद है। ब्राउज़र सेटिंग → Site settings → Notifications में Allow करें':'Notifications are blocked. Allow them in browser site settings'}</div>`;
+  if(perm==='granted')return'';
+  return`<div class="lpush"><button type="button" class="btn btn-secondary" data-act="lp-push" data-id="${esc(o.id)}">🔔 ${hi?'राइडर निकलने पर फ़ोन पर सूचना पाएँ':'Get a phone alert when the rider leaves'}</button></div>`}
+function lpPushGo(id){const b=document.querySelector('[data-act="lp-push"]');if(b){b.disabled=true;b.textContent='⏳'}
+  lpPushSub(id,true).then(r=>{toast(r==='ok'?'🔔 सूचना चालू हो गई':r==='denied'?'⚠ अनुमति बंद है – ब्राउज़र सेटिंग में Allow करें':r==='idle'?'सूचना की अनुमति नहीं मिली':'⚠ सूचना चालू नहीं हो पाई – थोड़ी देर बाद कोशिश करें');render()})}
 /* ===== LIVE NAV + MAP LOCATION PICKER (added) ===== */
 let LPR=load('rd_recent',[]),LPF=load('rd_friend',{on:false,n:'',p:''}),LP=null,LPC={};
 const lpHi=()=>lang==='hi';
@@ -2222,7 +2263,7 @@ function lpBuild(){if(LP)return;const hi=lpHi(),start=(DL&&DL.lat!=null)?[DL.lat
   setTimeout(()=>{try{map.invalidateSize()}catch(e){}},200)}
 function lpClose(){if(!LP)return;try{clearTimeout(LP.tm);LP.map.remove()}catch(e){}try{LP.m.remove()}catch(e){}LP=null}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act^="lp-"]');if(!b||b.tagName==='INPUT')return;e.stopPropagation();const a=b.dataset.act;
-  if(a==='lp-open')lpOpen();else if(a==='lp-nav'){const o=[].concat((RF&&RF.ready)||[],(RF&&RF.mine)||[]).find(x=>x.id===b.dataset.id);if(o)lpNav(o)}
+  if(a==='lp-open')lpOpen();else if(a==='lp-sall'){SALL=!SALL;render()}else if(a==='lp-scsv')lpSalesCsv();else if(a==='lp-sprint')lpSalesPrint();else if(a==='lp-sbk')lpBackupCsv(b.dataset.m);else if(a==='lp-push')lpPushGo(b.dataset.id);else if(a==='lp-nav'){const o=[].concat((RF&&RF.ready)||[],(RF&&RF.mine)||[]).find(x=>x.id===b.dataset.id);if(o)lpNav(o)}
   else if(a==='lp-rec'){const x=LPR[Number(b.dataset.i)];if(!x)return;DL={lat:x.lat,lng:x.lng,acc:0,t:Date.now(),picked:1};save('rd_dl',DL);addrText=x.t;landText=x.lm||'';save('rd_addr',addrText);save('rd_land',landText);render()}},true);
 document.addEventListener('change',e=>{const x=e.target;if(x&&x.dataset&&x.dataset.act==='lp-fr'){LPF.on=x.checked;save('rd_friend',LPF);render()}});
 document.addEventListener('input',e=>{const x=e.target;if(!x)return;if(x.id==='lpfn'){LPF.n=x.value;save('rd_friend',LPF)}else if(x.id==='lpfp'){LPF.p=x.value.replace(/\D/g,'').slice(0,10);if(x.value!==LPF.p)x.value=LPF.p;save('rd_friend',LPF)}});
