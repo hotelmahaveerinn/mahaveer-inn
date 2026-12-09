@@ -613,6 +613,33 @@ button .ic:only-child,.fabw .ic{margin-right:0}
 @keyframes rbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.6px)}}
 @keyframes dring{0%{transform:scale(.8);opacity:.9}100%{transform:scale(1.7);opacity:0}}
 </style>
+<style id="trk-css">
+body:has(.trk-full){overflow:hidden}
+.trk-full{--peek:215px;position:fixed;inset:0;z-index:120;background:#1a1a1a;font-family:inherit}
+.trk-full .trk-map{position:absolute;inset:0;height:100%;margin:0;border:0;border-radius:0}
+.trk-full .trk-map .leaflet-top{top:calc(96px + env(safe-area-inset-top,0px))}
+.trk-full.near .trk-map .leaflet-top{top:calc(150px + env(safe-area-inset-top,0px))}
+.trk-full .mapbtns{position:absolute!important;right:12px!important;left:auto!important;top:auto!important;bottom:calc(var(--peek) + 14px)!important;z-index:1000}
+.trk-top{position:absolute;left:10px;right:10px;top:calc(10px + env(safe-area-inset-top,0px));z-index:6;background:#fff;color:#252525;border-radius:18px;box-shadow:0 6px 22px rgba(0,0,0,.3);padding:10px 14px 10px 10px;display:flex;align-items:center;gap:10px}
+.trk-back{width:42px;height:42px;border:0;border-radius:50%;background:#f1efe9;font-size:22px;color:#252525;flex:none}
+.trk-eta{min-width:0}.teta{font-size:15px;color:#555}.teta b{font-size:28px;color:#111}.tsub{font-size:13px;color:#77736B;margin-top:1px}
+.trk-near{position:absolute;left:10px;right:10px;top:calc(88px + env(safe-area-inset-top,0px));z-index:6;background:#2e9e5b;color:#fff;font-weight:800;padding:10px 14px;border-radius:14px;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.3);animation:nearp 1.2s ease-in-out infinite}
+.trk-sheet{position:absolute;left:0;right:0;bottom:0;z-index:7;max-height:82vh;overflow:auto;background:#fff;color:#252525;border-radius:24px 24px 0 0;box-shadow:0 -8px 28px rgba(0,0,0,.35);padding:0 14px calc(14px + env(safe-area-inset-bottom,0px));transform:translateY(max(0px,calc(100% - var(--peek))));transition:transform .32s cubic-bezier(.2,.8,.2,1)}
+.trk-sheet.open{transform:translateY(0)}
+.trk-grip{padding:10px 0 8px;text-align:center;cursor:pointer;touch-action:none}.trk-grip i{display:inline-block;width:44px;height:5px;border-radius:3px;background:#cfcabd}
+.trk-sheet .otpbox{margin:8px 0}.trk-full.near .otpbox{animation:otpg 1s ease-in-out infinite;box-shadow:0 0 0 3px #ffd60a,0 0 26px rgba(255,214,10,.85)}
+.trkin .dsteps{margin-top:10px}.trkin .daddr{margin-top:10px}
+.done-mask{position:fixed;inset:0;z-index:300;background:rgba(10,10,10,.72);display:flex;align-items:center;justify-content:center;overflow:hidden;animation:dfade .3s ease}
+.done-box{position:relative;z-index:2;background:#fff;color:#252525;border-radius:26px;padding:26px 22px 18px;width:min(86vw,360px);text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.5);animation:dpop .45s cubic-bezier(.2,1.4,.4,1)}
+.done-chk{width:84px;height:84px}.done-chk circle{stroke-dasharray:151;stroke-dashoffset:151;animation:dline .6s .1s forwards}.done-chk path{stroke-dasharray:50;stroke-dashoffset:50;animation:dline .4s .6s forwards}
+.done-t{font-size:26px;font-weight:800;margin-top:8px}.done-s{color:#77736B;margin:6px 0 12px}
+.done-stars{display:flex;justify-content:center;gap:4px}.done-stars button{border:0;background:none;font-size:42px;line-height:1;color:#d6a300;padding:2px 3px}.done-stars button.on{transform:scale(1.12)}
+.done-x{border:0;background:none;color:#77736B;margin-top:10px;font-size:14px;padding:8px 14px}
+.cf{position:absolute;top:-14px;width:9px;height:15px;border-radius:2px;z-index:1;animation:cfall linear forwards}
+@keyframes cfall{to{top:105%;transform:translateX(30px) rotate(720deg)}}
+@keyframes dline{to{stroke-dashoffset:0}}@keyframes dpop{from{transform:scale(.7);opacity:0}}@keyframes dfade{from{opacity:0}}
+@keyframes nearp{50%{transform:scale(1.02)}}@keyframes otpg{50%{box-shadow:0 0 0 3px #ffd60a,0 0 8px rgba(255,214,10,.4)}}
+</style>
 </head>
 <body>
 <div id="app"></div><div id="bill"></div>
@@ -1039,6 +1066,7 @@ function deliveryPanel(o){const hi=lang==='hi',ds=o.dstat||'WAIT',a=o.addr||{};
   const rd=o.rider?`<div class="rcard"><div class="rav">${esc((o.rider.name||'R').trim().charAt(0).toUpperCase())}</div><div class="rin"><b>${esc(o.rider.name)}</b><small>${hi?'आपका राइडर':'Your rider'} · ${esc(o.rider.phone)}</small></div><a class="rcall" href="tel:${esc(o.rider.phone)}" aria-label="call">📞</a><a class="rcall wa" href="https://wa.me/91${esc(String(o.rider.phone).replace(/\D/g,'').slice(-10))}" target="_blank" rel="noopener" aria-label="whatsapp">💬</a></div>`:(stage>=2&&stage<4?`<div class="rwait">${hi?'राइडर जल्द तय होगा…':'A rider will be assigned shortly…'}</div>`:'');
   const otp=(stage<4&&o.otp)?`<div class="otpbox">🔒 ${hi?'डिलीवरी OTP – राइडर के आने पर उसे बताएँ':'Delivery OTP – tell it to the rider on arrival'}<b>${esc(o.otp)}</b></div>`:'';
   const map=ds==='OUT'&&stage===3?`<div id="dmap" class="dmap"></div><div id="dinfo" class="dinfo">${hi?'राइडर की लोकेशन खोज रहे हैं…':'Finding your rider…'}</div>`:'';
+  if(stage===3&&ds==='OUT')return lpTrkFull(o,{hi,a,steps,rd,otp});if(stage===4)setTimeout(()=>lpDoneShow(o),80);
   return `<div class="panel dpanel"><div class="dhead">🛵 ${hi?'होम डिलीवरी':'Home delivery'}</div><div class="dmsg">${msg}</div><div class="dsteps">${steps}</div>${road}${rd}${lpPushBox(o,stage)}${map}${otp}<div class="daddr">📍 ${esc(a.t||'')}${a.lat!=null?` · <a href="https://www.google.com/maps?q=${a.lat},${a.lng}" target="_blank" rel="noopener">${hi?'मैप':'Map'}</a>`:''}</div><p style="color:var(--gray);font-size:13px;margin-top:8px">${t('lastup')}: ${clock(o.updated)}</p></div>`}
 function outModal(o){const hi=lang==='hi',r=o.rider||{};
   return `<div class="upimask"><div class="upibox"><div class="road" style="margin:0 0 10px"><div class="bikewrap">${BIKE}</div></div><div class="upiamt" style="font-size:24px">${hi?'आपका खाना निकल गया!':'Your food is on the way!'}</div><div class="upisub">${esc(o.id)}${r.name?' · '+esc(r.name):''}</div>${r.phone?`<a class="upibtn" style="display:block;text-align:center;text-decoration:none;margin-top:8px" href="tel:${esc(r.phone)}">📞 ${hi?'राइडर को कॉल करें':'Call rider'} · ${esc(r.phone)}</a>`:''}<button class="upibtn" style="margin-top:8px;font-size:18px;padding:14px" data-act="outtrack" data-id="${o.id}">🗺 ${hi?'लाइव ट्रैक करें':'Track live'}</button><button class="upix" data-act="outclose">${hi?'बाद में':'Later'}</button></div></div>`}
@@ -1256,10 +1284,10 @@ function imgToBlob(file,max,q){return new Promise((res,rej)=>{
     im.src=fr.result};fr.readAsDataURL(file)})}
 const blobToData=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});
 async function putImg(kind,id,file){
-  const blob=await imgToBlob(file,kind==='c'?900:600,.8);
+  const blob=await lpFit(file,kind==='c'?900:600,180*1024);
   if(!sb)return await blobToData(blob);
   const path=(kind==='c'?'cats/':'items/')+id+'.jpg';
-  const r=await sb.storage.from('menu').upload(path,blob,{upsert:true,contentType:'image/jpeg',cacheControl:'3600'});
+  const r=await sb.storage.from('menu').upload(path,blob,{upsert:true,contentType:'image/jpeg',cacheControl:'2592000'});
   if(r.error)throw new Error(r.error.message+' (फोटो वाला SQL चलाया है?)');
   return sb.storage.from('menu').getPublicUrl(path).data.publicUrl+'?v='+Date.now()}
 async function uploadMenuImg(kind,id,file){
@@ -2143,12 +2171,7 @@ function lpPath(a,b,k){const P=ROUTE.pts,st=[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])
   const c=TM.pc;if(!c.seg||c.len<=0)return st;let tg=c.len*k,acc=0;
   for(let i=1;i<c.seg.length;i++){const p=c.seg[i-1],q=c.seg[i],d=hav(p[0],p[1],q[0],q[1]);if(d>0&&acc+d>=tg){const f=(tg-acc)/d;return[p[0]+(q[0]-p[0])*f,p[1]+(q[1]-p[1])*f,bearing(p,q)]}acc+=d}
   return[b[0],b[1],null]}
-function lpRT(id,tok){if(!sb||!tok||(LPRT&&LPRT.tok===tok))return;try{if(LPRT&&LPRT.ch)sb.removeChannel(LPRT.ch)}catch(e){}
-  const st={tok,id,last:0,ok:false,poll:0};LPRT=st;
-  try{st.ch=sb.channel('trk:'+tok).on('broadcast',{event:'loc'},m=>{const p=m&&m.payload;if(!p||p.lat==null||(p.acc!=null&&p.acc>150))return;
-    const pv=RLOC&&RLOC.lat!=null?[RLOC.lat,RLOC.lng]:null;if(pv&&hav(pv[0],pv[1],p.lat,p.lng)>1.2&&st.last&&Date.now()-st.last<15000)return;
-    st.last=Date.now();RLOC=Object.assign({},RLOC||{},{lat:p.lat,lng:p.lng,acc:p.acc,hdg:p.hdg,age:0});
-    const o=getOrder(id);if(!o||!(window.L&&L.map)||!TM||!document.getElementById('dmap'))return;moveRider([p.lat,p.lng]);routeUpdate(o);updateInfo(o)}).subscribe(s=>{st.ok=(s==='SUBSCRIBED')})}catch(e){st.ok=false}}
+function lpRT(id,tok){const st=lpChan(id,tok);if(st)LPRT=st}
 window.addEventListener('online',()=>{if(RSH)RSH.last=0;toast(lang==='hi'?'इंटरनेट वापस आया – लोकेशन फिर से भेज रहे हैं':'Back online')});
 window.addEventListener('offline',()=>{toast(lang==='hi'?'इंटरनेट बंद है – लोकेशन जुड़ते ही अपने आप भेजी जाएगी':'You are offline')});
 /* --- rider in-app navigation --- */
@@ -2255,6 +2278,61 @@ function lpTiles(map,cb){const o={keepBuffer:4,updateWhenZooming:false,updateInt
   osm.on('tileload',()=>{if(cb)cb()});return C}
 function lpTrail(p){if(!TM||!TM.map)return;const t=TM.trail||(TM.trail=[]),l=t[t.length-1];if(l&&hav(l[0],l[1],p[0],p[1])*1000<3)return;t.push(p);if(t.length>30)t.shift();
   try{if(!TM.tr)TM.tr=L.polyline(t,{color:'#4da3ff',weight:6,opacity:.6,lineCap:'round',interactive:false}).addTo(TM.map);else TM.tr.setLatLngs(t)}catch(e){}}
+
+/* ===== PREMIUM LIVE TRACKING (added) ===== */
+let LPCH={},LPSH=false,LPNEAR={},LPDONE=load('rd_done',[]),LPAC=null,LPSTP={},LPGY=null;
+const lpBuzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+function lpBeep(){try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;const c=LPAC||(LPAC=new A());if(c.state==='suspended')c.resume();[880,1175].forEach((f,i)=>{const o=c.createOscillator(),g=c.createGain(),t=c.currentTime+i*.18;o.type='sine';o.frequency.value=f;o.connect(g);g.connect(c.destination);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.25,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.16);o.start(t);o.stop(t+.2)})}catch(e){}}
+document.addEventListener('pointerdown',()=>{try{const A=window.AudioContext||window.webkitAudioContext;if(A&&!LPAC)LPAC=new A();if(LPAC&&LPAC.state==='suspended')LPAC.resume()}catch(e){}},{passive:true});
+document.addEventListener('touchstart',e=>{const g=e.target.closest&&e.target.closest('.trk-grip');LPGY=g?e.touches[0].clientY:null},{passive:true});
+document.addEventListener('touchend',e=>{if(LPGY==null)return;const dy=e.changedTouches[0].clientY-LPGY;LPGY=null;if(Math.abs(dy)>40){LPSH=dy<0;const s=document.getElementById('tsheet');if(s)s.classList.toggle('open',LPSH)}},{passive:true});
+function lpClock(d,hi){const h=d.getHours(),m=String(d.getMinutes()).padStart(2,'0');if(!hi)return d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+  return(h>=4&&h<12?'सुबह':h>=12&&h<16?'दोपहर':h>=16&&h<20?'शाम':'रात')+' '+(h%12||12)+':'+m+' बजे'}
+function lpTrkFull(o,x){const hi=x.hi,a=x.a,near=!!LPNEAR[o.id];
+  return `<div class="trk-full${near?' near':''}"><div id="dmap" class="dmap trk-map"></div>
+<div class="trk-top"><button type="button" class="trk-back" data-act="lp-back" aria-label="back">←</button><div class="trk-eta"><div id="teta" class="teta">${hi?'राइडर खोज रहे हैं…':'Locating rider…'}</div><div id="tsub" class="tsub"></div></div></div>
+<div id="trknear" class="trk-near"${near?'':' hidden'}>🛵 ${hi?'राइडर पास है – OTP तैयार रखें!':'Rider is almost here – keep your OTP ready!'}</div>
+<div id="tsheet" class="trk-sheet${LPSH||near?' open':''}"><div class="trk-grip" data-act="lp-sheet"><i></i></div><div class="dpanel trkin">${x.rd}${x.otp}<div id="dinfo" class="dinfo">${hi?'राइडर की लोकेशन खोज रहे हैं…':'Finding your rider…'}</div><div class="dsteps">${x.steps}</div><div class="daddr">📍 ${esc(a.t||'')}</div></div></div></div>`}
+function lpEta(o,rm){const e=document.getElementById('teta'),s=document.getElementById('tsub');if(!e)return;const hi=lang==='hi';
+  if(!rm){e.textContent=hi?'राइडर खोज रहे हैं…':'Locating rider…';if(s)s.textContent='';return}
+  const hm=homeOf(o),sl=(hm&&RLOC&&RLOC.lat!=null)?hav(RLOC.lat,RLOC.lng,hm[0],hm[1]):rm.km,km=Math.min(rm.km,sl),m=Math.max(1,Math.round(rm.min));
+  if(km<.04){e.innerHTML=hi?'<b>राइडर पहुँच गया!</b>':'<b>Rider has arrived!</b>';if(s)s.textContent=hi?'OTP बताकर खाना लें':'Share the OTP and collect'}
+  else{e.innerHTML=hi?'<b>'+m+'</b> मिनट में पहुँचेगा':'Arriving in <b>'+m+'</b> min';if(s)s.textContent=(hi?'अनुमानित ':'ETA ')+lpClock(new Date(Date.now()+m*60000),hi)+' · '+fmtKm(rm.km)}
+  if(km<.2){if(!LPNEAR[o.id]){LPNEAR[o.id]=1;lpNear()}}
+  else if(km>.4&&LPNEAR[o.id]){delete LPNEAR[o.id];const f=document.querySelector('.trk-full');if(f)f.classList.remove('near');const n=document.getElementById('trknear');if(n)n.hidden=true}}
+function lpNear(){const f=document.querySelector('.trk-full');if(f)f.classList.add('near');const n=document.getElementById('trknear');if(n)n.hidden=false;const s=document.getElementById('tsheet');if(s){s.classList.add('open');LPSH=true}lpBuzz([200,100,200,100,400]);lpBeep()}
+/* realtime: one private channel per order -> rider location + instant status */
+function lpChan(id,tok){if(!sb||!tok)return null;if(LPCH[tok])return LPCH[tok];
+  const st={tok,id,last:0,ok:false,poll:0};LPCH[tok]=st;
+  try{st.ch=sb.channel('trk:'+tok).on('broadcast',{event:'loc'},m=>lpOnLoc(st,m&&m.payload)).on('broadcast',{event:'st'},m=>lpOnSt(st,m&&m.payload)).subscribe(s=>{st.ok=(s==='SUBSCRIBED')})}catch(e){st.ok=false}return st}
+function lpOnLoc(st,p){if(LPRT!==st||!p||p.lat==null||(p.acc!=null&&p.acc>150))return;
+  const pv=RLOC&&RLOC.lat!=null?[RLOC.lat,RLOC.lng]:null;if(pv&&hav(pv[0],pv[1],p.lat,p.lng)>1.2&&st.last&&Date.now()-st.last<15000)return;
+  st.last=Date.now();RLOC=Object.assign({},RLOC||{},{lat:p.lat,lng:p.lng,acc:p.acc,hdg:p.hdg,age:0});
+  const o=getOrder(st.id);if(!o||!(window.L&&L.map)||!TM||!document.getElementById('dmap'))return;moveRider([p.lat,p.lng]);routeUpdate(o);updateInfo(o)}
+function lpOnSt(st,p){if(!p||!p.id)return;const key=(p.status||'')+'|'+(p.dstat||'');if(LPSTP[p.id]===key)return;LPSTP[p.id]=key;const hi=lang==='hi';let m='';
+  if(p.status==='CANCELLED')m=hi?'❌ आपका ऑर्डर रद्द हो गया':'❌ Your order was cancelled';
+  else if(p.dstat==='OUT')m=hi?'🛵 राइडर निकल गया! लाइव ट्रैक करें':'🛵 Rider is on the way!';
+  else if(p.dstat==='DONE'||p.status==='SERVED')m=hi?'✅ ऑर्डर डिलीवर हो गया':'✅ Order delivered';
+  else if(p.status==='READY')m=hi?'🍽 आपका खाना तैयार है':'🍽 Your food is ready';
+  else if(p.status==='PREPARING'||p.status==='ACCEPTED')m=hi?'👨‍🍳 आपका खाना बन रहा है':'👨‍🍳 Your food is being prepared';
+  if(m){toast(m);lpBuzz([120,60,120]);lpBeep()}
+  Promise.resolve(pull(true)).then(()=>render()).catch(()=>{})}
+function lpWatchAll(){if(!sb)return;try{load('rd_my',[]).forEach(x=>{if(x&&x.token&&x.id&&(!x.d||Date.now()-x.d<108000000))lpChan(x.id,x.token)})}catch(e){}}
+setTimeout(lpWatchAll,2000);setInterval(lpWatchAll,20000);
+/* delivered: animation + instant rating */
+function lpDoneShow(o){if(!o||LPDONE.includes(o.id)||document.getElementById('donemask')||!o.updated||Date.now()-o.updated>1800000)return;const hi=lang==='hi',m=document.createElement('div');m.id='donemask';m.className='done-mask';
+  m.innerHTML=`<div class="done-box"><svg class="done-chk" viewBox="0 0 52 52"><circle cx="26" cy="26" r="24" fill="none" stroke="#2e9e5b" stroke-width="3"/><path d="M14 27l8 8 16-17" fill="none" stroke="#2e9e5b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="done-t">${hi?'डिलीवर हो गया! 🎉':'Delivered! 🎉'}</div><div class="done-s">${hi?'खाने का आनंद लीजिए। हमें रेट करें:':'Enjoy your meal. Please rate us:'}</div><div class="done-stars">${[1,2,3,4,5].map(n=>`<button type="button" data-act="lp-rate" data-id="${esc(o.id)}" data-n="${n}">☆</button>`).join('')}</div><button type="button" class="done-x" data-act="lp-doneclose" data-id="${esc(o.id)}">${hi?'बाद में':'Later'}</button></div>`;
+  document.body.appendChild(m);LPDONE.push(o.id);save('rd_done',LPDONE.slice(-30));lpBuzz([60,40,60,40,160]);lpBeep();
+  const cols=['#ff5252','#ffd60a','#2e9e5b','#4da3ff','#ff8a00','#b04dff'];for(let i=0;i<40;i++){const c=document.createElement('i');c.className='cf';c.style.cssText='left:'+Math.random()*100+'%;background:'+cols[i%6]+';animation-delay:'+Math.random()*.8+'s;animation-duration:'+(2.2+Math.random()*1.6)+'s;transform:rotate('+Math.random()*360+'deg)';m.appendChild(c)}}
+async function lpRate(id,n){const o=getOrder(id);document.querySelectorAll('.done-stars button').forEach((x,i)=>{x.textContent=i<n?'★':'☆';x.classList.toggle('on',i<n)});lpBuzz(30);
+  try{const rv=load('rd_rev',[]);if(!rv.includes(id)){rv.push(id);save('rd_rev',rv)}const rr=load('rd_revr',{});rr[id]=n;save('rd_revr',rr)}catch(e){}
+  const t=document.querySelector('.done-s');if(t)t.textContent=lang==='hi'?'धन्यवाद! ❤️ आपकी रेटिंग मिल गई':'Thank you! ❤️';setTimeout(()=>lpDoneClose(id),1500);
+  try{if(sb&&o)await sb.rpc('add_review',{p_mobile:o.mobile||'',p_name:o.name||'',p_rating:n,p_comment:'',p_order:id})}catch(e){}}
+function lpDoneClose(id){const m=document.getElementById('donemask');if(m)m.remove()}
+/* photo compression: fit into ~180 KB */
+async function lpFit(file,max,target){let dim=max,q=.82,b=null;for(let i=0;i<8;i++){b=await imgToBlob(file,dim,q);if(b.size<=target)return b;if(q>.52)q-=.1;else dim=Math.round(dim*.85)}return b}
+/* fast app start: register the service worker for caching */
+window.addEventListener('load',()=>{try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}});
 /* ===== LIVE NAV + MAP LOCATION PICKER (added) ===== */
 let LPR=load('rd_recent',[]),LPF=load('rd_friend',{on:false,n:'',p:''}),LP=null,LPC={};
 const lpHi=()=>lang==='hi';
@@ -2265,7 +2343,7 @@ function lpFollow(pos){if(TM&&TM.zi)return;try{const p=TM.map.latLngToContainerP
 function lpZoomF(force){if(!TM||!TM.map||!TM.pos)return;let z=17;if(TM.home){const d=hav(TM.pos[0],TM.pos[1],TM.home[0],TM.home[1])*1000,s=TM.map.getSize(),half=Math.max(120,Math.min(s.x,s.y)/2-30);z=Math.max(12,Math.min(d<150?18:17,Math.floor(Math.log2(140889*half/Math.max(60,d*1.15)))))}
   if(!force&&(Date.now()-(TM.zu||0)<15000||Date.now()-(TM.zt||0)<4000))return;
   if(force||Math.abs(TM.map.getZoom()-z)>=1){TM.zt=Date.now();TM.prog=true;try{TM.map.setView(TM.pos,z,{animate:true})}catch(e){}setTimeout(()=>{if(TM)TM.prog=false},900)}}
-function lpChip(){try{if(TM&&TM.autoF&&!TM.follow&&!TM.user&&TM.pos&&Date.now()>(TM.fa||0)){TM.follow=true;lpZoomF(true)}else if(TM&&TM.follow)lpZoomF()}catch(e){}try{const o=getOrder(TM.oid);if(!o)return;const rm=remain(o),ce=TM.chip&&TM.chip.getElement&&TM.chip.getElement(),cc=ce&&ce.querySelector('.rchip');if(cc&&rm)cc.textContent=fmtKm(rm.km)+' · '+rm.min+(lpHi()?' मिनट':' min')}catch(e){}}
+function lpChip(){try{if(TM&&TM.autoF&&!TM.follow&&!TM.user&&TM.pos&&Date.now()>(TM.fa||0)){TM.follow=true;lpZoomF(true)}else if(TM&&TM.follow)lpZoomF()}catch(e){}try{const o=getOrder(TM.oid);if(!o)return;const rm=remain(o);lpEta(o,rm);const ce=TM.chip&&TM.chip.getElement&&TM.chip.getElement(),cc=ce&&ce.querySelector('.rchip');if(cc&&rm)cc.textContent=fmtKm(rm.km)+' · '+rm.min+(lpHi()?' मिनट':' min')}catch(e){}}
 function lpRemember(){if(!DL||DL.lat==null)return;const t=String(addrText||'').trim();if(!t)return;LPR=LPR.filter(x=>hav(x.lat,x.lng,DL.lat,DL.lng)>.05);LPR.unshift({lat:DL.lat,lng:DL.lng,t:t,lm:String(landText||'').trim()});LPR=LPR.slice(0,6);save('rd_recent',LPR)}
 function lpRecentChips(){if(!LPR.length)return'';return `<div style="margin-top:8px"><small style="color:var(--gray)">🕘 ${lpHi()?'हाल की लोकेशन':'Recent locations'}</small><div class="chipsn">${LPR.map((x,i)=>`<button type="button" class="chipn" data-act="lp-rec" data-i="${i}">${esc((x.lm?x.lm+', ':'')+x.t.slice(0,30))}</button>`).join('')}</div></div>`}
 function lpFriendBox(){const hi=lpHi(),f=LPF,s='width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font-size:15px;margin-top:6px;background:#fff;color:var(--charcoal);font-family:inherit';
@@ -2305,7 +2383,7 @@ function lpBuild(){if(LP)return;const hi=lpHi(),start=(DL&&DL.lat!=null)?[DL.lat
   setTimeout(()=>{try{map.invalidateSize()}catch(e){}},200)}
 function lpClose(){if(!LP)return;try{clearTimeout(LP.tm);LP.map.remove()}catch(e){}try{LP.m.remove()}catch(e){}LP=null}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act^="lp-"]');if(!b||b.tagName==='INPUT')return;e.stopPropagation();const a=b.dataset.act;
-  if(a==='lp-open')lpOpen();else if(a==='lp-sall'){SALL=!SALL;render()}else if(a==='lp-scsv')lpSalesCsv();else if(a==='lp-sprint')lpSalesPrint();else if(a==='lp-sbk')lpBackupCsv(b.dataset.m);else if(a==='lp-push')lpPushGo(b.dataset.id);else if(a==='lp-uref'){loadUsage().then(()=>{render();toast('🔄 आँकड़े ताज़ा हुए')})}else if(a==='lp-nav'){const o=[].concat((RF&&RF.ready)||[],(RF&&RF.mine)||[]).find(x=>x.id===b.dataset.id);if(o)lpNav(o)}
+  if(a==='lp-open')lpOpen();else if(a==='lp-back'){if(history.length>1)history.back();else location.hash='#/'}else if(a==='lp-sheet'){LPSH=!LPSH;const s=document.getElementById('tsheet');if(s)s.classList.toggle('open',LPSH)}else if(a==='lp-rate')lpRate(b.dataset.id,Number(b.dataset.n));else if(a==='lp-doneclose')lpDoneClose(b.dataset.id);else if(a==='lp-sall'){SALL=!SALL;render()}else if(a==='lp-scsv')lpSalesCsv();else if(a==='lp-sprint')lpSalesPrint();else if(a==='lp-sbk')lpBackupCsv(b.dataset.m);else if(a==='lp-push')lpPushGo(b.dataset.id);else if(a==='lp-uref'){loadUsage().then(()=>{render();toast('🔄 आँकड़े ताज़ा हुए')})}else if(a==='lp-nav'){const o=[].concat((RF&&RF.ready)||[],(RF&&RF.mine)||[]).find(x=>x.id===b.dataset.id);if(o)lpNav(o)}
   else if(a==='lp-rec'){const x=LPR[Number(b.dataset.i)];if(!x)return;DL={lat:x.lat,lng:x.lng,acc:0,t:Date.now(),picked:1};save('rd_dl',DL);addrText=x.t;landText=x.lm||'';save('rd_addr',addrText);save('rd_land',landText);render()}},true);
 document.addEventListener('change',e=>{const x=e.target;if(x&&x.dataset&&x.dataset.act==='lp-fr'){LPF.on=x.checked;save('rd_friend',LPF);render()}});
 document.addEventListener('input',e=>{const x=e.target;if(!x)return;if(x.id==='lpfn'){LPF.n=x.value;save('rd_friend',LPF)}else if(x.id==='lpfp'){LPF.p=x.value.replace(/\D/g,'').slice(0,10);if(x.value!==LPF.p)x.value=LPF.p;save('rd_friend',LPF)}});
