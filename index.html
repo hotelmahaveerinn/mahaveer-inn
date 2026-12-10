@@ -2256,7 +2256,7 @@ function lpNav(o){const a=o.addr||{};if(a.lat==null||NV)return;ensureLeaflet().t
     else if(k==='l'){NV.hi=!NV.hi;b.textContent=NV.hi?'हि':'EN';nvTick()}else if(k==='f'){NV.ov=false;NV.hu=true;NV.follow=true;clearTimeout(NV.rt);NV.mw.classList.add('nv-hu');map.dragging.disable();nvSize(true);if(NV.pos)map.setView(NV.pos,17,{animate:false})}else if(k==='o'){NV.ov=true;NV.hu=false;NV.follow=false;clearTimeout(NV.rt);NV.mw.classList.remove('nv-hu');map.dragging.enable();nvSize(false);if(NV.bike)lpRotEl(NV.bike,NV.hc!=null?NV.hc:0);try{map.fitBounds(L.latLngBounds([NV.pos||NV.dest,NV.dest]),{padding:[70,70]})}catch(x){}}else if(k==='t'){NV.tc.set(!NV.tc.on);b.textContent=NV.tc.on?'🗺':'🛰'}});
   if(!navigator.geolocation){document.getElementById('nvf').textContent='⚠ इस ब्राउज़र में GPS नहीं है';return}
   NV.wid=navigator.geolocation.watchPosition(g=>{if(!NV)return;const c=g.coords;if(c.accuracy>150&&NV.pos)return;const raw=[c.latitude,c.longitude],np=nvSnap(raw);
-    let h=(c.heading!=null&&!isNaN(c.heading))?c.heading:(NV.pos&&hav(NV.pos[0],NV.pos[1],np[0],np[1])*1000>4?bearing(NV.pos,np):null);const first=!NV.pos,pv=NV.pos,pt=NV.gps;NV.pos=np;NV.gps=Date.now();lpNavWheel((c.speed!=null&&!isNaN(c.speed))?c.speed:(pv&&pt?hav(pv[0],pv[1],np[0],np[1])*1000/Math.max(.5,(NV.gps-pt)/1000):0));
+    let h=(c.heading!=null&&!isNaN(c.heading))?c.heading:(NV.pos&&hav(NV.pos[0],NV.pos[1],np[0],np[1])*1000>4?bearing(NV.pos,np):null);const first=!NV.pos,pv=NV.pos,pt=NV.gps;NV.pos=np;NV.gps=Date.now();NV.spd=(c.speed!=null&&!isNaN(c.speed))?c.speed:(pv&&pt?hav(pv[0],pv[1],np[0],np[1])*1000/Math.max(.5,(NV.gps-pt)/1000):0);if(NV.spd<.8&&!(c.heading!=null&&!isNaN(c.heading)&&c.speed>0))h=null;lpNavWheel(NV.spd);
     if(!NV.bike){NV.bike=L.marker(np,{icon:mkI(rmkHtml(),96,64,48,58),zIndexOffset:1000}).addTo(map);map.setView(np,17)}else{const cu=NV.bike.getLatLng();NV.an={f:[cu.lat,cu.lng],t:np,t0:performance.now(),d:Math.max(300,Math.min(1500,pt?NV.gps-pt:1000))}}if(!NV.raf)NV.raf=requestAnimationFrame(nvAnim);
     {const lh=nvLook(np);if(lh!=null)NV.ht=lh;else if(h!=null)NV.ht=h}if(first||!NV.pts)nvRoute();nvTick()},
     err=>{const f=document.getElementById('nvf');if(f)f.textContent=(err&&err.code===1)?'⚠ लोकेशन की अनुमति दें (Settings → Location → Allow)':'⚠ GPS सिग्नल नहीं मिल रहा – खुले में जाएँ'},{enableHighAccuracy:true,maximumAge:1000,timeout:20000});
@@ -2268,7 +2268,7 @@ async function nvRoute(){if(!NV||!NV.pos||NV.busy)return;NV.busy=true;NV.lt=Date
     if(!NV.line){NV.case=L.polyline(NV.pts,{color:'#fff',weight:12,opacity:.95,lineCap:'round'}).addTo(NV.map);NV.line=L.polyline(NV.pts,{color:'#f5b301',weight:7,lineCap:'round'}).addTo(NV.map)}else{NV.line.setLatLngs(NV.pts);NV.case.setLatLngs(NV.pts)}
     nvTick()}catch(e){clearTimeout(tm);if(NV){const f=document.getElementById('nvf');if(f&&!NV.pts)f.textContent='⚠ रूट नहीं बन पाया – दोबारा कोशिश कर रहे हैं…'}}if(NV)NV.busy=false}
 function nvTick(){if(!NV||!NV.pos)return;const p=NV.pos,hi=NV.hi,$=id=>document.getElementById(id);
-  if(NV.follow&&!NV.zi){const z=(NV.dn!=null&&NV.dn<150)?18:17;if(NV.map.getZoom()!==z&&Date.now()-NV.zt>3000&&Date.now()-NV.zu>15000){NV.zt=Date.now();NV.az=true;NV.map.setZoom(z)}}
+  if(NV.follow&&!NV.zi){const z=(NV.dn!=null&&NV.dn<150)?18:((NV.spd||0)>11?16:17);if(NV.map.getZoom()!==z&&Date.now()-NV.zt>3000&&Date.now()-NV.zu>15000){NV.zt=Date.now();NV.az=true;NV.map.setZoom(z)}}
   if(!NV.pts||!NV.steps.length){if($('nvi'))$('nvi').textContent=hi?'रूट बन रहा है…':'Building route…';return}
   if(lpOffD(p,NV.pts)>60&&Date.now()-NV.lt>8000){nvSay(hi?'रास्ता बदल रहे हैं':'Rerouting');nvRoute()}
   let bi=1,bd=1e9;for(let i=1;i<NV.pts.length;i++){const d=lpSeg(p,NV.pts[i-1],NV.pts[i]);if(d<bd){bd=d;bi=i}}
@@ -2438,7 +2438,7 @@ function nvAnim(now){if(!NV||!NV.bike)return;NV.raf=requestAnimationFrame(nvAnim
 
 /* ===== NAVIGATION: heading-up map (home on top) + road snapping (added) ===== */
 function nvSize(big){if(!NV)return;if(big===undefined)big=NV.hu;const w=NV.m.querySelector('.lp-mapw'),W=w.clientWidth,H=w.clientHeight,mw=NV.mw;
-  if(big){NV.off=Math.round(H*.18);const d=Math.ceil(Math.sqrt(W*W+H*H)+2*NV.off+40);mw.style.cssText='position:absolute;width:'+d+'px;height:'+d+'px;left:'+((W-d)/2)+'px;top:'+((H-d)/2)+'px;will-change:transform'}
+  if(big){NV.off=Math.round(H*.30);const d=Math.ceil(Math.sqrt(W*W+H*H)+2*NV.off+40);mw.style.cssText='position:absolute;width:'+d+'px;height:'+d+'px;left:'+((W-d)/2)+'px;top:'+((H-d)/2)+'px;will-change:transform;transform-origin:50% 50%';mw.style.transform='translate(0,'+NV.off+'px) rotate('+(-(NV.hc||0)).toFixed(2)+'deg)'}
   else{NV.off=0;mw.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%'}
   try{NV.map.invalidateSize({animate:false,pan:false})}catch(e){}}
 function lpProj(p,a,b){const k=Math.cos(p[0]*Math.PI/180),ax=a[1]*k,ay=a[0],dx=b[1]*k-ax,dy=b[0]-ay,l=dx*dx+dy*dy;let t=l?((p[1]*k-ax)*dx+(p[0]-ay)*dy)/l:0;t=Math.max(0,Math.min(1,t));return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]}
