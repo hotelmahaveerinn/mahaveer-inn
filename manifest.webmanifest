@@ -1,4 +1,3 @@
-
 {
   "name": "Hotel Mahaveer Inn",
   "short_name": "Mahaveer Inn",
@@ -19,6 +18,17 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
+    }
+  ],
+  "lang": "hi",
+  "orientation": "portrait",
+  "categories": ["food", "shopping"],
+  "prefer_related_applications": false,
+  "shortcuts": [
+    {
+      "name": "ऑर्डर करें",
+      "short_name": "ऑर्डर",
+      "url": "./"
     }
   ]
 }
