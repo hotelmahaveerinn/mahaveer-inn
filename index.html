@@ -112,7 +112,7 @@ small{font-size:14px}
 .bar{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(to top,rgba(18,18,18,.97),rgba(18,18,18,.9));border-top:1px solid var(--gold)}
 .bar .btn{max-width:688px;margin:0 auto;min-height:58px;flex-direction:row;justify-content:space-between;font-size:18px}
 .spacer{height:110px}
-.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--black);color:#fff;border:1px solid var(--gold);padding:10px 18px;border-radius:999px;font-size:15px;z-index:60;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.toast{pointer-events:none;position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--black);color:#fff;border:1px solid var(--gold);padding:10px 18px;border-radius:999px;font-size:15px;z-index:60;box-shadow:0 6px 20px rgba(0,0,0,.25)}
 
 
 .panel{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-top:16px}
@@ -692,7 +692,7 @@ button:not(:disabled):active,.btn:active{transform:scale(.97)}
 <div id="toast"></div>
 
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script async src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" onload="try{if(typeof render==='function')render()}catch(e){}"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 /* =====================================================================
@@ -1033,6 +1033,7 @@ function linkRows(){const base=location.origin+location.pathname,hi=true;
   const L=[['👥 ग्राहक (टेबल 1 का QR)',base+'?table=1'],['📦 ग्राहक – पार्सल / बिना टेबल',base],['🍳 किचन (स्टाफ लॉगिन)',base+'#/kitchen'],['🧾 काउंटर (स्टाफ लॉगिन)',base+'#/counter'],['⚙️ एडमिन (स्टाफ लॉगिन)',base+'#/admin'],['🛎 वेटर / काउंटर अलर्ट पेज',base+'#/waiter'],['🛵 होम डिलीवरी ऑर्डर लिंक (WhatsApp / Instagram पर शेयर करें)',base+'?table=delivery'],['🛵 राइडर पेज (राइडर को दें)',base+'#/rider']];
   return L.map(r=>`<div class="mrow"><b style="flex:1;min-width:150px">${r[0]}</b><span style="flex:2;word-break:break-all;color:#bbb;font-size:13px">${esc(r[1])}</span><button class="smallbtn" data-act="copyurl" data-u="${esc(r[1])}">कॉपी</button></div>`).join('')}
 const upiLinkFor=(total,note)=>'upi://pay?pa='+CFG.upi+'&pn='+encodeURIComponent(CFG.name.en)+'&am='+Number(total).toFixed(2)+'&cu=INR&tn='+encodeURIComponent(note||'');
+function adrHTML(t){const s=String(t||''),k=s.indexOf(' | 📝 ');if(k<0)return esc(s);return esc(s.slice(0,k))+'<div style="margin-top:4px;font-weight:600">📝 '+(lang==='hi'?'निर्देश: ':'Note: ')+esc(s.slice(k+6))+'</div>'}
 const qrBlock=(txt,size)=>`<div class="bq" data-qr="${esc(txt)}" data-sz="${size}"></div>`;
 function drawQRs(root){if(!root||!window.QRCode)return;
   root.querySelectorAll('[data-qr]').forEach(el=>{const z=+el.dataset.sz||140;el.innerHTML='';
@@ -1125,7 +1126,7 @@ function deliveryPanel(o){const hi=lang==='hi',ds=o.dstat||'WAIT',a=o.addr||{};
   const otp=(stage<4&&o.otp)?`<div class="otpbox">🔒 ${hi?'डिलीवरी OTP – राइडर के आने पर उसे बताएँ':'Delivery OTP – tell it to the rider on arrival'}<b>${esc(o.otp)}</b></div>`:'';
   const map=ds==='OUT'&&stage===3?`<div id="dmap" class="dmap"></div><div id="dinfo" class="dinfo">${hi?'राइडर की लोकेशन खोज रहे हैं…':'Finding your rider…'}</div>`:'';
   if(stage===3&&ds==='OUT')return lpTrkFull(o,{hi,a,steps,rd,otp});if(stage===4)setTimeout(()=>lpDoneShow(o),80);
-  return `<div class="panel dpanel"><div class="dhead">🛵 ${hi?'होम डिलीवरी':'Home delivery'}</div><div class="dmsg">${msg}</div><div class="dsteps">${steps}</div>${road}${rd}${lpPushBox(o,stage)}${map}${otp}<div class="daddr">📍 ${esc(a.t||'')}${a.lat!=null?` · <a href="https://www.google.com/maps?q=${a.lat},${a.lng}" target="_blank" rel="noopener">${hi?'मैप':'Map'}</a>`:''}</div><p style="color:var(--gray);font-size:13px;margin-top:8px">${t('lastup')}: ${clock(o.updated)}</p></div>`}
+  return `<div class="panel dpanel"><div class="dhead">🛵 ${hi?'होम डिलीवरी':'Home delivery'}</div><div class="dmsg">${msg}</div><div class="dsteps">${steps}</div>${road}${rd}${lpPushBox(o,stage)}${map}${otp}<div class="daddr">📍 ${adrHTML(a.t)}${a.lat!=null?` · <a href="https://www.google.com/maps?q=${a.lat},${a.lng}" target="_blank" rel="noopener">${hi?'मैप':'Map'}</a>`:''}</div><p style="color:var(--gray);font-size:13px;margin-top:8px">${t('lastup')}: ${clock(o.updated)}</p></div>`}
 function outModal(o){const hi=lang==='hi',r=o.rider||{};
   return `<div class="upimask"><div class="upibox"><div class="road" style="margin:0 0 10px"><div class="bikewrap">${BIKE}</div></div><div class="upiamt" style="font-size:24px">${hi?'आपका खाना निकल गया!':'Your food is on the way!'}</div><div class="upisub">${esc(o.id)}${r.name?' · '+esc(r.name):''}</div>${r.phone?`<a class="upibtn" style="display:block;text-align:center;text-decoration:none;margin-top:8px" href="tel:${esc(r.phone)}">📞 ${hi?'राइडर को कॉल करें':'Call rider'} · ${esc(r.phone)}</a>`:''}<button class="upibtn" style="margin-top:8px;font-size:18px;padding:14px" data-act="outtrack" data-id="${o.id}">🗺 ${hi?'लाइव ट्रैक करें':'Track live'}</button><button class="upix" data-act="outclose">${hi?'बाद में':'Later'}</button></div></div>`}
 let TPB=false;
@@ -1313,7 +1314,7 @@ function pageRider(){const m=RMSG?`<div class="notice" style="background:#FFF4E0
     <button type="button" class="btn btn-primary btn-lg" style="margin-top:12px" data-act="${RTAB==='new'?'rreg':'rlogin'}">${RTAB==='new'?'रजिस्टर करें':'लॉगिन'}</button>
     <small style="display:block;margin-top:8px;color:var(--gray)">${RTAB==='new'?'रजिस्टर करने के बाद एडमिन की मंज़ूरी के बाद ही ऑर्डर मिलेंगे।':'नाम-मोबाइल पहली बार रजिस्टर करना होगा, फिर इसी मोबाइल और PIN से लॉगिन करें।'}</small></div><div id="rmsg">${m}</div></div>`;
   const rf=RF||{ready:[],mine:[]},card=(o,mine)=>{const a=o.addr||{},cod=o.pay!=='upi'&&!o.paid,eid=esc(o.id),nav=a.lat!=null?`<a class="btn btn-secondary" style="text-decoration:none;display:flex;justify-content:center" href="https://www.google.com/maps/dir/?api=1&destination=${a.lat},${a.lng}&travelmode=two-wheeler" target="_blank" rel="noopener">🗺 रास्ता (Google Maps)</a><button type="button" class="btn btn-primary" style="margin-top:8px" data-act="lp-nav" data-id="${eid}">🧭 ऐप में नेविगेशन शुरू करें (आवाज़ के साथ)</button>`:'';
-    return `<div class="panel"><div style="display:flex;justify-content:space-between"><b>${eid}</b><b>${rs(o.total)}</b></div><div style="margin:6px 0">${esc(o.name||'')} · ${esc(o.mobile||'')}</div><div style="font-size:15px">📍 ${esc(a.t||'')}${a.km!=null?' · '+a.km+' km':''}</div>${cod?`<div class="notice" style="background:#FFF4E0;margin:8px 0">💵 नकद लेना है: <b>${rs(o.total)}</b></div>`:`<div style="color:#1f8f4e;margin:6px 0">${o.paid?'✓ भुगतान हो चुका':'UPI से भुगतान'}</div>`}
+    return `<div class="panel"><div style="display:flex;justify-content:space-between"><b>${eid}</b><b>${rs(o.total)}</b></div><div style="margin:6px 0">${esc(o.name||'')} · ${esc(o.mobile||'')}</div><div style="font-size:15px">📍 ${adrHTML(a.t)}${a.km!=null?' · '+a.km+' km':''}</div>${cod?`<div class="notice" style="background:#FFF4E0;margin:8px 0">💵 नकद लेना है: <b>${rs(o.total)}</b></div>`:`<div style="color:#1f8f4e;margin:6px 0">${o.paid?'✓ भुगतान हो चुका':'UPI से भुगतान'}</div>`}
       <div style="display:grid;gap:8px"><a class="btn btn-secondary" style="text-decoration:none;display:flex;justify-content:center" href="tel:${esc(o.mobile||'')}">📞 ग्राहक को कॉल करें</a>${nav}
       ${mine?`<input id="otp_${eid}" data-act="rotp" data-id="${eid}" value="${esc(ROTP[o.id]||'')}" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" maxlength="4" placeholder="ग्राहक से OTP लें (4 अंक)" style="width:100%;padding:13px;border:1px solid var(--gold);border-radius:10px;font-size:20px;text-align:center;letter-spacing:6px"><button type="button" id="dbtn_${eid}" class="btn btn-success btn-lg" data-act="rdeliver" data-id="${eid}" onmousedown="event.preventDefault()">✓ डिलीवर हो गया</button>`:`<button type="button" id="cbtn_${eid}" class="btn btn-primary btn-lg" data-act="rclaim" data-id="${eid}" onmousedown="event.preventDefault()">🛵 पिकअप किया – निकल रहा हूँ</button>`}
       <div class="rerr" id="rerr_${eid}">${esc(RERR[o.id]||'')}</div></div></div>`};
@@ -1506,7 +1507,7 @@ Object.assign(EMAP,{"🛵":"moto","🏍":"moto","🏠":"home","🗺":"mapi","�
 
 const EMO=/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2300}-\u{23FF}\u{2B00}-\u{2BFF}]\uFE0F?/gu,KEEP='✓✔✖★☆';
 const icon=n=>'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+IC[n]+'</svg>';
-const deemoji=h=>String(h).replace(EMO,m=>{const k=m.replace(/\uFE0F/g,'');return KEEP.includes(k)?k:(EMAP[k]?icon(EMAP[k]):'')});
+const deemoji=h=>String(h).replace(/(<[^>]*>)|([^<]+)/g,(w,tg,tx)=>tg?tg:tx.replace(EMO,m=>{const k=m.replace(/\uFE0F/g,'');return KEEP.includes(k)?k:(EMAP[k]?icon(EMAP[k]):'')}));
 const plainEmoji=h=>String(h).replace(EMO,m=>{const k=m.replace(/\uFE0F/g,'');return KEEP.includes(k)?k:''});
 function toast(msg){msg=plainEmoji(msg).trim();const el=document.getElementById('toast');el.innerHTML='<div class="toast">'+esc(msg)+'</div>';clearTimeout(toast.h);toast.h=setTimeout(()=>el.innerHTML='',1800)}
 let AC=null;
@@ -1653,7 +1654,7 @@ function cardHTML(it){
   const cat=catOf(it.cat);
   const thumb=it.img?`<img src="${esc(it.img)}" alt="${esc(nm(it))}" loading="lazy">`:`<span>${cat.ic||'🍽️'}</span>`;
   let sel;
-  if(single)sel=`<div class="single"><b>${rs(priceOf(it,'p'))}</b><small>${t(it.unit)}</small></div>`;
+  if(single)sel=`<div class="single"><b>${rs(priceOf(it,'p'))}</b><small>${(it.unit&&t(it.unit))||''}</small></div>`;
   else sel=`<div class="seg">${['h','f'].map(p=>`<button class="${d.pt===p?'on':''}" data-act="pt" data-id="${it.id}" data-pt="${p}">${ptLabel(p)}<b>${rs(priceOf(it,p))}</b></button>`).join('')}</div>`;
   const ctrl=off?`<div class="offtag">${t('unavail')}</div>`:`${sel}
     <div class="food-act"><div class="step"><button data-act="dec" data-id="${it.id}" aria-label="−">−</button><span>${d.qty}</span><button data-act="inc" data-id="${it.id}" aria-label="+">+</button></div>
@@ -1688,9 +1689,9 @@ function pageMenu(){
   const secs=menuSecs();
   return `${topbar(t('menu'),'#/')}
   <nav class="catnav"><div class="scroll">${CATS.map(c=>`<button class="chip" data-act="cat" data-id="${c.id}">${c.img?`<img class="ci" src="${esc(c.img)}" alt="" loading="lazy" decoding="async">`:c.ic} ${esc(lang==='hi'?c.hi:c.en)}</button>`).join('')}</div></nav>
-  <div class="wrap">${offerBar()}${tblBar()}<div class="msrch"><input id="sq" type="search" value="${esc(SQ)}" placeholder="${lang==='hi'?'🔍 खाना खोजें…':'🔍 Search food…'}"></div><div class="vegtoggle"><button class="sw ${vegOnly?'on':''}" data-act="veg" aria-label="${esc(t('vegonly'))}"></button><span>${t('vegonly')}</span></div><div id="secs">${secs}</div><div class="spacer"></div></div><div id="bar">${barHTML()}</div>`;
+  <div class="wrap">${offerBar()}${tblBar()}<div class="msrch"><input id="sq" type="search" value="${esc(SQ)}" placeholder="${lang==='hi'?'खाना खोजें…':'Search food…'}"></div><div class="vegtoggle"><button class="sw ${vegOnly?'on':''}" data-act="veg" aria-label="${esc(t('vegonly'))}"></button><span>${t('vegonly')}</span></div><div id="secs">${secs}</div><div class="spacer"></div></div><div id="bar">${barHTML()}</div>`;
 }
-function refreshCard(id){const el=document.getElementById('card-'+id);if(el)el.outerHTML=cardHTML(itemOf(id));const b=document.getElementById('bar');if(b)b.innerHTML=barHTML()}
+function refreshCard(id){const el=document.getElementById('card-'+id);if(el){const r0=el.getBoundingClientRect();el.outerHTML=cardHTML(itemOf(id));const n=document.getElementById('card-'+id);if(n&&r0.top<innerHeight&&r0.bottom>0){const dh=n.getBoundingClientRect().height-r0.height;if(dh)window.scrollBy(0,dh)}}const b=document.getElementById('bar');if(b)b.innerHTML=barHTML()}
 
 function pageCart(){
   if(!cart.length)return `${topbar(t('cart'),'#/menu')}<div class="wrap"><div class="empty"><div class="big">🛒</div><h2 style="margin:10px 0 6px">${t('emptyT')}</h2><p>${t('emptyD')}</p><div style="margin-top:22px"><button class="btn btn-primary btn-md" data-act="go" data-to="#/menu">${t('menu')}</button></div></div></div>`;
@@ -1806,7 +1807,7 @@ function pageOrders(){
    <div class="sm">${tlab(o.table)} · ${clock(o.created)}</div>
    <ul>${o.items.map(i=>`<li><span>${i.qty} × ${esc(lang==='hi'?i.hi:i.en)}${i.pt==='p'?'':' ('+ptLabel(i.pt)+')'}</span><span>${rs(i.price*i.qty)}</span></li>`).join('')}</ul>
    <div class="ft"><span>${t('total')}</span><span>${rs(o.total)}</span></div>
-   <button class="btn btn-secondary" data-act="go" data-to="#/track/${o.id}">${t('viewdet')}</button>${o.status!=='CANCELLED'?`<button class="btn btn-primary" style="margin-top:8px" data-act="billopen" data-id="${o.id}">🧾 ${lang==='hi'?'बिल देखें / प्रिंट':'View / print bill'}</button>`:''}${(o.paid||o.status==='SERVED')?gBtn('btn btn-secondary','margin-top:8px'):''}${o.status==='NEW'&&!o.paid?`<button class="btn btn-secondary" style="margin-top:8px;color:#B42318" data-act="ccancel" data-id="${o.id}">✖ ${lang==='hi'?'ऑर्डर रद्द करें':'Cancel order'}</button>`:''}${o.pay==='upi'&&!o.paid&&o.status!=='CANCELLED'?`<button class="btn btn-primary" style="margin-top:8px" data-act="upiopen" data-id="${o.id}">📱 ${lang==='hi'?'अभी भुगतान करें':'Pay now'}</button>`:''}</div>`).join('');
+   <button class="btn btn-secondary" data-act="go" data-to="#/track/${o.id}">${t('viewdet')}</button><button class="btn btn-secondary" style="margin-top:8px" data-act="reorder" data-id="${o.id}">🔁 ${lang==='hi'?'फिर से ऑर्डर करें':'Order again'}</button>${o.status!=='CANCELLED'?`<button class="btn btn-primary" style="margin-top:8px" data-act="billopen" data-id="${o.id}">🧾 ${lang==='hi'?'बिल देखें / प्रिंट':'View / print bill'}</button>`:''}${(o.paid||o.status==='SERVED')?gBtn('btn btn-secondary','margin-top:8px'):''}${o.status==='NEW'&&!o.paid?`<button class="btn btn-secondary" style="margin-top:8px;color:#B42318" data-act="ccancel" data-id="${o.id}">✖ ${lang==='hi'?'ऑर्डर रद्द करें':'Cancel order'}</button>`:''}${o.pay==='upi'&&!o.paid&&o.status!=='CANCELLED'?`<button class="btn btn-primary" style="margin-top:8px" data-act="upiopen" data-id="${o.id}">📱 ${lang==='hi'?'अभी भुगतान करें':'Pay now'}</button>`:''}</div>`).join('');
   return `${topbar(t('orders'),'#/')}<div class="wrap">${lookupBox()}${cards}
    <div class="panel"><div class="trow big" style="border-top:0;margin-top:0;padding-top:0"><span style="font-size:16px;font-weight:600;max-width:60%">${t('tableBill')}</span><span>${rs(due)}</span></div></div>
    <div class="stack"><button class="btn btn-primary btn-md" data-act="go" data-to="#/menu">${t('newo')}</button></div>${complaintBox()}<div class="spacer"></div></div>`;
@@ -2058,12 +2059,14 @@ setInterval(async()=>{
 document.addEventListener('click',e=>{unlockAudio();
   const b=e.target.closest('[data-act]');if(!b||b.tagName==='INPUT')return;
   const a=b.dataset.act,id=b.dataset.id;
+  if(['add','inc','dec','pt'].includes(a)){const nw=Date.now();if(window.__TQ&&nw-__TQ.t<350&&__TQ.id!==id)return;window.__TQ={t:nw,id}}
   if(!sb&&['purge','addw','delw','wlogin','wdone','setpw'].includes(a)){toast('Supabase is not configured yet');return}
   switch(a){
     case 'go':location.hash=b.dataset.to;break;
     case 'lang':lang=b.dataset.l;save('rd_lang',lang);render();break;
     case 'cat':{const el=document.getElementById('cat-'+id);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===b));break}
-    case 'veg':vegOnly=!vegOnly;render();break;
+    case 'reorder':{const o=getOrder(id);if(!o)break;let n=0,miss=0;(o.items||[]).forEach(i=>{const it=itemOf(i.id);if(it&&!isOff(it)&&priceOf(it,i.pt)!=null){cartAdd(i.id,i.pt,Math.max(1,+i.qty||1));n++}else miss++});if(!n){toast(lang==='hi'?'ये आइटम अभी उपलब्ध नहीं हैं':'These items are not available now');break}toast(miss?(lang==='hi'?'कुछ आइटम अभी उपलब्ध नहीं, बाकी कार्ट में जोड़े':'Some items unavailable, rest added'):(lang==='hi'?'✓ कार्ट में जोड़ दिया':'✓ Added to cart'));location.hash='#/cart';break}
+    case 'veg':{vegOnly=!vegOnly;const se=document.getElementById('secs');if(se&&(location.hash||'').startsWith('#/menu')){se.innerHTML=deemoji(menuSecs());document.querySelectorAll('[data-act="veg"]').forEach(x=>x.classList.toggle('on',vegOnly));document.getElementById('app').__h=null}else render();break}
     case 'pt':draft[id].pt=b.dataset.pt;refreshCard(id);break;
     case 'inc':draft[id].qty=Math.min(20,draft[id].qty+1);refreshCard(id);break;
     case 'dec':draft[id].qty=Math.max(0,draft[id].qty-1);refreshCard(id);break;
@@ -2351,7 +2354,7 @@ function lpTrkFull(o,x){const hi=x.hi,a=x.a,near=!!LPNEAR[o.id];
   return `<div class="trk-full${near?' near':''}"><div id="dmap" class="dmap trk-map"></div>
 <div class="trk-top"><button type="button" class="trk-back" data-act="lp-back" aria-label="back">←</button><div class="trk-eta"><div id="teta" class="teta">${hi?'राइडर खोज रहे हैं…':'Locating rider…'}</div><div id="tsub" class="tsub"></div></div></div>
 <div id="trknear" class="trk-near"${near?'':' hidden'}>🛵 ${hi?'राइडर पास है – OTP तैयार रखें!':'Rider is almost here – keep your OTP ready!'}</div>
-<div id="tsheet" class="trk-sheet${LPSH||near?' open':''}"><div class="trk-grip" data-act="lp-sheet"><i></i></div><div class="dpanel trkin">${x.rd}${x.otp}<div id="dinfo" class="dinfo">${hi?'राइडर की लोकेशन खोज रहे हैं…':'Finding your rider…'}</div><div class="dsteps">${x.steps}</div><div class="daddr">📍 ${esc(a.t||'')}</div></div></div></div>`}
+<div id="tsheet" class="trk-sheet${LPSH||near?' open':''}"><div class="trk-grip" data-act="lp-sheet"><i></i></div><div class="dpanel trkin">${x.rd}${x.otp}<div id="dinfo" class="dinfo">${hi?'राइडर की लोकेशन खोज रहे हैं…':'Finding your rider…'}</div><div class="dsteps">${x.steps}</div><div class="daddr">📍 ${adrHTML(a.t)}</div></div></div></div>`}
 function lpEta(o,rm){const e=document.getElementById('teta'),s=document.getElementById('tsub');if(!e)return;const hi=lang==='hi';
   if(!rm){e.textContent=hi?'राइडर खोज रहे हैं…':'Locating rider…';if(s)s.textContent='';return}
   const hm=homeOf(o),sl=(hm&&RLOC&&RLOC.lat!=null)?hav(RLOC.lat,RLOC.lng,hm[0],hm[1]):rm.km,km=Math.min(rm.km,sl),m=Math.max(1,Math.round(rm.min));
@@ -2406,7 +2409,7 @@ function lpInstallShow(){if(lpSA()||document.getElementById('lpinst')||document.
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();LPIP=e;setTimeout(lpInstallShow,6000)});
 window.addEventListener('appinstalled',()=>{LPIP=null;const d=document.getElementById('lpinst');if(d)d.remove();save('rd_inst',Date.now())});
 setTimeout(()=>{if(lpIOS())lpInstallShow()},9000);
-document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('button,.btn,[data-act]');if(b&&!b.disabled)lpBuzz(8)},{passive:true});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button,.btn,[data-act]');if(b&&!b.disabled)lpBuzz(8)},{capture:true,passive:true});
 setTimeout(()=>{try{if(load('rd_my',[]).length&&!(window.L&&L.map)){const f=()=>ensureLeaflet();window.requestIdleCallback?requestIdleCallback(f,{timeout:4000}):setTimeout(f,2500)}}catch(e){}},3000);
 requestAnimationFrame(()=>requestAnimationFrame(()=>{const s=document.getElementById('lps');if(s){s.classList.add('out');setTimeout(()=>s.remove(),200)}}));
 
